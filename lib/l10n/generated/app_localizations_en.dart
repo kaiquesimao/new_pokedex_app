@@ -1475,6 +1475,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gameError => 'The game could not be started.';
 
   @override
+  String get gameOnlineStartError =>
+      'Couldn\'t connect to the leaderboard. Try again or play offline (unranked).';
+
+  @override
+  String get gamePlayOfflineButton => 'Play offline (unranked)';
+
+  @override
+  String get gameOfflineNotRankedMessage =>
+      'Offline match: this score won\'t appear on the leaderboard.';
+
+  @override
+  String get gameAnswerError => 'Couldn\'t submit your answer.';
+
+  @override
   String get gameRetryButton => 'Try again';
 
   @override

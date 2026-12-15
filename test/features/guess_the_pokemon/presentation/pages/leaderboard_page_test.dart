@@ -92,6 +92,9 @@ class _FakeLeaderboardRepository implements GuessThePokemonRepository {
       throw UnimplementedError();
 
   @override
+  Future<void> abandonSession(String sessionId) async {}
+
+  @override
   Future<int> getBestScore() => throw UnimplementedError();
 
   @override

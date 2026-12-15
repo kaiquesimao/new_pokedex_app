@@ -357,6 +357,61 @@ void main() {
     expect(secondFocused, isNotNull);
     expect(firstFocused, isNot(same(secondFocused)));
   });
+
+  testWidgets(
+    'authenticated start error offers retry and explicit offline play within viewport',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final controller = _FakeController(
+        const GuessThePokemonState(status: GuessThePokemonStatus.error),
+      );
+      await _pump(tester, controller, authenticated: true);
+
+      expect(
+        find.text(
+          'Não foi possível conectar ao ranking. Tente novamente ou jogue offline (sem ranking).',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Tentar novamente'), findsOneWidget);
+      expect(find.text('Jogar offline (sem ranking)'), findsOneWidget);
+      expect(find.byType(SingleChildScrollView), findsNothing);
+
+      final viewport = tester.getRect(find.byType(GuessThePokemonPage));
+      final offlineRect = tester.getRect(
+        find.text('Jogar offline (sem ranking)'),
+      );
+      expect(offlineRect.bottom, lessThanOrEqualTo(viewport.bottom + 0.5));
+
+      await tester.tap(find.text('Jogar offline (sem ranking)'));
+      expect(controller.startOfflineCalls, 1);
+    },
+  );
+
+  testWidgets(
+    'finished offline match for authenticated user explains score is unranked',
+    (tester) async {
+      final controller = _FakeController(
+        const GuessThePokemonState(
+          status: GuessThePokemonStatus.finished,
+          score: 35,
+          bestScore: 35,
+        ),
+      );
+      await _pump(tester, controller, authenticated: true);
+
+      expect(
+        find.text('Partida offline: esta pontuação não entra no ranking.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Entre na sua conta para publicar sua pontuação no ranking.'),
+        findsNothing,
+      );
+    },
+  );
 }
 
 GameRound _roundWithLongNames() {
@@ -394,13 +449,20 @@ GameRound _roundWithLongNames() {
   );
 }
 
-Future<void> _pump(WidgetTester tester, _FakeController controller) async {
+Future<void> _pump(
+  WidgetTester tester,
+  _FakeController controller, {
+  bool authenticated = false,
+}) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         guessThePokemonControllerProvider.overrideWith(() => controller),
         authProvider.overrideWithBuild(
-          (ref, notifier) => const AuthState(isInitialized: true),
+          (ref, notifier) => AuthState(
+            isInitialized: true,
+            isAuthenticated: authenticated,
+          ),
         ),
       ],
       child: MaterialApp.router(
@@ -432,6 +494,7 @@ class _FakeController extends GuessThePokemonController {
 
   final GuessThePokemonState initialState;
   int startCalls = 0;
+  int startOfflineCalls = 0;
   int playAgainCalls = 0;
   int abandonCalls = 0;
   int retryPublicationCalls = 0;
@@ -442,6 +505,9 @@ class _FakeController extends GuessThePokemonController {
 
   @override
   Future<void> start() async => startCalls++;
+
+  @override
+  Future<void> startOffline() async => startOfflineCalls++;
 
   @override
   Future<void> playAgain() async => playAgainCalls++;

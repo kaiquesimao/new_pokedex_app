@@ -144,7 +144,7 @@ class const GameRoundView({
             ),
             if (error != null) ...[
               const SizedBox(height: 4),
-              Text(l10n.gameError),
+              Text(l10n.gameAnswerError),
               if (onRetry != null)
                 TextButton(
                   onPressed: onRetry,

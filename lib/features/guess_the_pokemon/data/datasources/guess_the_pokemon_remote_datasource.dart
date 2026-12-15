@@ -51,6 +51,9 @@ class GuessThePokemonRemoteDataSource {
     });
   }
 
+  Future<void> abandonSession(String sessionId) =>
+      _guard(() => _client.abandonSession(sessionId));
+
   Future<void> updateGameProfile({
     required bool isAnonymous,
     required String? displayName,

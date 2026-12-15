@@ -122,16 +122,71 @@ void main() {
     ]);
   });
 
-  test('authenticated start failure falls back to local play', () async {
+  test('authenticated start failure exposes error instead of silently falling back to local play', () async {
     final repository = _FakeRepository(startError: StateError('offline'));
     final container = _container(repository: repository, authenticated: true);
 
     await container.read(guessThePokemonControllerProvider.notifier).start();
 
     final state = container.read(guessThePokemonControllerProvider);
+    expect(state.status, GuessThePokemonStatus.error);
+    expect(state.isRemote, isFalse);
+    expect(state.localRound, isNull);
+    expect(state.canPublish, isFalse);
+  });
+
+  test('authenticated user can explicitly start an offline local game via startOffline', () async {
+    final repository = _FakeRepository(startError: StateError('offline'));
+    final container = _container(repository: repository, authenticated: true);
+    final controller = container.read(
+      guessThePokemonControllerProvider.notifier,
+    );
+
+    await controller.start();
+    expect(
+      container.read(guessThePokemonControllerProvider).status,
+      GuessThePokemonStatus.error,
+    );
+
+    await controller.startOffline();
+    final state = container.read(guessThePokemonControllerProvider);
     expect(state.status, GuessThePokemonStatus.playing);
     expect(state.isRemote, isFalse);
-    expect(state.canPublish, isFalse);
+    expect(state.localRound, isNotNull);
+  });
+
+  test('profile sync failure does not block starting a ranked remote session', () async {
+    final repository = _FakeRepository(profileError: StateError('profile sync failed'));
+    final container = _container(
+      repository: repository,
+      authenticated: true,
+      failEngine: true,
+    );
+
+    await container.read(guessThePokemonControllerProvider.notifier).start();
+
+    final state = container.read(guessThePokemonControllerProvider);
+    expect(state.status, GuessThePokemonStatus.playing);
+    expect(state.isRemote, isTrue);
+    expect(state.sessionId, 'server-session');
+  });
+
+  test('abandoning a remote session notifies the repository', () async {
+    final repository = _FakeRepository();
+    final container = _container(repository: repository, authenticated: true);
+    final controller = container.read(
+      guessThePokemonControllerProvider.notifier,
+    );
+
+    await startReady(controller);
+    controller.abandon();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(repository.abandonedSessionIds, ['server-session']);
+    expect(
+      container.read(guessThePokemonControllerProvider).status,
+      GuessThePokemonStatus.idle,
+    );
   });
 
   test('remote answer failure keeps the same session for retry', () async {
@@ -445,6 +500,7 @@ final _serverSession = GameSessionModel(
 class _FakeRepository implements GuessThePokemonRepository {
   new({
     this.startError,
+    this.profileError,
     this.answerError,
     this.answerResult,
     this.answerCompleter,
@@ -454,12 +510,14 @@ class _FakeRepository implements GuessThePokemonRepository {
   });
 
   final Error? startError;
+  final Error? profileError;
   final Error? answerError;
   final AnswerResultModel? answerResult;
   final Completer<AnswerResultModel>? answerCompleter;
   final Error? answerErrorOnce;
   final PublicationStateModel? cachedPublication;
   final List<Error> publishErrors;
+  final List<String> abandonedSessionIds = [];
   int bestScore = 0;
   int publishCalls = 0;
   int answerCalls = 0;
@@ -503,6 +561,11 @@ class _FakeRepository implements GuessThePokemonRepository {
   }
 
   @override
+  Future<void> abandonSession(String sessionId) async {
+    abandonedSessionIds.add(sessionId);
+  }
+
+  @override
   Future<int> getBestScore() async => bestScore;
 
   @override
@@ -515,7 +578,9 @@ class _FakeRepository implements GuessThePokemonRepository {
   Future<void> savePublicProfilePreference({
     required bool value,
     String? displayName,
-  }) async {}
+  }) async {
+    if (profileError != null) throw profileError!;
+  }
 
   @override
   Future<List<GameCatalogEntry>> loadLocalCatalog() async => _catalog;

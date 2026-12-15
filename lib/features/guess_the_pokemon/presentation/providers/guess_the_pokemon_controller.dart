@@ -217,24 +217,39 @@ class GuessThePokemonController extends Notifier<GuessThePokemonState> {
       if (_authenticated) {
         try {
           await _ensurePublicRankingProfile();
-          if (!_isCurrent(generation)) return;
-          final session = await _repository.startSession();
-          if (!_isCurrent(generation)) return;
-          final bestScore = await _repository.getBestScore();
-          if (!_isCurrent(generation)) return;
-          state = GuessThePokemonState(
-            status: GuessThePokemonStatus.playing,
-            remoteRound: session.round,
-            bestScore: bestScore,
-            isRemote: true,
-            sessionId: session.sessionId,
-            secondsRemaining: answerDuration.inSeconds.clamp(1, 3600),
-          );
-          return;
         } on Object {
-          if (!_isCurrent(generation)) return;
+          // Best-effort profile sync should not block starting a ranked game.
         }
+        if (!_isCurrent(generation)) return;
+        final session = await _repository.startSession();
+        if (!_isCurrent(generation)) return;
+        final bestScore = await _repository.getBestScore();
+        if (!_isCurrent(generation)) return;
+        state = GuessThePokemonState(
+          status: GuessThePokemonStatus.playing,
+          remoteRound: session.round,
+          bestScore: bestScore,
+          isRemote: true,
+          sessionId: session.sessionId,
+          secondsRemaining: answerDuration.inSeconds.clamp(1, 3600),
+        );
+        return;
       }
+      await _startLocal(generation);
+    } on Object catch (error) {
+      if (!_isCurrent(generation)) return;
+      state = GuessThePokemonState(
+        status: GuessThePokemonStatus.error,
+        error: error,
+      );
+    }
+  }
+
+  Future<void> startOffline() async {
+    final generation = ++_generation;
+    _cancelRoundTimer();
+    state = const GuessThePokemonState(status: GuessThePokemonStatus.loading);
+    try {
       await _startLocal(generation);
     } on Object catch (error) {
       if (!_isCurrent(generation)) return;
@@ -352,10 +367,25 @@ class GuessThePokemonController extends Notifier<GuessThePokemonState> {
   }
 
   void abandon() {
+    final remoteSessionId =
+        (state.isRemote && state.status != GuessThePokemonStatus.finished)
+        ? state.sessionId
+        : null;
     _generation++;
     _cancelRoundTimer();
     _localSession = _engine.startSession();
     state = const GuessThePokemonState();
+    if (remoteSessionId != null) {
+      unawaited(_abandonRemoteSession(remoteSessionId));
+    }
+  }
+
+  Future<void> _abandonRemoteSession(String sessionId) async {
+    try {
+      await _repository.abandonSession(sessionId);
+    } on Object {
+      // Best-effort slot release; server TTL handles unreachable clients.
+    }
   }
 
   Future<void> retryPublication() async {

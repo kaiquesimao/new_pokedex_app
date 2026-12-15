@@ -36,6 +36,10 @@ class GuessThePokemonRepositoryImpl implements GuessThePokemonRepository {
   }
 
   @override
+  Future<void> abandonSession(String sessionId) =>
+      _remote.abandonSession(sessionId);
+
+  @override
   Future<int> getBestScore() => _local.getBestScore();
 
   @override

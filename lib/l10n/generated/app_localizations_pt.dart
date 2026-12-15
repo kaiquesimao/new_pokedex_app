@@ -1480,6 +1480,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get gameError => 'Não foi possível iniciar a partida.';
 
   @override
+  String get gameOnlineStartError =>
+      'Não foi possível conectar ao ranking. Tente novamente ou jogue offline (sem ranking).';
+
+  @override
+  String get gamePlayOfflineButton => 'Jogar offline (sem ranking)';
+
+  @override
+  String get gameOfflineNotRankedMessage =>
+      'Partida offline: esta pontuação não entra no ranking.';
+
+  @override
+  String get gameAnswerError => 'Não foi possível enviar sua resposta.';
+
+  @override
   String get gameRetryButton => 'Tentar novamente';
 
   @override

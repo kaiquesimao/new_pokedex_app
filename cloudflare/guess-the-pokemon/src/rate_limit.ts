@@ -11,12 +11,12 @@ export interface AbuseLimits {
 }
 
 export const DEFAULT_ABUSE_LIMITS: AbuseLimits = {
-  sessionsPerWindow: 5,
-  answersPerWindow: 30,
-  publishesPerWindow: 5,
-  maxActiveSessions: 3,
-  maxAnswersPerSession: 20,
-  maxPublishesPerSession: 2,
+  sessionsPerWindow: 20,
+  answersPerWindow: 60,
+  publishesPerWindow: 15,
+  maxActiveSessions: 10,
+  maxAnswersPerSession: 2000,
+  maxPublishesPerSession: 5,
 };
 
 const WINDOW_MS = 60_000;

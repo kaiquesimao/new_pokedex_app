@@ -15,6 +15,8 @@ abstract interface class GuessThePokemonRepository {
 
   Future<PublicationStateModel> publishScore(String sessionId);
 
+  Future<void> abandonSession(String sessionId);
+
   Future<int> getBestScore();
 
   Future<void> saveBestScore(int score);

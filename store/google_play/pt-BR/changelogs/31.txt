@@ -1,0 +1,1 @@
+Corrigido um erro no "Quem é esse Pokémon?" que travava partidas online em 20 pontos e impedia pontuações acima de 19 de entrar no ranking. Sequências longas agora continuam ativas enquanto você joga, sair de uma partida libera a sessão na hora e jogadores logados são avisados em vez de cair silenciosamente no modo offline.
