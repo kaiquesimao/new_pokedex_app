@@ -11,6 +11,7 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    - '**/node_modules/**'
 
 linter:
   rules:
