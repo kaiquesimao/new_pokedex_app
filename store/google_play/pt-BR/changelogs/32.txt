@@ -1,0 +1,1 @@
+Ferramentas de build Android e bibliotecas do app atualizadas para mais estabilidade, desempenho e compatibilidade.
