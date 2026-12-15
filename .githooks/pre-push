@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+
+echo "Running pre-push checks: lint (flutter analyze)..."
+flutter analyze
+
+echo "Running pre-push checks: tests (flutter test)..."
+flutter test
+
+echo "All pre-push checks passed!"

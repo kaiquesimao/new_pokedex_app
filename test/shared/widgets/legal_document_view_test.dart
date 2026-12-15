@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart' as flutter_material;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' as flutter_material;
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/locale/legal_assets.dart';
 import 'package:pokedex_app/features/legal/domain/entities/legal_document_content.dart';

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart' as flutter_material;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' as flutter_material;
 
 import '../helpers/l10n_test_helper.dart';
 
