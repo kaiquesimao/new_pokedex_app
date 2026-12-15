@@ -200,10 +200,10 @@ Production shipping target is Android (Play Store) plus Web. **iOS is a planned 
 
 PokeData is free for everyone — **no ads, and nothing is locked**. If you'd like to help keep it that way, an optional contribution is always welcome. There's no pressure, and supporting doesn't change anything in the app.
 
-- In the app: **Profile → Support the project** (Donate on Buy Me a Coffee) and the same CTA on **About**
-- On the web: [Buy Me a Coffee — kaique.dev](https://buymeacoffee.com/kaique.dev)
+- In the app: **Profile → Support the project** (Donate on Ko-fi) and the same CTA on **About**
+- On the web: [Ko-fi — kaiquesimao](https://ko-fi.com/kaiquesimao)
 
-Buy Me a Coffee is the only contribution channel in this release. Other methods may come later.
+Ko-fi is the only contribution channel in this release. Other methods may come later.
 
 ---
 

@@ -258,14 +258,14 @@ void main() {
     );
 
     await tester.scrollUntilVisible(
-      find.text('Doar no Buy Me a Coffee'),
+      find.text('Doar no Ko-fi'),
       120,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
 
     expect(find.text('Apoiar o projeto'), findsOneWidget);
-    expect(find.text('Doar no Buy Me a Coffee'), findsOneWidget);
+    expect(find.text('Doar no Ko-fi'), findsOneWidget);
     expect(
       find.textContaining('sem anúncios e nada fica travado'),
       findsOneWidget,
