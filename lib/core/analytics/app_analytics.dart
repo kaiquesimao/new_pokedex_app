@@ -18,6 +18,12 @@ abstract class AppAnalytics {
   void favoriteToggled({required int pokemonId, required bool isFavorite});
 
   void regionOpened({required String regionName});
+
+  void supportPromptShown({required String trigger});
+
+  void supportPromptDismissed({required String trigger});
+
+  void supportDonationClicked({required String source});
 }
 
 class const NoOpAppAnalytics() implements AppAnalytics {
@@ -47,6 +53,21 @@ class const NoOpAppAnalytics() implements AppAnalytics {
   @override
   void regionOpened({required String regionName}) {
     _log('region_opened', {'region': regionName});
+  }
+
+  @override
+  void supportPromptShown({required String trigger}) {
+    _log('support_prompt_shown', {'trigger': trigger});
+  }
+
+  @override
+  void supportPromptDismissed({required String trigger}) {
+    _log('support_prompt_dismissed', {'trigger': trigger});
+  }
+
+  @override
+  void supportDonationClicked({required String source}) {
+    _log('support_donation_clicked', {'source': source});
   }
 
   void _log(String event, Map<String, Object?> params) {
@@ -97,6 +118,27 @@ class FirebaseAppAnalytics(
   @override
   void regionOpened({required String regionName}) {
     _logEvent(name: 'region_opened', parameters: {'region': regionName});
+  }
+
+  @override
+  void supportPromptShown({required String trigger}) {
+    _logEvent(name: 'support_prompt_shown', parameters: {'trigger': trigger});
+  }
+
+  @override
+  void supportPromptDismissed({required String trigger}) {
+    _logEvent(
+      name: 'support_prompt_dismissed',
+      parameters: {'trigger': trigger},
+    );
+  }
+
+  @override
+  void supportDonationClicked({required String source}) {
+    _logEvent(
+      name: 'support_donation_clicked',
+      parameters: {'source': source},
+    );
   }
 }
 

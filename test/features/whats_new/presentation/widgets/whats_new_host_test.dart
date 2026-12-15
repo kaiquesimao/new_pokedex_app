@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:pokedex_app/core/analytics/app_analytics.dart';
 import 'package:pokedex_app/core/providers/core_providers.dart';
 import 'package:pokedex_app/core/providers/package_info_provider.dart';
 import 'package:pokedex_app/features/home_tutorial/presentation/providers/home_tutorial_provider.dart';
@@ -12,6 +13,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../helpers/l10n_test_helper.dart';
 import '../../support/memory_asset_bundle.dart';
+
+class _RecordingAnalytics extends NoOpAppAnalytics {
+  final donationSources = <String>[];
+
+  @override
+  void supportDonationClicked({required String source}) {
+    donationSources.add(source);
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -90,5 +100,43 @@ void main() {
 
     expect(find.text(changelog), findsNothing);
     expect(readWhatsNewLastSeenVersionCode(prefs), 27);
+  });
+
+  testWidgets('tracks donation click when Doar is tapped in the sheet', (
+    tester,
+  ) async {
+    final prefs = await prefsWith({homeTutorialCompletedKey: true});
+    final analytics = _RecordingAnalytics();
+
+    await pumpLocalizedApp(
+      tester,
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        appAnalyticsProvider.overrideWithValue(analytics),
+        packageInfoProvider.overrideWith(
+          (ref) async => PackageInfo(
+            appName: 'PokeData',
+            packageName: 'com.kaiquesimao.pokedex',
+            version: '1.6.14',
+            buildNumber: '29',
+          ),
+        ),
+        whatsNewChangelogLoaderProvider.overrideWithValue(
+          WhatsNewChangelogLoader(
+            bundle: MemoryAssetBundle({
+              'store/google_play/pt-BR/changelogs/29.txt': changelog,
+            }),
+          ),
+        ),
+      ],
+      child: const WhatsNewHost(child: SizedBox.shrink()),
+    );
+    await tester.pump(const Duration(milliseconds: 1000));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Doar'));
+    await tester.pumpAndSettle();
+
+    expect(analytics.donationSources, ['whats_new']);
   });
 }

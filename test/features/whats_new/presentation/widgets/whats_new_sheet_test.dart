@@ -42,11 +42,47 @@ void main() {
     expect(find.text('Entendi'), findsOneWidget);
     expect(find.text('Jogar'), findsOneWidget);
     expect(find.text('Avaliar o app'), findsOneWidget);
+    expect(find.text('Doar'), findsOneWidget);
 
     await tester.tap(find.text('Jogar'));
     await tester.pumpAndSettle();
 
     expect(actions.single, WhatsNewSheetAction.play);
+    expect(find.text('O que há de novo'), findsNothing);
+  });
+
+  testWidgets('sheet returns donate action when Doar is tapped', (
+    tester,
+  ) async {
+    final actions = <WhatsNewSheetAction?>[];
+
+    await pumpLocalizedApp(
+      tester,
+      child: Builder(
+        builder: (context) {
+          return TextButton(
+            onPressed: () async {
+              actions.add(
+                await showWhatsNewSheet(
+                  context,
+                  versionName: '1.6.14',
+                  changelog: 'Novidades.',
+                ),
+              );
+            },
+            child: const Text('open'),
+          );
+        },
+      ),
+    );
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Doar'));
+    await tester.pumpAndSettle();
+
+    expect(actions.single, WhatsNewSheetAction.donate);
     expect(find.text('O que há de novo'), findsNothing);
   });
 }

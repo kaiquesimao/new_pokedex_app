@@ -3,9 +3,11 @@ import 'dart:async' show unawaited;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex_app/core/analytics/app_analytics.dart';
 import 'package:pokedex_app/core/locale/app_locale_provider.dart';
 import 'package:pokedex_app/core/providers/core_providers.dart';
 import 'package:pokedex_app/core/providers/package_info_provider.dart';
+import 'package:pokedex_app/core/support/app_support_links.dart';
 import 'package:pokedex_app/features/home_tutorial/presentation/providers/home_tutorial_provider.dart';
 import 'package:pokedex_app/features/reviews/presentation/providers/app_review_provider.dart';
 import 'package:pokedex_app/features/whats_new/domain/whats_new_decision.dart';
@@ -94,6 +96,26 @@ class _WhatsNewHostState extends ConsumerState<WhatsNewHost> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(AppLocalizations.of(context).profileRateAppError),
+            ),
+          );
+        }
+      case WhatsNewSheetAction.donate:
+        ref.read(appAnalyticsProvider).supportDonationClicked(
+          source: 'whats_new',
+        );
+        try {
+          final opened = await AppSupportLinks.openDonationPage();
+          if (opened || !mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(AppLocalizations.of(context).profileSupportError),
+            ),
+          );
+        } on Object {
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(AppLocalizations.of(context).profileSupportError),
             ),
           );
         }

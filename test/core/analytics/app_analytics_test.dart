@@ -17,7 +17,10 @@ void main() {
             ..filterType(typeName: 'Grama')
             ..sortChanged(sortLabel: 'A-Z')
             ..favoriteToggled(pokemonId: 1, isFavorite: true)
-            ..regionOpened(regionName: 'Kanto');
+            ..regionOpened(regionName: 'Kanto')
+            ..supportPromptShown(trigger: 'second_favorite')
+            ..supportPromptDismissed(trigger: 'second_favorite')
+            ..supportDonationClicked(source: 'about_page');
         },
         returnsNormally,
       );

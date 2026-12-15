@@ -1,5 +1,4 @@
-import 'package:flutter_localizations/flutter_localizations.dart'
-    as flutter_localizations;
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 
@@ -16,6 +15,6 @@ import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 List<LocalizationsDelegate<dynamic>> get appLocalizationDelegates => [
   AppLocalizations.delegate,
   ...GlobalMaterialLocalizations.delegates,
-  flutter_localizations.GlobalMaterialLocalizations.delegate,
-  flutter_localizations.GlobalCupertinoLocalizations.delegate,
+  GlobalMaterialLocalizations.delegate,
+  GlobalCupertinoLocalizations.delegate,
 ];

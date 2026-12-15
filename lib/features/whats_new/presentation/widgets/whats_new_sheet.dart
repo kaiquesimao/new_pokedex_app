@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/app_button.dart';
 
-enum WhatsNewSheetAction { dismiss, rate, play }
+enum WhatsNewSheetAction { dismiss, rate, play, donate }
 
 Future<WhatsNewSheetAction?> showWhatsNewSheet(
   BuildContext context, {
@@ -82,28 +82,35 @@ class const WhatsNewSheet({
               ),
             ),
             const SizedBox(height: 4),
-            Row(
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
               children: [
-                Expanded(
-                  child: Semantics(
-                    label: l10n.whatsNewPlaySemantics,
-                    button: true,
-                    child: TextButton(
-                      onPressed: () =>
-                          Navigator.of(context).pop(WhatsNewSheetAction.play),
-                      child: Text(l10n.whatsNewPlayButton),
-                    ),
+                Semantics(
+                  label: l10n.whatsNewPlaySemantics,
+                  button: true,
+                  child: TextButton(
+                    onPressed: () =>
+                        Navigator.of(context).pop(WhatsNewSheetAction.play),
+                    child: Text(l10n.whatsNewPlayButton),
                   ),
                 ),
-                Expanded(
-                  child: Semantics(
-                    label: l10n.whatsNewRateSemantics,
-                    button: true,
-                    child: TextButton(
-                      onPressed: () =>
-                          Navigator.of(context).pop(WhatsNewSheetAction.rate),
-                      child: Text(l10n.whatsNewRateButton),
-                    ),
+                Semantics(
+                  label: l10n.whatsNewRateSemantics,
+                  button: true,
+                  child: TextButton(
+                    onPressed: () =>
+                        Navigator.of(context).pop(WhatsNewSheetAction.rate),
+                    child: Text(l10n.whatsNewRateButton),
+                  ),
+                ),
+                Semantics(
+                  label: l10n.whatsNewDonateSemantics,
+                  button: true,
+                  child: TextButton(
+                    onPressed: () =>
+                        Navigator.of(context).pop(WhatsNewSheetAction.donate),
+                    child: Text(l10n.whatsNewDonateButton),
                   ),
                 ),
               ],
