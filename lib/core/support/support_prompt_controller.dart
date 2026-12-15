@@ -2,6 +2,7 @@ import 'dart:async' show unawaited;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pokedex_app/core/analytics/app_analytics.dart';
 import 'package:pokedex_app/core/providers/core_providers.dart';
 import 'package:pokedex_app/core/support/support_prompt_dialog.dart';
 import 'package:pokedex_app/core/support/support_prompt_policy.dart';
@@ -10,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Coordinates surprise Ko-fi support modals (daily cooldown + session counts).
 class SupportPromptController({
   required final SharedPreferences prefs,
+  final AppAnalytics? analytics,
   final DateTime Function()? clock,
   final DateTime? startedAt,
 }) {
@@ -48,7 +50,7 @@ class SupportPromptController({
 
   /// User-initiated (Profile/About soft CTAs): always show, no cooldown.
   Future<void> showFromUserAction(BuildContext context) {
-    return _present(context, markCooldown: false);
+    return _present(context, markCooldown: false, trigger: 'favorites_cta');
   }
 
   /// After adding a favorite; fires only on the 2nd favorite.
@@ -61,18 +63,18 @@ class SupportPromptController({
     )) {
       return;
     }
-    await maybeShowSurprise(context);
+    await maybeShowSurprise(context, trigger: 'second_favorite');
   }
 
   /// Counts a Pokémon detail open; prompts on the 5th open this session.
   Future<void> onPokemonDetailOpened(BuildContext context) async {
     if (!recordDetailOpen()) return;
-    await maybeShowSurprise(context);
+    await maybeShowSurprise(context, trigger: 'detail_opens');
   }
 
   /// Empty Favorites landing: auto-popup once if the daily cap allows.
   Future<void> maybeOnEmptyFavorites(BuildContext context) async {
-    await maybeShowSurprise(context);
+    await maybeShowSurprise(context, trigger: 'empty_favorites');
   }
 
   /// Who's That Pokémon: after a streak of 3 correct answers (see policy).
@@ -90,17 +92,21 @@ class SupportPromptController({
     // Let the round result / reveal UI settle before dimming the barrier.
     await Future<void>.delayed(const Duration(milliseconds: 700));
     if (!context.mounted) return;
-    await maybeShowSurprise(context);
+    await maybeShowSurprise(context, trigger: 'game_streak');
   }
 
-  Future<void> maybeShowSurprise(BuildContext context) async {
+  Future<void> maybeShowSurprise(
+    BuildContext context, {
+    String trigger = 'surprise',
+  }) async {
     if (!_canOfferSurprise) return;
-    await _present(context, markCooldown: true);
+    await _present(context, markCooldown: true, trigger: trigger);
   }
 
   Future<void> _present(
     BuildContext context, {
     required bool markCooldown,
+    required String trigger,
   }) async {
     if (!context.mounted || _dialogVisible) return;
     _dialogVisible = true;
@@ -112,7 +118,11 @@ class SupportPromptController({
         );
       }
       if (!context.mounted) return;
-      await showSupportPromptDialog(context);
+      await showSupportPromptDialog(
+        context,
+        analytics: analytics,
+        trigger: trigger,
+      );
     } finally {
       _dialogVisible = false;
     }
@@ -124,6 +134,7 @@ final supportPromptControllerProvider = Provider<SupportPromptController>((
 ) {
   return SupportPromptController(
     prefs: ref.watch(sharedPreferencesProvider),
+    analytics: ref.watch(appAnalyticsProvider),
   );
 });
 

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex_app/core/analytics/app_analytics.dart';
 import 'package:pokedex_app/core/providers/package_info_provider.dart';
 import 'package:pokedex_app/core/support/app_support_links.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
@@ -274,9 +275,9 @@ class const _CreditTile({
 }
 
 class const _SupportCard({required final AppLocalizations l10n})
-    extends StatelessWidget {
+    extends ConsumerWidget {
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
 
     return Material(
@@ -298,7 +299,7 @@ class const _SupportCard({required final AppLocalizations l10n})
             AppButton(
               label: l10n.aboutSupportButton,
               onPressed: () {
-                unawaited(_openDonation(context));
+                unawaited(_openDonation(context, ref.read(appAnalyticsProvider)));
               },
             ),
           ],
@@ -307,7 +308,11 @@ class const _SupportCard({required final AppLocalizations l10n})
     );
   }
 
-  static Future<void> _openDonation(BuildContext context) async {
+  static Future<void> _openDonation(
+    BuildContext context,
+    AppAnalytics analytics,
+  ) async {
+    analytics.supportDonationClicked(source: 'about_page');
     try {
       final opened = await AppSupportLinks.openDonationPage();
       if (opened || !context.mounted) return;

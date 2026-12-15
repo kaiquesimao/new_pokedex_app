@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex_app/core/analytics/app_analytics.dart';
 import 'package:pokedex_app/core/providers/package_info_provider.dart';
 import 'package:pokedex_app/core/support/app_support_links.dart';
 import 'package:pokedex_app/core/theme/app_colors.dart';
@@ -90,7 +91,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             ],
             const SizedBox(height: 24),
             _SupportProjectSection(
-              onSupportTap: () => _handleSupportProject(context),
+              onSupportTap: () => _handleSupportProject(
+                context,
+                ref.read(appAnalyticsProvider),
+              ),
             ),
             const SizedBox(height: 24),
             _SettingsSections(
@@ -157,7 +161,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     }
   }
 
-  static Future<void> _handleSupportProject(BuildContext context) async {
+  static Future<void> _handleSupportProject(
+    BuildContext context,
+    AppAnalytics analytics,
+  ) async {
+    analytics.supportDonationClicked(source: 'profile_page');
     try {
       final opened = await AppSupportLinks.openDonationPage();
       if (opened || !context.mounted) return;
