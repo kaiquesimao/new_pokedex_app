@@ -1,7 +1,7 @@
 name: pokedex_app
 description: "PokeData - Pokédex para fãs"
 publish_to: 'none'
-version: 1.6.13+28
+version: 1.6.14+29
 environment:
   sdk: ^3.13.0
   flutter: '>=3.47.0'
@@ -83,6 +83,8 @@ flutter:
     - assets/images/regions/
     - assets/legal/
     - assets/game/catalog-v1.json
+    - store/google_play/en-US/changelogs/
+    - store/google_play/pt-BR/changelogs/
   fonts:
     - family: Poppins
       fonts:
