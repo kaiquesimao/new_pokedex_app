@@ -1,0 +1,1 @@
+Updated Flutter, Firebase, and app libraries for better performance, stability, and compatibility across Android and web.

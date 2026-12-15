@@ -33,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: subosito/flutter-action@v2.23.0
+      - uses: subosito/flutter-action@v2.24.0
         with:
           channel: stable
           cache: true
@@ -176,7 +176,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: subosito/flutter-action@v2.23.0
+      - uses: subosito/flutter-action@v2.24.0
         with:
           channel: stable
           cache: true
@@ -297,7 +297,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: subosito/flutter-action@v2.23.0
+      - uses: subosito/flutter-action@v2.24.0
         with:
           channel: stable
           cache: true

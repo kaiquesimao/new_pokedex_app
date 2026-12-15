@@ -9,6 +9,6 @@
   "keywords": [],
   "type": "commonjs",
   "dependencies": {
-    "firebase-tools": "^15.28.2"
+    "firebase-tools": "^15.40.0"
   }
 }

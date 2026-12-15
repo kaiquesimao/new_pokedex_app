@@ -11,6 +11,7 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    - '**/node_modules/**'
 
 linter:
   rules:
@@ -18,10 +19,3 @@ linter:
     lines_longer_than_80_chars: false
     # VGA 11: noisy for intentional Future passthrough (repos/providers).
     async_return_with_no_await: false
-    # Dart 3.13 — primary constructors and related style.
-    use_declaring_parameters: true
-    empty_container_bodies: true
-    initialize_in_field_declaration: true
-    unnecessary_const_in_enum_constructor: true
-    unnecessary_primary_constructor_body: true
-    unnecessary_type_name_in_constructor: true

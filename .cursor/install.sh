@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-required_dart="3.13.0"
+required_dart="3.14.0"
 flutter_dir="${HOME}/flutter"
 current_dart="0.0.0"
 
@@ -10,7 +10,7 @@ if [[ -x "${flutter_dir}/bin/dart" ]]; then
 fi
 
 if [[ "$(printf '%s\n' "$required_dart" "$current_dart" | sort -V | head -n1)" != "$required_dart" ]]; then
-  archive_url="https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.47.0-stable.tar.xz"
+  archive_url="https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.50.3-stable.tar.xz"
   temporary_dir="$(mktemp -d)"
   trap 'rm -rf "$temporary_dir"' EXIT
 

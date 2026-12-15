@@ -7,7 +7,7 @@ This file is intentionally **not** linked from the public README.
 
 ## Prerequisites
 
-- Flutter SDK **3.47+** (stable, Dart 3.13)
+- Flutter SDK **3.50+** (stable, Dart 3.14)
 - Firebase project with Authentication and Cloud Firestore
 - Local secret files (not in git):
   - `dart_defines.json` — copy from [`dart_defines.example.json`](../dart_defines.example.json)
@@ -55,7 +55,7 @@ flutter run -d chrome --web-port=5000 \
 
 Guest browsing: on the welcome screen tap **Explorar sem conta** to use the Pokédex without logging in.
 
-Widget Previews (Flutter 3.47, isolated UI without a full app run):
+Widget Previews (Flutter 3.50, isolated UI without a full app run):
 
 ```bash
 flutter widget-preview start

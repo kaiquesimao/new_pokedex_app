@@ -121,7 +121,7 @@ class AppDatabase([QueryExecutor? executor]) extends _$AppDatabase {
   }
 
   Future<List<CachedPokemonEntry>> getEntriesByIds(List<int> ids) {
-    if (ids.isEmpty) return Future.value([]);
+    if (ids.isEmpty) return Future.syncValue([]);
     return (select(cachedPokemonEntries)..where((t) => t.id.isIn(ids))).get();
   }
 
@@ -144,7 +144,7 @@ class AppDatabase([QueryExecutor? executor]) extends _$AppDatabase {
 
   Future<List<CachedPokemonEntry>> searchCachedEntriesByName(String query) {
     final normalized = query.trim().toLowerCase();
-    if (normalized.isEmpty) return Future.value([]);
+    if (normalized.isEmpty) return Future.syncValue([]);
 
     return (select(
       cachedPokemonEntries,
@@ -210,7 +210,7 @@ class AppDatabase([QueryExecutor? executor]) extends _$AppDatabase {
 
   Future<List<PokemonNameIndexData>> searchIdsByName(String query) {
     final normalized = query.trim().toLowerCase();
-    if (normalized.isEmpty) return Future.value([]);
+    if (normalized.isEmpty) return Future.syncValue([]);
 
     return (select(
           pokemonNameIndex,

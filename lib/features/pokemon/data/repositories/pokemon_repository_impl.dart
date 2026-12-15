@@ -519,7 +519,7 @@ class PokemonRepositoryImpl implements PokemonRepository {
 
     Future<PokemonSpeciesResponse> speciesFor(int speciesId) {
       final cached = _speciesCache[speciesId];
-      if (cached != null) return Future.value(cached);
+      if (cached != null) return Future.syncValue(cached);
       return speciesInflight.putIfAbsent(speciesId, () async {
         final species = await _remote.fetchPokemonSpecies(speciesId);
         _speciesCache[speciesId] = species;
