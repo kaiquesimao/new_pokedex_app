@@ -31,7 +31,7 @@ final gameTextResolverProvider = Provider<GameTextResolver>((ref) {
             .then(
               (json) => json['names'] as List<dynamic>? ?? [],
             ),
-      _ => Future.value([]),
+      _ => Future.syncValue([]),
     };
   }
 

@@ -1,0 +1,1 @@
+Flutter, Firebase e bibliotecas do app atualizados para mais desempenho, estabilidade e compatibilidade no Android e na web.

@@ -114,7 +114,7 @@ Flutter client
 
 | Layer | Choice |
 |-------|--------|
-| Client | Flutter 3.47+ / Dart 3.13+, Material, Poppins |
+| Client | Flutter 3.50+ / Dart 3.14+, Material, Poppins |
 | State | Riverpod 3 |
 | Routing | go_router |
 | Local DB | Drift |

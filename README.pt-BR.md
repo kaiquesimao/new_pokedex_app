@@ -114,7 +114,7 @@ Cliente Flutter
 
 | Camada | Escolha |
 |--------|---------|
-| Cliente | Flutter 3.47+ / Dart 3.13+, Material, Poppins |
+| Cliente | Flutter 3.50+ / Dart 3.14+, Material, Poppins |
 | Estado | Riverpod 3 |
 | Rotas | go_router |
 | DB local | Drift |

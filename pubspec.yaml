@@ -3,62 +3,60 @@ description: "PokeData - Pokédex para fãs"
 publish_to: 'none'
 version: 1.6.14+29
 environment:
-  sdk: ^3.13.0
-  flutter: '>=3.47.0'
+  sdk: ^3.14.0
+  flutter: '>=3.50.0'
 
 dependencies:
   audioplayers: ^6.8.1
-  cached_network_image: ^4.0.4
-  cloud_firestore: ^6.10.0
-  connectivity_plus: ^7.2.0
-  cupertino_ui: any
-  curved_navigation_bar_pro: ^2.1.1
+  cached_network_image: ^4.1.1
+  cloud_firestore: ^7.3.0
+  connectivity_plus: ^7.3.2
+  cupertino_ui: ^1.1.8
+  curved_navigation_bar_pro: ^2.2.3
   dio: ^5.11.1
-  drift: ^2.35.0
-  drift_flutter: ^0.3.0
-  firebase_analytics: ^12.6.0
-  firebase_auth: ^6.7.0
-  firebase_core: ^4.15.0
+  drift: ^2.36.0
+  drift_flutter: ^0.3.1
+  firebase_analytics: ^13.2.0
+  firebase_auth: ^7.2.0
+  firebase_core: ^5.3.0
   flutter:
     sdk: flutter
-    
   flutter_localizations:
     sdk: flutter
-    
-  flutter_markdown_plus: ^1.0.12
+  flutter_markdown_plus: ^1.1.0
   flutter_native_splash: ^2.4.8
-  flutter_riverpod: ^3.4.3
-  flutter_svg: ^2.3.0
+  flutter_riverpod: ^3.5.0
+  flutter_svg: ^2.5.1
   flutter_tts: ^4.2.5
-  go_router: ^18.0.2
+  go_router: ^18.2.1
   google_sign_in: ^7.2.0
   image_picker: ^1.2.4
   in_app_review: ^2.0.12
   in_app_update: ^5.0.0
   intl: any
-  material_ui: ^1.5.0
-  package_info_plus: ^10.2.0
+  material_ui: ^1.14.0
+  package_info_plus: ^10.2.2
   path_provider: ^2.1.6
-  riverpod: ^3.4.3
-  sentry_dio: 10.0.0
-  sentry_drift: 10.0.0
-  sentry_flutter: 10.0.0
-  shared_preferences: ^2.5.5
+  riverpod: ^3.5.0
+  sentry_dio: ^10.8.0
+  sentry_drift: ^10.8.0
+  sentry_flutter: ^10.8.0
+  shared_preferences: ^2.5.6
   shimmer: ^4.0.0
   sign_in_with_apple: ^8.2.0
   translator: ^1.0.4+1
-  url_launcher: ^6.3.2
-  web: ^1.1.1
+  url_launcher: ^6.3.3
+  web: ^1.1.2
 dev_dependencies:
-  build_runner: ^2.16.1
-  drift_dev: ^2.35.0
+  build_runner: ^2.17.1
+  drift_dev: ^2.36.0
   flutter_launcher_icons: ^0.14.4
   flutter_test:
     sdk: flutter
   integration_test:
     sdk: flutter
-  sentry_dart_plugin: ^3.4.0
-  very_good_analysis: ^11.0.0
+  sentry_dart_plugin: ^3.7.0
+  very_good_analysis: ^11.1.0
 
 # Sentry Dart Plugin — upload debug symbols / web source maps after builds.
 # Auth token: set env SENTRY_AUTH_TOKEN (never commit the token).
