@@ -678,6 +678,10 @@
   "gameKeepPlayingButton": "Continuar jogando",
   "gameLoading": "Preparando partida...",
   "gameError": "Não foi possível iniciar a partida.",
+  "gameOnlineStartError": "Não foi possível conectar ao ranking. Tente novamente ou jogue offline (sem ranking).",
+  "gamePlayOfflineButton": "Jogar offline (sem ranking)",
+  "gameOfflineNotRankedMessage": "Partida offline: esta pontuação não entra no ranking.",
+  "gameAnswerError": "Não foi possível enviar sua resposta.",
    "gameRetryButton": "Tentar novamente",
    "gameLeaderboardButton": "Ver ranking"
 ,

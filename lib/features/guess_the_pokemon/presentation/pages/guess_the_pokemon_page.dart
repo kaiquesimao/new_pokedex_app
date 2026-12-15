@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/support/support_prompt_controller.dart';
 import 'package:pokedex_app/core/support/support_prompt_policy.dart';
+import 'package:pokedex_app/features/auth/presentation/providers/auth_provider.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/data/models/game_api_models.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/presentation/pages/game_result_view.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/presentation/pages/game_round_view.dart';
@@ -133,6 +134,7 @@ class const GuessThePokemonPage({super.key}) extends ConsumerWidget {
     GuessThePokemonState state,
   ) {
     final controller = ref.read(guessThePokemonControllerProvider.notifier);
+    final isAuthenticated = ref.watch(authProvider).isAuthenticated;
     final l10n = AppLocalizations.of(context);
 
     return switch (state.status) {
@@ -178,6 +180,7 @@ class const GuessThePokemonPage({super.key}) extends ConsumerWidget {
         revealedSpriteUrl: state.revealedSpriteUrl,
         lastAnswerCorrect: state.lastAnswerCorrect,
         timedOut: state.timedOut,
+        isAuthenticated: isAuthenticated,
       ),
       GuessThePokemonStatus.error =>
         state.isRemote
@@ -196,8 +199,11 @@ class const GuessThePokemonPage({super.key}) extends ConsumerWidget {
                 onSpriteReady: controller.onSpriteReady,
               )
             : GameStartView(
-                errorMessage: l10n.gameError,
+                errorMessage: isAuthenticated
+                    ? l10n.gameOnlineStartError
+                    : l10n.gameError,
                 onStart: controller.start,
+                onPlayOffline: isAuthenticated ? controller.startOffline : null,
                 onLeaderboard: () => context.push('/leaderboard'),
               ),
       GuessThePokemonStatus.ranking => GameResultView(

@@ -2,7 +2,13 @@ import { Hono } from 'hono';
 
 import { verifyFirebaseIdToken, type FirebaseAuthEnv } from '../auth';
 import { saveAcceptedResult, type D1Binding } from '../db';
-import { abuseLimits, answerGameSession, startGameSession, type GameServiceOptions } from '../game_service';
+import {
+  abandonGameSession,
+  abuseLimits,
+  answerGameSession,
+  startGameSession,
+  type GameServiceOptions,
+} from '../game_service';
 import { requireAuth, type AuthVerifier, type AuthVariables } from '../middleware/auth';
 import { requireEmptyBody } from '../middleware/body';
 import { handleError, handleNotFound } from '../middleware/errors';
@@ -109,6 +115,13 @@ export function createGameApp(options: GameRouteOptions = {}) {
       options.clock,
     );
     return c.json({ state: 'published', published_at: publication.publishedAt });
+  });
+
+  app.post(`/sessions/${SESSION_ID}/abandon`, requireEmptyBody(), async (c) => {
+    const userId = c.get('userId');
+    const sessionId = c.req.param('sessionId');
+    await abandonGameSession(c.env.DB, sessionId, userId);
+    return c.json({ state: 'abandoned' });
   });
 
   return app;

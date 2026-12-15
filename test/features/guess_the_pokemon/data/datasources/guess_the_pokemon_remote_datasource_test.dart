@@ -20,12 +20,14 @@ void main() {
     );
     await remote.getLeaderboard(cursor: 'next');
     await remote.publishScore('session-1');
+    await remote.abandonSession('session-1');
 
     expect(client.calls, [
       'start',
       'answer',
       'leaderboard:global:next',
       'publish:session-1',
+      'abandon:session-1',
     ]);
   });
 
@@ -127,6 +129,12 @@ class _FakeGameApiClient extends GuessThePokemonApiClient {
     if (error != null) throw error!;
     calls.add('publish:$sessionId');
     return {'state': 'published'};
+  }
+
+  @override
+  Future<void> abandonSession(String sessionId) async {
+    if (error != null) throw error!;
+    calls.add('abandon:$sessionId');
   }
 
   @override

@@ -9,6 +9,7 @@ class const GameStartView({
   required final VoidCallback onLeaderboard,
   super.key,
   final String? errorMessage,
+  final Future<void> Function()? onPlayOffline,
 }) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -66,6 +67,13 @@ class const GameStartView({
                 child: Text(l10n.gameLeaderboardButton),
               ),
             ),
+            if (errorMessage != null && onPlayOffline != null) ...[
+              const SizedBox(height: 4),
+              TextButton(
+                onPressed: onPlayOffline,
+                child: Text(l10n.gamePlayOfflineButton),
+              ),
+            ],
           ],
         ),
       ),

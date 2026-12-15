@@ -139,6 +139,26 @@ describe('game routes', () => {
       body: JSON.stringify({ roundIndex: 0, optionId: target!.id }),
     }), testEnv);
     expect(first.status).toBe(200);
+    const firstBody = await first.json() as {
+      correct: boolean;
+      finished: boolean;
+      score: number;
+      nextRound?: unknown;
+    };
+    expect(firstBody).toMatchObject({ correct: true, finished: true, score: 1 });
+    expect(firstBody.nextRound).toBeUndefined();
+    expect(
+      (await testEnv.DB.prepare('SELECT score FROM accepted_results WHERE session_id = ?1')
+        .bind(session.sessionId).first<{ score: number }>())?.score,
+    ).toBe(1);
+    expect(
+      (await testEnv.DB.prepare('SELECT score FROM global_records WHERE user_id = ?1')
+        .bind('capped-user').first<{ score: number }>())?.score,
+    ).toBe(1);
+    expect(
+      (await testEnv.DB.prepare('SELECT COUNT(*) AS count FROM active_session_slots WHERE session_id = ?1')
+        .bind(session.sessionId).first<{ count: number }>())?.count,
+    ).toBe(0);
     const cappedAnswer = await limitedRouter(new Request(`https://test/v1/game/sessions/${session.sessionId}/answers`, {
       method: 'POST',
       headers: { authorization: 'Bearer capped-user', 'cf-connecting-ip': '203.0.113.20', 'content-type': 'application/json' },
@@ -376,6 +396,139 @@ describe('game routes', () => {
     expect(repeated.status).toBe(200);
     await expect(repeated.json()).resolves.toMatchObject({ state: 'published' });
     expect((await testEnv.DB.prepare('SELECT COUNT(*) AS count FROM accepted_results').first<{ count: number }>())?.count).toBe(1);
+  });
+
+  it('allows streaks past 20 answers and publishes the final score', async () => {
+    const session = await start('streak-user');
+    for (let roundIndex = 0; roundIndex < 25; roundIndex += 1) {
+      const target = await testEnv.DB.prepare('SELECT current_target_id AS id FROM game_sessions WHERE id = ?1')
+        .bind(session.sessionId)
+        .first<{ id: number }>();
+      const res = await answer(session.sessionId, {
+        roundIndex,
+        optionId: target!.id,
+        token: 'streak-user',
+      });
+      expect(res.status).toBe(200);
+      await expect(res.json()).resolves.toMatchObject({
+        correct: true,
+        finished: false,
+        score: roundIndex + 1,
+      });
+    }
+
+    const wrongRes = await answer(session.sessionId, {
+      roundIndex: 25,
+      optionId: 9999,
+      token: 'streak-user',
+    });
+    expect(wrongRes.status).toBe(200);
+    await expect(wrongRes.json()).resolves.toMatchObject({
+      correct: false,
+      finished: true,
+      score: 25,
+    });
+    expect(
+      (await testEnv.DB.prepare('SELECT score FROM global_records WHERE user_id = ?1')
+        .bind('streak-user').first<{ score: number }>())?.score,
+    ).toBe(25);
+    expect(
+      (await testEnv.DB.prepare('SELECT score FROM weekly_records WHERE user_id = ?1')
+        .bind('streak-user').first<{ score: number }>())?.score,
+    ).toBe(25);
+  });
+
+  it('extends session TTL on each valid answer and still expires after inactivity', async () => {
+    let nowIso = '2026-09-17T12:00:00.000Z';
+    const slidingRouter = createGameRouter({
+      verifyToken: verify,
+      clock: () => new Date(nowIso),
+      randomBytes: () => new Uint8Array(32).fill(11),
+    });
+    const startRes = await slidingRouter(
+      new Request('https://test/v1/game/sessions', {
+        method: 'POST',
+        headers: { authorization: 'Bearer ttl-user' },
+      }),
+      testEnv,
+    );
+    expect(startRes.status).toBe(201);
+    const { sessionId } = await startRes.json() as { sessionId: string };
+
+    for (const nextTime of ['2026-09-17T12:06:00.000Z', '2026-09-17T12:12:00.000Z']) {
+      nowIso = nextTime;
+      const row = await testEnv.DB.prepare(
+        'SELECT current_target_id AS id, current_round AS roundIndex FROM game_sessions WHERE id = ?1',
+      ).bind(sessionId).first<{ id: number; roundIndex: number }>();
+      const ans = await slidingRouter(
+        new Request(`https://test/v1/game/sessions/${sessionId}/answers`, {
+          method: 'POST',
+          headers: { authorization: 'Bearer ttl-user', 'content-type': 'application/json' },
+          body: JSON.stringify({ roundIndex: row!.roundIndex, optionId: row!.id }),
+        }),
+        testEnv,
+      );
+      expect(ans.status).toBe(200);
+    }
+
+    nowIso = '2026-09-17T12:22:00.000Z';
+    const expiredRes = await slidingRouter(
+      new Request(`https://test/v1/game/sessions/${sessionId}/answers`, {
+        method: 'POST',
+        headers: { authorization: 'Bearer ttl-user', 'content-type': 'application/json' },
+        body: JSON.stringify({ roundIndex: 2, optionId: 1 }),
+      }),
+      testEnv,
+    );
+    expect(expiredRes.status).toBe(410);
+    await expect(expiredRes.json()).resolves.toMatchObject({ error: { code: 'GAME_SESSION_EXPIRED' } });
+  });
+
+  it('abandons an active session and frees its active slot immediately', async () => {
+    let random = 80;
+    const limitedRouter = createGameRouter({
+      verifyToken: verify,
+      clock: () => new Date('2026-09-17T12:00:00.000Z'),
+      randomBytes: () => new Uint8Array(32).fill(random++),
+      limits: { maxActiveSessions: 1 },
+    });
+    const firstStart = await limitedRouter(
+      new Request('https://test/v1/game/sessions', {
+        method: 'POST',
+        headers: { authorization: 'Bearer abandon-user' },
+      }),
+      testEnv,
+    );
+    expect(firstStart.status).toBe(201);
+    const { sessionId } = await firstStart.json() as { sessionId: string };
+
+    const wrongOwner = await limitedRouter(
+      new Request(`https://test/v1/game/sessions/${sessionId}/abandon`, {
+        method: 'POST',
+        headers: { authorization: 'Bearer other-user' },
+      }),
+      testEnv,
+    );
+    expect(wrongOwner.status).toBe(404);
+
+    const abandonRes = await limitedRouter(
+      new Request(`https://test/v1/game/sessions/${sessionId}/abandon`, {
+        method: 'POST',
+        headers: { authorization: 'Bearer abandon-user' },
+      }),
+      testEnv,
+    );
+    expect(abandonRes.status).toBe(200);
+    await expect(abandonRes.json()).resolves.toEqual({ state: 'abandoned' });
+
+    const secondStart = await limitedRouter(
+      new Request('https://test/v1/game/sessions', {
+        method: 'POST',
+        headers: { authorization: 'Bearer abandon-user' },
+      }),
+      testEnv,
+    );
+    expect(secondStart.status).toBe(201);
   });
 });
 
