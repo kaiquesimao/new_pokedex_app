@@ -52,7 +52,9 @@ prototype/
 .cursor/*
 !.cursor/rules/
 !.cursor/rules/**
-.agents/
+.agents/*
+!.agents/rules/
+!.agents/rules/**
 skills-lock.json
 docs/design
 docs/superpowers
