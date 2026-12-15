@@ -21,6 +21,7 @@ class const GameResultView({
   final String? revealedSpriteUrl,
   final bool? lastAnswerCorrect,
   final bool timedOut = false,
+  final bool isAuthenticated = false,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -143,7 +144,9 @@ class const GameResultView({
                 ],
               ] else if (!canPublish)
                 Text(
-                  l10n.gamePublicOnlyMessage,
+                  isAuthenticated
+                      ? l10n.gameOfflineNotRankedMessage
+                      : l10n.gamePublicOnlyMessage,
                   textAlign: TextAlign.center,
                 )
               else if (onPublish != null) ...[

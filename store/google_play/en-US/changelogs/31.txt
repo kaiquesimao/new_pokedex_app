@@ -1,1 +1,1 @@
-Updated Android build tooling and app libraries for improved stability, performance, and compatibility.
+Fixed a bug in "Who's that Pokémon?" that stopped online matches at 20 points and prevented scores above 19 from reaching the leaderboard. Long streaks now stay active as you play, abandoning a game frees your session immediately, and signed-in players are warned instead of silently switching to offline mode.

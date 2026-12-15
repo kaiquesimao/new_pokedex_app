@@ -32,6 +32,7 @@ void main() {
       );
       await repository.getLeaderboard(cursor: 'next');
       await repository.publishScore('session-1');
+      await repository.abandonSession('session-1');
       await repository.saveBestScore(9);
       await repository.savePublicProfilePreference(
         value: true,
@@ -43,6 +44,7 @@ void main() {
         'answer',
         'leaderboard:general:next',
         'publish:session-1',
+        'abandon:session-1',
         'profile:false:Ash',
       ]);
       expect(local.savedSession?.sessionId, 'session-1');
@@ -116,6 +118,11 @@ class _RecordingRemoteDataSource extends GuessThePokemonRemoteDataSource {
   }) async {
     calls.add('publish:$sessionId');
     return const PublicationStateModel(state: PublicationState.published);
+  }
+
+  @override
+  Future<void> abandonSession(String sessionId) async {
+    calls.add('abandon:$sessionId');
   }
 
   @override

@@ -111,17 +111,21 @@ export async function answerGameSession(
     ]);
     throw new HttpError('GAME_SESSION_EXPIRED', 'Game session has expired', 410);
   }
-  if (session.state !== 'active') throw new HttpError('GAME_SESSION_FINISHED', 'Game session is finished', 409);
-  if (session.current_round >= abuseLimits(options).maxAnswersPerSession) {
+  const maxAnswers = abuseLimits(options).maxAnswersPerSession;
+  if (session.current_round >= maxAnswers) {
     throw new HttpError('GAME_ANSWER_CAP', 'Game answer limit reached', 409);
   }
+  if (session.state !== 'active') throw new HttpError('GAME_SESSION_FINISHED', 'Game session is finished', 409);
   if (session.current_round !== roundIndex) {
     throw new HttpError('GAME_ROUND_ORDER', 'Game round is out of order', 409);
   }
 
   const correct = optionId === session.current_target_id;
   const nextIndex = roundIndex + 1;
-  const nextSelection = correct ? chooseRound(session.seed, nextIndex) : undefined;
+  const reachedCap = correct && nextIndex >= maxAnswers;
+  const finished = !correct || reachedCap;
+  const nextSelection = !finished ? chooseRound(session.seed, nextIndex) : undefined;
+  const nextExpiresAt = canonicalUtcTimestamp(new Date(Date.parse(at) + SESSION_TTL_MS));
   const target = CATALOG.find((entry) => entry.id === session.current_target_id);
   if (!target) {
     throw new HttpError('GAME_CATALOG_MISMATCH', 'Game catalog target is missing', 500);
@@ -130,7 +134,7 @@ export async function answerGameSession(
     sessionId,
     roundIndex,
     correct,
-    finished: !correct,
+    finished,
     score: session.score + (correct ? 1 : 0),
     correctPokemonName: target.label,
     correctSpriteUrl: target.spriteUrl,
@@ -142,21 +146,54 @@ export async function answerGameSession(
         score = score + CASE WHEN ?1 = current_target_id THEN 1 ELSE 0 END,
         current_target_id = CASE WHEN ?1 = current_target_id THEN ?2 ELSE current_target_id END,
         last_answer_was_correct = CASE WHEN ?1 = current_target_id THEN 1 ELSE 0 END,
-        state = CASE WHEN ?1 = current_target_id THEN 'active' ELSE 'completed' END,
-        completed_at = CASE WHEN ?1 = current_target_id THEN NULL ELSE ?4 END,
+        state = CASE WHEN ?1 = current_target_id AND (current_round + 1) < ?9 THEN 'active' ELSE 'completed' END,
+        completed_at = CASE WHEN ?1 = current_target_id AND (current_round + 1) < ?9 THEN NULL ELSE ?4 END,
+        expires_at = CASE WHEN ?1 = current_target_id AND (current_round + 1) < ?9 THEN ?10 ELSE expires_at END,
         last_answer_round = ?7,
         last_answer_option_id = ?1,
         last_answer_response = ?8
     WHERE id = ?5 AND user_id = ?6 AND state = 'active'
       AND current_round = ?7 AND expires_at > ?4
-   `).bind(optionId, nextSelection?.target.id ?? session.current_target_id, at, at, sessionId, userId, roundIndex, JSON.stringify(response))];
-  if (!correct) {
+   `).bind(
+     optionId,
+     nextSelection?.target.id ?? session.current_target_id,
+     at,
+     at,
+     sessionId,
+     userId,
+     roundIndex,
+     JSON.stringify(response),
+     maxAnswers,
+     nextExpiresAt,
+   )];
+  if (finished) {
     statements.push(db.prepare('DELETE FROM active_session_slots WHERE session_id = ?1').bind(sessionId));
   }
   const [result] = await db.batch(statements);
   if (result.meta.changes !== 1) throw new HttpError('GAME_ROUND_ORDER', 'Game round is out of order', 409);
 
   return response;
+}
+
+export async function abandonGameSession(
+  db: D1Binding,
+  sessionId: string,
+  userId: string,
+): Promise<void> {
+  const session = await db.prepare(
+    'SELECT id FROM game_sessions WHERE id = ?1 AND user_id = ?2',
+  ).bind(sessionId, userId).first<{ id: string }>();
+  if (!session) {
+    throw new HttpError('GAME_SESSION_NOT_FOUND', 'Game session was not found', 404);
+  }
+  await db.batch([
+    db.prepare(`
+      UPDATE game_sessions
+      SET state = 'expired'
+      WHERE id = ?1 AND user_id = ?2 AND state = 'active'
+    `).bind(sessionId, userId),
+    db.prepare('DELETE FROM active_session_slots WHERE session_id = ?1').bind(sessionId),
+  ]);
 }
 
 function publicRound(selection: RoundSelection, roundIndex: number): GameRound {

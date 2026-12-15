@@ -708,6 +708,10 @@
   "gameKeepPlayingButton": "Keep playing",
   "gameLoading": "Preparing game...",
   "gameError": "The game could not be started.",
+  "gameOnlineStartError": "Couldn't connect to the leaderboard. Try again or play offline (unranked).",
+  "gamePlayOfflineButton": "Play offline (unranked)",
+  "gameOfflineNotRankedMessage": "Offline match: this score won't appear on the leaderboard.",
+  "gameAnswerError": "Couldn't submit your answer.",
   "gameRetryButton": "Try again"
   ,"gameLeaderboardButton": "View leaderboard"
 ,

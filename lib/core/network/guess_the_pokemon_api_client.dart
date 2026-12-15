@@ -86,6 +86,21 @@ class GuessThePokemonApiClient {
     }
   }
 
+  Future<void> abandonSession(String sessionId) async {
+    _ensureConfigured();
+    final encodedSessionId = _encodeSessionId(sessionId);
+    try {
+      await _request(
+        (headers) => _dio.post<Map<String, dynamic>>(
+          '/v1/game/sessions/$encodedSessionId/abandon',
+          options: _options(headers),
+        ),
+      );
+    } on DioException catch (error) {
+      mapDioException(error, loadTarget: ApiLoadTarget.guessThePokemon);
+    }
+  }
+
   Future<Map<String, dynamic>> updateGameProfile({
     required bool isAnonymous,
     required String? displayName,

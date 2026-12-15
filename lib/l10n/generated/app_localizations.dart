@@ -2735,6 +2735,30 @@ abstract class AppLocalizations {
   /// **'The game could not be started.'**
   String get gameError;
 
+  /// No description provided for @gameOnlineStartError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t connect to the leaderboard. Try again or play offline (unranked).'**
+  String get gameOnlineStartError;
+
+  /// No description provided for @gamePlayOfflineButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Play offline (unranked)'**
+  String get gamePlayOfflineButton;
+
+  /// No description provided for @gameOfflineNotRankedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline match: this score won\'t appear on the leaderboard.'**
+  String get gameOfflineNotRankedMessage;
+
+  /// No description provided for @gameAnswerError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t submit your answer.'**
+  String get gameAnswerError;
+
   /// No description provided for @gameRetryButton.
   ///
   /// In en, this message translates to:

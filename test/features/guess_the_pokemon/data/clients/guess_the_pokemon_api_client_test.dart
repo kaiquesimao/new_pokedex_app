@@ -49,6 +49,7 @@ void main() {
        displayName: 'Ash',
      );
      await client.publishScore('session/one');
+     await client.abandonSession('session/one');
 
     expect(
       requests.map((request) => request.uri.toString()),
@@ -58,6 +59,7 @@ void main() {
          'https://worker.example.test/v1/leaderboards?scope=weekly&cursor=next',
         'https://worker.example.test/v1/me/game-profile',
          'https://worker.example.test/v1/game/sessions/session%2Fone/publish',
+         'https://worker.example.test/v1/game/sessions/session%2Fone/abandon',
       ],
     );
     expect(requests[1].data, {'roundIndex': 1, 'optionId': 25});
