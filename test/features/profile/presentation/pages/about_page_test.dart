@@ -43,7 +43,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Apoiar o projeto'), findsOneWidget);
-    expect(find.text('Doar no Ko-fi'), findsOneWidget);
+    expect(find.text('Doar no Buy Me a Coffee'), findsOneWidget);
     expect(
       find.textContaining('sem anúncios e nada fica travado'),
       findsOneWidget,

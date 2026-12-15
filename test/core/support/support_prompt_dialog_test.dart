@@ -32,7 +32,7 @@ void main() {
       find.text('Se puder, um café ajuda a manter o app no ar e a melhorar ele.'),
       findsOneWidget,
     );
-    expect(find.text('Doar no Ko-fi'), findsOneWidget);
+    expect(find.text('Doar no Buy Me a Coffee'), findsOneWidget);
     expect(find.text('Agora não'), findsOneWidget);
 
     await tester.tap(find.text('Agora não'));

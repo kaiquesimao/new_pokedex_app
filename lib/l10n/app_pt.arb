@@ -457,7 +457,7 @@
   "@aboutSupportBody": {
     "description": "About page copy clarifying donations are voluntary"
   },
-  "aboutSupportButton": "Doar no Ko-fi",
+  "aboutSupportButton": "Doar no Buy Me a Coffee",
   "@aboutSupportButton": {
     "description": "About page CTA that opens the Ko-fi donation page"
   },

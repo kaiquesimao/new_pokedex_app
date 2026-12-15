@@ -968,7 +968,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'O PokeData é gratuito para todo mundo — sem anúncios e nada fica travado. Se quiser ajudar a manter assim, uma contribuição opcional é sempre bem-vinda. Sem pressão: apoiar não muda nada na sua experiência no app.';
 
   @override
-  String get aboutSupportButton => 'Doar no Ko-fi';
+  String get aboutSupportButton => 'Doar no Buy Me a Coffee';
 
   @override
   String get supportPromptTitle => 'Obrigado por apoiar o PokeData';

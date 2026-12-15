@@ -4,10 +4,10 @@ import 'package:url_launcher/url_launcher.dart';
 
 void main() {
   group('AppSupportLinks', () {
-    test('donationUri points at the Ko-fi tip jar', () {
+    test('donationUri points at the Buy Me a Coffee page', () {
       expect(AppSupportLinks.donationUri.scheme, 'https');
-      expect(AppSupportLinks.donationUri.host, 'ko-fi.com');
-      expect(AppSupportLinks.donationUri.path, '/kaiquesimao');
+      expect(AppSupportLinks.donationUri.host, 'buymeacoffee.com');
+      expect(AppSupportLinks.donationUri.path, '/kaique.dev');
     });
 
     test('openDonationPage launches the donation URI externally', () async {
