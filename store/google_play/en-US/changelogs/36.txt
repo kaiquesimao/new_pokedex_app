@@ -1,0 +1,4 @@
+• Fixed Google/Apple sign-in error and improved Favorites, cry audio, and offline stability
+• "Who's that Pokémon?": support modal now appears only after the match ends
+• Support modal and About screen now invite a Google Play rating with a direct button
+• Web version detects Android devices on launch and invites installing from Google Play
