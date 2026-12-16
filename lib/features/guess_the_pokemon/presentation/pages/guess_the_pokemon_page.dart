@@ -35,31 +35,33 @@ class const GuessThePokemonPage({super.key}) extends ConsumerWidget {
         state.status == GuessThePokemonStatus.playing ||
         state.status == GuessThePokemonStatus.answering;
 
-    // Support prompt (POK-41): after a streak of 3 correct answers in a row
-    // (score is the streak; a wrong answer ends the session and resets it),
-    // and only if the shared daily cooldown allows. Shown after reveal settles.
+    // Support prompt (POK-41): only after a match finishes with at least 3
+    // correct answers (never mid-game while the round timer is active), and
+    // only if the shared daily cooldown allows.
     ref.listen<GuessThePokemonState>(guessThePokemonControllerProvider, (
       previous,
       next,
     ) {
-      final enteredReveal =
-          next.status == GuessThePokemonStatus.answering &&
-          next.lastAnswerCorrect == true &&
-          previous?.status != GuessThePokemonStatus.answering;
-      if (!enteredReveal) return;
-      if (!SupportPromptPolicy.shouldPromptAfterGameStreak(
-        answerCorrect: true,
-        scoreBeforeAnswer: next.score,
+      final gameJustFinished =
+          next.status == GuessThePokemonStatus.finished &&
+          (previous?.status == GuessThePokemonStatus.answering ||
+              previous?.status == GuessThePokemonStatus.playing);
+      if (!gameJustFinished) return;
+      if (!SupportPromptPolicy.shouldPromptAfterGameFinished(
+        finalScore: next.score,
       )) {
         return;
       }
       scheduleSupportPrompt(
         () => ref
             .read(supportPromptControllerProvider)
-            .maybeAfterGameStreak(
+            .maybeAfterGameFinished(
               context,
-              answerCorrect: true,
-              scoreBeforeAnswer: next.score,
+              finalScore: next.score,
+              canPresent: () =>
+                  ref.read(guessThePokemonControllerProvider).status ==
+                      GuessThePokemonStatus.finished &&
+                  TickerMode.getValuesNotifier(context).value.enabled,
             ),
       );
     });

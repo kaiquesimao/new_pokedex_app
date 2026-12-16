@@ -77,21 +77,26 @@ class SupportPromptController({
     await maybeShowSurprise(context, trigger: 'empty_favorites');
   }
 
-  /// Who's That Pokémon: after a streak of 3 correct answers (see policy).
-  Future<void> maybeAfterGameStreak(
+  /// Who's That Pokémon: after a finished match with a streak of at least
+  /// [SupportPromptPolicy.gameCorrectStreakTrigger] correct answers.
+  ///
+  /// Optional [canPresent] is evaluated after the settle delay so the dialog
+  /// never opens if the player already restarted or left the screen.
+  Future<void> maybeAfterGameFinished(
     BuildContext context, {
-    required bool answerCorrect,
-    required int scoreBeforeAnswer,
+    required int finalScore,
+    bool Function()? canPresent,
   }) async {
-    if (!SupportPromptPolicy.shouldPromptAfterGameStreak(
-      answerCorrect: answerCorrect,
-      scoreBeforeAnswer: scoreBeforeAnswer,
+    if (!SupportPromptPolicy.shouldPromptAfterGameFinished(
+      finalScore: finalScore,
     )) {
       return;
     }
-    // Let the round result / reveal UI settle before dimming the barrier.
+    if (!_canOfferSurprise) return;
+    // Let the result screen transition settle before dimming the barrier.
     await Future<void>.delayed(const Duration(milliseconds: 700));
     if (!context.mounted) return;
+    if (canPresent != null && !canPresent()) return;
     await maybeShowSurprise(context, trigger: 'game_streak');
   }
 
