@@ -33,7 +33,7 @@ Future<void> installCrashReporting({
         ..enableAutoPerformanceTracing = true
         ..enableAutoSessionTracking = true
         ..attachStacktrace = true
-        ..reportSilentFlutterErrors = true
+        ..reportSilentFlutterErrors = false
         ..captureFailedRequests = true
         ..enableUserInteractionBreadcrumbs = true
         ..enableUserInteractionTracing = true

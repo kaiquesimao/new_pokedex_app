@@ -133,11 +133,7 @@ class PokemonListNotifier extends Notifier<PokemonListState> {
       if (generation != _loadGeneration) return;
       // ponytail: defer name-index warm so first paint only pays for the list.
       if (_connectivity.isOnline) {
-        try {
-          unawaited(_repository.warmPokemonNameIndex());
-        } on Object {
-          // Best-effort; list already painted.
-        }
+        unawaited(_repository.warmPokemonNameIndex().catchError((Object _) {}));
       }
     } on Object catch (error) {
       if (generation != _loadGeneration) return;

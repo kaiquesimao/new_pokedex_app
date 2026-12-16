@@ -1,11 +1,17 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex_app/core/constants/pokemon_types.dart';
 import 'package:pokedex_app/core/providers/core_providers.dart';
 import 'package:pokedex_app/core/support/support_prompt_controller.dart';
 import 'package:pokedex_app/features/auth/domain/auth_state.dart';
 import 'package:pokedex_app/features/auth/presentation/providers/auth_provider.dart';
 import 'package:pokedex_app/features/favorites/presentation/pages/favorites_page.dart';
 import 'package:pokedex_app/features/favorites/presentation/providers/favorites_provider.dart';
+import 'package:pokedex_app/features/pokemon/domain/entities/pokemon.dart';
+import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_filters.dart';
+import 'package:pokedex_app/features/pokemon/domain/repositories/pokemon_repository.dart';
+import 'package:pokedex_app/features/profile/presentation/providers/profile_settings_provider.dart';
 import 'package:pokedex_app/shared/widgets/empty_state_illustration.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -110,9 +116,94 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Obrigado por apoiar o PokeData'), findsOneWidget);
   });
+
+  testWidgets(
+    'authenticated favorites loads summaries once via getSummariesByIds without getPokemonDetail',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final repo = _RecordingFavoritesPokemonRepository();
+
+      await pumpLocalizedApp(
+        tester,
+        child: const FavoritesPage(),
+        overrides: [
+          firebaseUnavailableOverride,
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          pokemonRepositoryProvider.overrideWithValue(repo),
+          authProvider.overrideWithBuild(
+            (ref, notifier) => const AuthState(
+              isInitialized: true,
+              isAuthenticated: true,
+              uid: 'user-1',
+              email: 'a@b.com',
+              displayName: 'Trainer',
+            ),
+          ),
+          favoritesProvider.overrideWith(_PopulatedFavoritesNotifier.new),
+        ],
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Pikachu'), findsOneWidget);
+      expect(repo.getSummariesCalls, 1);
+      expect(repo.getDetailCalls, 0);
+
+      // Trigger an unrelated rebuild via profileSettingsProvider (notify toggle).
+      await tester.runAsync(() async {
+        final element = tester.element(find.byType(FavoritesPage));
+        final container = ProviderScope.containerOf(element);
+        await container
+            .read(profileSettingsProvider.notifier)
+            .setNotifyNewPokemon(value: false);
+      });
+      await tester.pumpAndSettle();
+
+      expect(repo.getSummariesCalls, 1);
+      expect(repo.getDetailCalls, 0);
+    },
+  );
 }
 
 class _EmptyFavoritesNotifier extends FavoritesNotifier {
   @override
   Set<int> build() => {};
+}
+
+class _PopulatedFavoritesNotifier extends FavoritesNotifier {
+  @override
+  Set<int> build() => {25};
+}
+
+class _RecordingFavoritesPokemonRepository implements PokemonRepository {
+  int getSummariesCalls = 0;
+  int getDetailCalls = 0;
+
+  @override
+  Future<List<PokemonSummary>> getSummariesByIds(
+    List<int> ids, {
+    PokemonListFilters? filters,
+    Set<PokemonType>? weakToTypes,
+  }) async {
+    getSummariesCalls++;
+    return ids
+        .map(
+          (id) => PokemonSummary(
+            id: id,
+            slug: 'pikachu',
+            name: 'Pikachu',
+            types: const [PokemonType.electric],
+          ),
+        )
+        .toList();
+  }
+
+  @override
+  Future<PokemonDetail> getPokemonDetail(int id) async {
+    getDetailCalls++;
+    throw StateError('getPokemonDetail should not be called by FavoritesPage');
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

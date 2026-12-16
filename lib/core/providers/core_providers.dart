@@ -45,6 +45,7 @@ final gameDioProvider = Provider<Dio>((ref) {
     // PokéAPI client-id header is not needed here and breaks CORS preflight on web.
     headers: const {'Accept': 'application/json'},
     enableLogging: false,
+    captureFailedRequests: true,
   );
 });
 

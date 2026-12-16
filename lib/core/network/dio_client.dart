@@ -31,6 +31,7 @@ Dio createDio({
   String baseUrl = 'https://pokeapi.co/api/v2',
   Map<String, String>? headers,
   bool enableLogging = true,
+  bool captureFailedRequests = false,
 }) {
   final dio = Dio(
     BaseOptions(
@@ -54,7 +55,7 @@ Dio createDio({
   }
 
   // Must be last — breadcrumbs, failed-request events, and HTTP spans.
-  dio.addSentry();
+  dio.addSentry(captureFailedRequests: captureFailedRequests);
 
   return dio;
 }

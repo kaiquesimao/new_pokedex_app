@@ -68,4 +68,30 @@ void main() {
     expect(dio.options.headers.containsKey('X-PokeData-Client'), isFalse);
     expect(dio.options.headers.containsKey('User-Agent'), isFalse);
   });
+
+  test('disables FailedRequestInterceptor by default and enables when requested', () {
+    final defaultDio = createDio(
+      connectivity: ConnectivityService(reachabilityProbe: () async => true),
+      enableLogging: false,
+    );
+    expect(
+      defaultDio.interceptors.any(
+        (i) => i.runtimeType.toString() == 'FailedRequestInterceptor',
+      ),
+      isFalse,
+    );
+
+    final gameDio = createDio(
+      connectivity: ConnectivityService(reachabilityProbe: () async => true),
+      baseUrl: 'https://worker.example.test',
+      enableLogging: false,
+      captureFailedRequests: true,
+    );
+    expect(
+      gameDio.interceptors.any(
+        (i) => i.runtimeType.toString() == 'FailedRequestInterceptor',
+      ),
+      isTrue,
+    );
+  });
 }

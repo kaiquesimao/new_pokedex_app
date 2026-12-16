@@ -23,9 +23,15 @@ final authSessionEffectsProvider = Provider<void>((ref) {
     final signedIn = !wasAuthenticated && isAuthenticated;
 
     if (sessionEnded || userChanged) {
-      unawaited(ref.read(localFavoritesRepositoryProvider).replaceAll({}));
-      ref..invalidate(guessThePokemonControllerProvider)
-      ..invalidate(guessThePokemonRepositoryProvider);
+      unawaited(
+        ref
+            .read(localFavoritesRepositoryProvider)
+            .replaceAll({})
+            .catchError((Object _) {}),
+      );
+      ref
+        ..invalidate(guessThePokemonControllerProvider)
+        ..invalidate(guessThePokemonRepositoryProvider);
       ref.read(registerFlowProvider.notifier).reset();
     }
 
@@ -36,7 +42,8 @@ final authSessionEffectsProvider = Provider<void>((ref) {
             .savePublicProfilePreference(
               value: true,
               displayName: next.displayName,
-            ),
+            )
+            .catchError((Object _) {}),
       );
     }
   });

@@ -54,7 +54,7 @@ class PokemonRepositoryImpl implements PokemonRepository {
     // the previous locale. Callers may still unawait this whole rebuild.
     final rebuild = _rebuildNameIndexAfterLocaleChange();
     _warmNameIndexFuture = rebuild;
-    unawaited(rebuild);
+    unawaited(rebuild.catchError((Object _) {}));
   }
 
   Future<void> _rebuildNameIndexAfterLocaleChange() async {
@@ -76,6 +76,13 @@ class PokemonRepositoryImpl implements PokemonRepository {
 
   void _markOfflineFallback() {
     _usedOfflineFallback = true;
+  }
+
+  bool _isRecoverableRemoteError(Object error) {
+    return isNetworkError(error) ||
+        error is ServiceUnavailableException ||
+        error is ApiException ||
+        error is NotFoundException;
   }
 
   @override
@@ -424,9 +431,15 @@ class PokemonRepositoryImpl implements PokemonRepository {
     try {
       await _warmNameIndexPhaseA();
       if (generation != _nameIndexGeneration) return;
-      await _warmNameIndexPhaseB(generation);
+      final completed = await _warmNameIndexPhaseB(generation);
+      if (!completed && generation == _nameIndexGeneration) {
+        _warmNameIndexFuture = null;
+      }
     } catch (error) {
-      if (error is! NetworkException && error is! ApiException) rethrow;
+      if (!_isRecoverableRemoteError(error)) rethrow;
+      if (generation == _nameIndexGeneration) {
+        _warmNameIndexFuture = null;
+      }
     }
   }
 
@@ -445,9 +458,9 @@ class PokemonRepositoryImpl implements PokemonRepository {
   }
 
   /// Enrich localized names via species (default line + alternate forms).
-  Future<void> _warmNameIndexPhaseB(int generation) async {
+  Future<bool> _warmNameIndexPhaseB(int generation) async {
     final refs = await getIndexedPokemonRefs();
-    if (refs.isEmpty) return;
+    if (refs.isEmpty) return true;
 
     final pokeApiCode = _cachedLocale.pokeApiCode;
     // ponytail: ceiling — PokéAPI alternate forms use id >= 10000.
@@ -456,6 +469,9 @@ class PokemonRepositoryImpl implements PokemonRepository {
 
     final pending = <PokemonNameIndexRef>[];
     var next = 0;
+    const maxConsecutiveFailures = 5;
+    var consecutiveFailures = 0;
+    var aborted = false;
 
     Future<void> flushPending() async {
       if (pending.isEmpty) return;
@@ -467,14 +483,15 @@ class PokemonRepositoryImpl implements PokemonRepository {
 
     Future<void> worker() async {
       while (true) {
+        if (aborted || generation != _nameIndexGeneration) return;
         final i = next++;
         if (i >= defaultLine.length) return;
-        if (generation != _nameIndexGeneration) return;
 
         final ref = defaultLine[i];
         try {
           final species = await _getCachedSpecies(ref.id);
-          if (generation != _nameIndexGeneration) return;
+          if (generation != _nameIndexGeneration || aborted) return;
+          consecutiveFailures = 0;
           final localized = species.localizedName(pokeApiCode) ?? ref.name;
           pending.add((
             id: ref.id,
@@ -485,8 +502,14 @@ class PokemonRepositoryImpl implements PokemonRepository {
             await flushPending();
           }
         } catch (error) {
-          if (!isNetworkError(error)) rethrow;
-          _markOfflineFallback();
+          if (!_isRecoverableRemoteError(error)) rethrow;
+          if (error is NotFoundException) continue;
+          if (isNetworkError(error)) _markOfflineFallback();
+          consecutiveFailures++;
+          if (consecutiveFailures >= maxConsecutiveFailures) {
+            aborted = true;
+            return;
+          }
         }
       }
     }
@@ -495,9 +518,9 @@ class PokemonRepositoryImpl implements PokemonRepository {
       List.generate(pokeApiMaxConcurrentRequests, (_) => worker()),
     );
     await flushPending();
-    if (generation != _nameIndexGeneration) return;
+    if (aborted || generation != _nameIndexGeneration) return false;
 
-    await _warmNameIndexPhaseBForms(
+    return _warmNameIndexPhaseBForms(
       forms,
       pokeApiCode: pokeApiCode,
       generation: generation,
@@ -505,17 +528,20 @@ class PokemonRepositoryImpl implements PokemonRepository {
   }
 
   /// Forms: `fetchPokemon` → speciesId → species (Map-cached) → upsert.
-  Future<void> _warmNameIndexPhaseBForms(
+  Future<bool> _warmNameIndexPhaseBForms(
     List<PokemonRef> forms, {
     required String pokeApiCode,
     required int generation,
   }) async {
-    if (forms.isEmpty) return;
+    if (forms.isEmpty) return true;
 
     // Dedupes concurrent form workers hitting the same speciesId.
     final speciesInflight = <int, Future<PokemonSpeciesResponse>>{};
     final pending = <PokemonNameIndexRef>[];
     var next = 0;
+    const maxConsecutiveFailures = 5;
+    var consecutiveFailures = 0;
+    var aborted = false;
 
     Future<PokemonSpeciesResponse> speciesFor(int speciesId) {
       final cached = _speciesCache[speciesId];
@@ -537,20 +563,21 @@ class PokemonRepositoryImpl implements PokemonRepository {
 
     Future<void> worker() async {
       while (true) {
+        if (aborted || generation != _nameIndexGeneration) return;
         final i = next++;
         if (i >= forms.length) return;
-        if (generation != _nameIndexGeneration) return;
 
         final ref = forms[i];
         try {
           final pokemon = await _remote.fetchPokemon(ref.id);
-          if (generation != _nameIndexGeneration) return;
+          if (generation != _nameIndexGeneration || aborted) return;
           // Forms must carry a real species id — never invent speciesId
           // from pokemon id (>=10000), which would map to the wrong resource.
           final speciesId = pokemon.speciesId;
           if (speciesId == null) continue;
           final species = await speciesFor(speciesId);
-          if (generation != _nameIndexGeneration) return;
+          if (generation != _nameIndexGeneration || aborted) return;
+          consecutiveFailures = 0;
           final localized = PokemonDisplayNames.resolve(
             apiName: pokemon.name,
             speciesLocalizedName: species.localizedName(pokeApiCode),
@@ -565,9 +592,14 @@ class PokemonRepositoryImpl implements PokemonRepository {
             await flushPending();
           }
         } catch (error) {
-          // Network error: keep Phase A slug.
-          if (!isNetworkError(error)) rethrow;
-          _markOfflineFallback();
+          if (!_isRecoverableRemoteError(error)) rethrow;
+          if (error is NotFoundException) continue;
+          if (isNetworkError(error)) _markOfflineFallback();
+          consecutiveFailures++;
+          if (consecutiveFailures >= maxConsecutiveFailures) {
+            aborted = true;
+            return;
+          }
         }
       }
     }
@@ -576,6 +608,7 @@ class PokemonRepositoryImpl implements PokemonRepository {
       List.generate(pokeApiMaxConcurrentRequests, (_) => worker()),
     );
     await flushPending();
+    return !aborted;
   }
 
   @override
@@ -808,8 +841,8 @@ class PokemonRepositoryImpl implements PokemonRepository {
       );
       return resolved.text;
     } catch (error) {
-      if (!isNetworkError(error)) rethrow;
-      _markOfflineFallback();
+      if (!_isRecoverableRemoteError(error)) rethrow;
+      if (isNetworkError(error)) _markOfflineFallback();
       return null;
     }
   }
@@ -865,8 +898,8 @@ class PokemonRepositoryImpl implements PokemonRepository {
       );
       return resolved.text;
     } catch (error) {
-      if (!isNetworkError(error)) rethrow;
-      _markOfflineFallback();
+      if (!_isRecoverableRemoteError(error)) rethrow;
+      if (isNetworkError(error)) _markOfflineFallback();
       return null;
     }
   }
@@ -954,8 +987,8 @@ class PokemonRepositoryImpl implements PokemonRepository {
       );
       return resolved.text;
     } catch (error) {
-      if (!isNetworkError(error)) rethrow;
-      _markOfflineFallback();
+      if (!_isRecoverableRemoteError(error)) rethrow;
+      if (isNetworkError(error)) _markOfflineFallback();
       return null;
     }
   }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pokedex_app/core/locale/api_load_target.dart';
 import 'package:pokedex_app/core/locale/game_text_resolver.dart';
@@ -97,5 +99,113 @@ void main() {
 
     expect(result.text, 'TRAD:Static');
     expect(result.source, GameTextSource.machineTranslated);
+  });
+
+  test('resolveResource caches resource entries across repeated calls', () async {
+    var fetchCount = 0;
+    final cachedResolver = GameTextResolver(
+      machineTranslation: mt,
+      fetchResourceEntries: (resource, slug) async {
+        fetchCount++;
+        return [
+          {
+            'name': 'Plant',
+            'language': {'name': 'en'},
+          },
+        ];
+      },
+    );
+
+    final first = await cachedResolver.resolveResource(
+      resource: ApiLoadTarget.eggGroup,
+      slug: 'plant',
+      kind: GameTextKind.name,
+      targetLang: 'en',
+    );
+    final second = await cachedResolver.resolveResource(
+      resource: ApiLoadTarget.eggGroup,
+      slug: 'plant',
+      kind: GameTextKind.name,
+      targetLang: 'pt-br',
+    );
+
+    expect(first.text, 'Plant');
+    expect(second.text, 'TRAD:Plant');
+    expect(fetchCount, 1);
+  });
+
+  test('resolveResource coalesces concurrent requests for the same key', () async {
+    var fetchCount = 0;
+    final completer = Completer<List<dynamic>>();
+    final concurrentResolver = GameTextResolver(
+      machineTranslation: mt,
+      fetchResourceEntries: (resource, slug) {
+        fetchCount++;
+        return completer.future;
+      },
+    );
+
+    final f1 = concurrentResolver.resolveResource(
+      resource: ApiLoadTarget.eggGroup,
+      slug: 'ground',
+      kind: GameTextKind.name,
+      targetLang: 'en',
+    );
+    final f2 = concurrentResolver.resolveResource(
+      resource: ApiLoadTarget.eggGroup,
+      slug: 'ground',
+      kind: GameTextKind.name,
+      targetLang: 'en',
+    );
+
+    completer.complete([
+      {
+        'name': 'Ground',
+        'language': {'name': 'en'},
+      },
+    ]);
+
+    final results = await Future.wait([f1, f2]);
+    expect(results[0].text, 'Ground');
+    expect(results[1].text, 'Ground');
+    expect(fetchCount, 1);
+  });
+
+  test('resolveResource does not cache failed fetches', () async {
+    var fetchCount = 0;
+    final retryResolver = GameTextResolver(
+      machineTranslation: mt,
+      fetchResourceEntries: (resource, slug) async {
+        fetchCount++;
+        if (fetchCount == 1) {
+          throw StateError('transient failure');
+        }
+        return [
+          {
+            'name': 'Torrent',
+            'language': {'name': 'en'},
+          },
+        ];
+      },
+    );
+
+    await expectLater(
+      retryResolver.resolveResource(
+        resource: ApiLoadTarget.ability,
+        slug: 'torrent',
+        kind: GameTextKind.name,
+        targetLang: 'en',
+      ),
+      throwsStateError,
+    );
+
+    final retried = await retryResolver.resolveResource(
+      resource: ApiLoadTarget.ability,
+      slug: 'torrent',
+      kind: GameTextKind.name,
+      targetLang: 'en',
+    );
+    expect(retried.text, 'Torrent');
+    expect(fetchCount, 2);
   });
 }
