@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:pokedex_app/core/locale/api_load_target.dart';
 import 'package:pokedex_app/core/locale/game_text_source.dart';
 import 'package:pokedex_app/core/locale/machine_translation_backend.dart';
@@ -13,6 +15,9 @@ class GameTextResolver({
   required final MachineTranslationBackend _machineTranslation,
   required final FetchResourceEntries _fetchResourceEntries,
 }) {
+  final Map<String, List<dynamic>> _resourceEntriesCache = {};
+  final Map<String, Future<List<dynamic>>> _resourceEntriesInflight = {};
+
   void clearCache() => _machineTranslation.clearCache();
 
   Future<ResolvedGameText> resolveFromEntries({
@@ -84,13 +89,34 @@ class GameTextResolver({
     required GameTextKind kind,
     required String targetLang,
   }) async {
-    final entries = await _fetchResourceEntries(resource, slug);
+    final entries = await _getResourceEntries(resource, slug);
     return resolveFromEntries(
       entries: entries,
       kind: kind,
       targetLang: targetLang,
       slugFallback: slug,
     );
+  }
+
+  Future<List<dynamic>> _getResourceEntries(
+    ApiLoadTarget resource,
+    String slug,
+  ) {
+    final cacheKey = '${resource.name}:$slug';
+    final cached = _resourceEntriesCache[cacheKey];
+    if (cached != null) {
+      return Future.syncValue(cached);
+    }
+
+    return _resourceEntriesInflight.putIfAbsent(cacheKey, () async {
+      try {
+        final entries = await _fetchResourceEntries(resource, slug);
+        _resourceEntriesCache[cacheKey] = entries;
+        return entries;
+      } finally {
+        unawaited(_resourceEntriesInflight.remove(cacheKey));
+      }
+    });
   }
 
   static String _textKeyFor(GameTextKind kind) {

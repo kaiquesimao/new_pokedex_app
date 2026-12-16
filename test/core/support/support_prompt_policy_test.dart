@@ -71,29 +71,24 @@ void main() {
       expect(SupportPromptPolicy.shouldPromptAfterDetailOpen(6), isFalse);
     });
 
-    test('game streak triggers when the 3rd correct lands', () {
-      // Support prompt (POK-41): streak of 3 correct in a row; wrong ends
-      // the session and resets score, so score == streak length.
+    test('game prompt triggers when finished with at least 3 correct answers', () {
+      // Support prompt (POK-41): deferred until match finishes; wrong answer
+      // ends the session so finalScore == streak length.
       expect(
-        SupportPromptPolicy.shouldPromptAfterGameStreak(
-          answerCorrect: true,
-          scoreBeforeAnswer: 2,
-        ),
+        SupportPromptPolicy.shouldPromptAfterGameFinished(finalScore: 0),
+        isFalse,
+      );
+      expect(
+        SupportPromptPolicy.shouldPromptAfterGameFinished(finalScore: 2),
+        isFalse,
+      );
+      expect(
+        SupportPromptPolicy.shouldPromptAfterGameFinished(finalScore: 3),
         isTrue,
       );
       expect(
-        SupportPromptPolicy.shouldPromptAfterGameStreak(
-          answerCorrect: true,
-          scoreBeforeAnswer: 1,
-        ),
-        isFalse,
-      );
-      expect(
-        SupportPromptPolicy.shouldPromptAfterGameStreak(
-          answerCorrect: false,
-          scoreBeforeAnswer: 2,
-        ),
-        isFalse,
+        SupportPromptPolicy.shouldPromptAfterGameFinished(finalScore: 5),
+        isTrue,
       );
     });
   });

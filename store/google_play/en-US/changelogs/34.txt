@@ -1,0 +1,4 @@
+• Fixed an error when completing Google/Apple sign-in
+• "Who's that Pokémon?": support modal now appears only after the match ends instead of interrupting active rounds
+• Improved Favorites loading and audio cry playback to prevent Android freezes and redundant API calls
+• Better resilience when PokéAPI is temporarily unavailable or offline

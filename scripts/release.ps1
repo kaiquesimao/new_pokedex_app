@@ -5,7 +5,7 @@
 
 .DESCRIPTION
   Updates pubspec.yaml (x.y.z+build), commits, and pushes the current branch.
-  Does NOT create or push a git tag — the GitHub Release (Releases tab) and
+  Does NOT create or push a git tag -- the GitHub Release (Releases tab) and
   Play upload run only after this version reaches master (Release Android
   creates the vX.Y.Z tag + release when attaching APK/AAB).
 
@@ -92,7 +92,7 @@ $tag = "v$nameOnly"
 Write-Host "Branch:  $branch"
 Write-Host "Bump:    $Bump"
 Write-Host "Version: $oldVersion -> $newVersion"
-Write-Host "Tag:     $tag (created later on master by Release Android — not now)"
+Write-Host "Tag:     $tag (created later on master by Release Android - not now)"
 
 if ($DryRun) {
   Write-Host 'Dry run - no changes made.'

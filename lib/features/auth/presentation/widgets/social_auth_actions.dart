@@ -11,7 +11,10 @@ class SocialSignInLoadingNotifier extends Notifier<bool> {
 
   bool get loading => state;
 
-  set loading(bool value) => state = value;
+  set loading(bool value) {
+    if (!ref.mounted) return;
+    state = value;
+  }
 }
 
 final socialSignInLoadingProvider =
@@ -51,7 +54,8 @@ Future<void> _runSocialSignIn({
     return;
   }
 
-  ref.read(socialSignInLoadingProvider.notifier).loading = true;
+  final loadingNotifier = ref.read(socialSignInLoadingProvider.notifier)
+    ..loading = true;
 
   try {
     await action();
@@ -63,6 +67,6 @@ Future<void> _runSocialSignIn({
       ).showSnackBar(SnackBar(content: Text(formatAuthException(l10n, e))));
     }
   } finally {
-    ref.read(socialSignInLoadingProvider.notifier).loading = false;
+    loadingNotifier.loading = false;
   }
 }

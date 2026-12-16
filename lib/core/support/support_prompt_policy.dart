@@ -8,8 +8,9 @@ abstract final class SupportPromptPolicy {
   static const detailOpensBeforePrompt = 5;
   static const favoriteCountTrigger = 2;
 
-  /// Game rule: prompt after a streak of 3 correct answers in a row.
-  /// Wrong answers end the session and reset score, so score == streak.
+  /// Game rule: prompt when a finished match reached at least 3 correct
+  /// answers in a row (wrong answers end the session, so finalScore == streak).
+  /// Deferred until the match finishes so the modal never interrupts active rounds.
   static const gameCorrectStreakTrigger = 3;
 
   /// Local calendar day as `yyyy-MM-dd` (device timezone).
@@ -42,14 +43,6 @@ abstract final class SupportPromptPolicy {
   static bool shouldPromptAfterDetailOpen(int sessionDetailOpenCount) =>
       sessionDetailOpenCount == detailOpensBeforePrompt;
 
-  /// [scoreBeforeAnswer] is the session score when the correct answer is
-  /// revealed (not yet incremented). Prompt when this correct answer makes
-  /// the streak reach [gameCorrectStreakTrigger].
-  static bool shouldPromptAfterGameStreak({
-    required bool answerCorrect,
-    required int scoreBeforeAnswer,
-  }) {
-    return answerCorrect &&
-        scoreBeforeAnswer + 1 == gameCorrectStreakTrigger;
-  }
+  static bool shouldPromptAfterGameFinished({required int finalScore}) =>
+      finalScore >= gameCorrectStreakTrigger;
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex_app/core/support/support_prompt_controller.dart';
 import 'package:pokedex_app/features/auth/domain/auth_state.dart';
 import 'package:pokedex_app/features/auth/presentation/providers/auth_provider.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/data/models/game_api_models.dart';
@@ -14,6 +15,7 @@ import 'package:pokedex_app/features/guess_the_pokemon/presentation/widgets/game
 import 'package:pokedex_app/l10n/app_localization_delegates.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_sprite_image.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets(
@@ -412,6 +414,240 @@ void main() {
       );
     },
   );
+
+  group('support prompt timing', () {
+    Future<SupportPromptController> createSupportController() async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final now = DateTime(2026, 10, 22, 15);
+      return SupportPromptController(
+        prefs: prefs,
+        clock: () => now,
+        startedAt: now.subtract(const Duration(minutes: 5)),
+      );
+    }
+
+    testWidgets(
+      'does not open support modal mid-game when reaching a 3-correct streak',
+      (tester) async {
+        final supportController = await createSupportController();
+        final round = _roundWithLongNames();
+        final controller = _FakeController(
+          GuessThePokemonState(
+            status: GuessThePokemonStatus.playing,
+            score: 2,
+            spriteReady: true,
+            localRound: round,
+          ),
+        );
+        await _pump(
+          tester,
+          controller,
+          supportPromptController: supportController,
+        );
+
+        controller.testState = GuessThePokemonState(
+          status: GuessThePokemonStatus.answering,
+          score: 2,
+          lastAnswerCorrect: true,
+          localRound: round,
+        );
+        await tester.pump();
+
+        controller.testState = GuessThePokemonState(
+          status: GuessThePokemonStatus.playing,
+          score: 3,
+          spriteReady: true,
+          localRound: round,
+        );
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(find.text('Obrigado por apoiar o PokeData'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'opens support modal after finishing with score >= 3',
+      (tester) async {
+        final supportController = await createSupportController();
+        final round = _roundWithLongNames();
+        final controller = _FakeController(
+          GuessThePokemonState(
+            status: GuessThePokemonStatus.answering,
+            score: 3,
+            lastAnswerCorrect: false,
+            localRound: round,
+          ),
+        );
+        await _pump(
+          tester,
+          controller,
+          supportPromptController: supportController,
+        );
+
+        controller.testState = GuessThePokemonState(
+          status: GuessThePokemonStatus.finished,
+          score: 3,
+          bestScore: 3,
+          lastAnswerCorrect: false,
+          localRound: round,
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 700));
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(find.text('Obrigado por apoiar o PokeData'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'does not open support modal after finishing with score < 3',
+      (tester) async {
+        final supportController = await createSupportController();
+        final round = _roundWithLongNames();
+        final controller = _FakeController(
+          GuessThePokemonState(
+            status: GuessThePokemonStatus.answering,
+            score: 2,
+            lastAnswerCorrect: false,
+            localRound: round,
+          ),
+        );
+        await _pump(
+          tester,
+          controller,
+          supportPromptController: supportController,
+        );
+
+        controller.testState = GuessThePokemonState(
+          status: GuessThePokemonStatus.finished,
+          score: 2,
+          bestScore: 2,
+          lastAnswerCorrect: false,
+          localRound: round,
+        );
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(find.text('Obrigado por apoiar o PokeData'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'does not open support modal on cached finished session recovery',
+      (tester) async {
+        final supportController = await createSupportController();
+        final controller = _FakeController(const GuessThePokemonState());
+        await _pump(
+          tester,
+          controller,
+          supportPromptController: supportController,
+        );
+
+        controller.testState = const GuessThePokemonState(
+          status: GuessThePokemonStatus.finished,
+          isRemote: true,
+          sessionId: 'recovered',
+          score: 5,
+          publicationState: PublicationState.failed,
+        );
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(find.text('Obrigado por apoiar o PokeData'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'cancels pending support modal if player starts a new game before settle delay',
+      (tester) async {
+        final supportController = await createSupportController();
+        final round = _roundWithLongNames();
+        final controller = _FakeController(
+          GuessThePokemonState(
+            status: GuessThePokemonStatus.answering,
+            score: 4,
+            lastAnswerCorrect: false,
+            localRound: round,
+          ),
+        );
+        await _pump(
+          tester,
+          controller,
+          supportPromptController: supportController,
+        );
+
+        controller.testState = GuessThePokemonState(
+          status: GuessThePokemonStatus.finished,
+          score: 4,
+          bestScore: 4,
+          lastAnswerCorrect: false,
+          localRound: round,
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+
+        controller.testState = GuessThePokemonState(
+          status: GuessThePokemonStatus.playing,
+          localRound: round,
+        );
+        await tester.pump(const Duration(milliseconds: 500));
+
+        expect(find.text('Obrigado por apoiar o PokeData'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'does not trigger a second prompt on finished publication updates',
+      (tester) async {
+        final supportController = await createSupportController();
+        final round = _roundWithLongNames();
+        final controller = _FakeController(
+          GuessThePokemonState(
+            status: GuessThePokemonStatus.answering,
+            score: 3,
+            lastAnswerCorrect: false,
+            localRound: round,
+          ),
+        );
+        await _pump(
+          tester,
+          controller,
+          supportPromptController: supportController,
+        );
+
+        controller.testState = GuessThePokemonState(
+          status: GuessThePokemonStatus.finished,
+          score: 3,
+          bestScore: 3,
+          isRemote: true,
+          sessionId: 'session',
+          publicationState: PublicationState.pending,
+          lastAnswerCorrect: false,
+          localRound: round,
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 700));
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(find.text('Obrigado por apoiar o PokeData'), findsOneWidget);
+        await tester.tap(find.text('Agora não'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        controller.testState = GuessThePokemonState(
+          status: GuessThePokemonStatus.finished,
+          score: 3,
+          bestScore: 3,
+          isRemote: true,
+          sessionId: 'session',
+          publicationState: PublicationState.published,
+          lastAnswerCorrect: false,
+          localRound: round,
+        );
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(find.text('Obrigado por apoiar o PokeData'), findsNothing);
+      },
+    );
+  });
 }
 
 GameRound _roundWithLongNames() {
@@ -453,6 +689,7 @@ Future<void> _pump(
   WidgetTester tester,
   _FakeController controller, {
   bool authenticated = false,
+  SupportPromptController? supportPromptController,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -464,6 +701,10 @@ Future<void> _pump(
             isAuthenticated: authenticated,
           ),
         ),
+        if (supportPromptController != null)
+          supportPromptControllerProvider.overrideWithValue(
+            supportPromptController,
+          ),
       ],
       child: MaterialApp.router(
         locale: const Locale('pt'),
@@ -502,6 +743,10 @@ class _FakeController extends GuessThePokemonController {
 
   @override
   GuessThePokemonState build() => initialState;
+
+  GuessThePokemonState get testState => state;
+
+  set testState(GuessThePokemonState next) => state = next;
 
   @override
   Future<void> start() async => startCalls++;

@@ -1,17 +1,20 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/constants/app_assets.dart';
 import 'package:pokedex_app/core/constants/trainer_avatars.dart';
+import 'package:pokedex_app/core/locale/app_locale.dart';
+import 'package:pokedex_app/core/locale/app_locale_provider.dart';
 import 'package:pokedex_app/core/providers/core_providers.dart';
 import 'package:pokedex_app/core/support/support_prompt_controller.dart';
 import 'package:pokedex_app/features/auth/presentation/providers/auth_provider.dart';
 import 'package:pokedex_app/features/auth/presentation/widgets/auth_hub_action_frame.dart';
 import 'package:pokedex_app/features/favorites/presentation/providers/favorites_provider.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon.dart'
-    show PokemonDetail;
+    show PokemonSummary;
 import 'package:pokedex_app/features/pokemon/presentation/navigation/open_pokemon_detail.dart';
 import 'package:pokedex_app/features/pokemon/presentation/pokemon_detail_preview.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
@@ -115,15 +118,45 @@ class _EmptyFavoritesBodyState extends ConsumerState<_EmptyFavoritesBody> {
 }
 
 class const _FavoritesListBody({required final List<int> favoriteIds})
-    extends ConsumerWidget {
+    extends ConsumerStatefulWidget {
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return FutureBuilder<List<PokemonDetail>>(
-      future: Future.wait(
-        favoriteIds.map(
-          (id) => ref.read(pokemonRepositoryProvider).getPokemonDetail(id),
-        ),
-      ),
+  ConsumerState<_FavoritesListBody> createState() => _FavoritesListBodyState();
+}
+
+class _FavoritesListBodyState extends ConsumerState<_FavoritesListBody> {
+  late Future<List<PokemonSummary>> _summariesFuture;
+  AppLocale? _loadedLocale;
+
+  @override
+  void initState() {
+    super.initState();
+    _summariesFuture = _loadSummaries();
+  }
+
+  Future<List<PokemonSummary>> _loadSummaries() {
+    return ref
+        .read(pokemonRepositoryProvider)
+        .getSummariesByIds(widget.favoriteIds);
+  }
+
+  @override
+  void didUpdateWidget(covariant _FavoritesListBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!listEquals(oldWidget.favoriteIds, widget.favoriteIds)) {
+      _summariesFuture = _loadSummaries();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = ref.watch(appLocaleProvider);
+    if (_loadedLocale != null && _loadedLocale != locale) {
+      _summariesFuture = _loadSummaries();
+    }
+    _loadedLocale = locale;
+
+    return FutureBuilder<List<PokemonSummary>>(
+      future: _summariesFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return const PokemonListSkeleton();
@@ -153,7 +186,7 @@ class const _FavoritesListBody({required final List<int> favoriteIds})
   }
 }
 
-class const _DismissibleFavoriteCard({required final PokemonDetail pokemon})
+class const _DismissibleFavoriteCard({required final PokemonSummary pokemon})
     extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
