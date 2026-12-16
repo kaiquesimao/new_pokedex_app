@@ -453,9 +453,13 @@
   "@aboutSupportTitle": {
     "description": "About page section title for voluntary donations"
   },
-  "aboutSupportBody": "O PokeData é gratuito para todo mundo — sem anúncios e nada fica travado. Se quiser ajudar a manter assim, uma contribuição opcional é sempre bem-vinda. Sem pressão: apoiar não muda nada na sua experiência no app.",
+  "aboutSupportBody": "O PokeData é gratuito para todo mundo — sem anúncios e nada fica travado. Se quiser ajudar a manter assim, uma contribuição opcional é sempre bem-vinda. E se não der pra doar agora, deixar uma avaliação na Play Store já ajuda demais!",
   "@aboutSupportBody": {
-    "description": "About page copy clarifying donations are voluntary"
+    "description": "About page copy clarifying donations are voluntary and inviting a Play Store rating"
+  },
+  "aboutSupportBodyWeb": "O PokeData é gratuito para todo mundo — sem anúncios e nada fica travado. Se quiser ajudar a manter assim, uma contribuição opcional é sempre bem-vinda. Sem pressão: apoiar não muda nada na sua experiência no app.",
+  "@aboutSupportBodyWeb": {
+    "description": "About page copy clarifying donations are voluntary on non-Play-Store platforms"
   },
   "aboutSupportButton": "Doar no Ko-fi",
   "@aboutSupportButton": {
@@ -465,13 +469,37 @@
   "@supportPromptTitle": {
     "description": "Opportunistic Ko-fi support dialog title"
   },
-  "supportPromptBody": "Se puder, um café ajuda a manter o app no ar e a melhorar ele.",
+  "supportPromptBody": "Se puder, um café ajuda a manter o app no ar e sempre evoluindo. Não deu pra doar? Sem problemas — deixa pelo menos uma avaliação na Play Store, isso já ajuda demais!",
   "@supportPromptBody": {
-    "description": "Opportunistic Ko-fi support dialog body"
+    "description": "Opportunistic support dialog body mentioning both Ko-fi and Play Store rating"
+  },
+  "supportPromptBodyWeb": "Se puder, um café ajuda a manter o app no ar e sempre evoluindo.",
+  "@supportPromptBodyWeb": {
+    "description": "Opportunistic support dialog body when Play Store is unavailable"
+  },
+  "supportPromptRateButton": "Avaliar na Play Store",
+  "@supportPromptRateButton": {
+    "description": "CTA to rate the app on Google Play"
   },
   "supportPromptNotNow": "Agora não",
   "@supportPromptNotNow": {
     "description": "Opportunistic Ko-fi support dialog dismiss action"
+  },
+  "androidWebInstallTitle": "PokeData na Play Store",
+  "@androidWebInstallTitle": {
+    "description": "Dialog title inviting Android web users to install the native Play Store app"
+  },
+  "androidWebInstallBody": "Você está usando a versão web em um Android. Instale o app pela Play Store para ter uma experiência mais rápida e completa!",
+  "@androidWebInstallBody": {
+    "description": "Dialog body inviting Android web users to install the native Play Store app"
+  },
+  "androidWebInstallAction": "Instalar na Play Store",
+  "@androidWebInstallAction": {
+    "description": "Primary CTA to open Google Play Store listing on Android web"
+  },
+  "androidWebInstallContinueWeb": "Continuar na web",
+  "@androidWebInstallContinueWeb": {
+    "description": "Secondary action to keep using the web app on Android web"
   },
   "favoritesEmptySupportCta": "Apoie com um café",
   "@favoritesEmptySupportCta": {

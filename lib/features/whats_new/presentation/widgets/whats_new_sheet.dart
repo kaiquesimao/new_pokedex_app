@@ -8,20 +8,25 @@ Future<WhatsNewSheetAction?> showWhatsNewSheet(
   BuildContext context, {
   required String versionName,
   required String changelog,
+  bool showRateAction = true,
 }) {
   return showModalBottomSheet<WhatsNewSheetAction>(
     context: context,
     useRootNavigator: true,
     useSafeArea: true,
     isScrollControlled: true,
-    builder: (context) =>
-        WhatsNewSheet(versionName: versionName, changelog: changelog),
+    builder: (context) => WhatsNewSheet(
+      versionName: versionName,
+      changelog: changelog,
+      showRateAction: showRateAction,
+    ),
   );
 }
 
 class const WhatsNewSheet({
   required final String versionName,
   required final String changelog,
+  final bool showRateAction = true,
   super.key,
 }) extends StatelessWidget {
   @override
@@ -95,15 +100,16 @@ class const WhatsNewSheet({
                     child: Text(l10n.whatsNewPlayButton),
                   ),
                 ),
-                Semantics(
-                  label: l10n.whatsNewRateSemantics,
-                  button: true,
-                  child: TextButton(
-                    onPressed: () =>
-                        Navigator.of(context).pop(WhatsNewSheetAction.rate),
-                    child: Text(l10n.whatsNewRateButton),
+                if (showRateAction)
+                  Semantics(
+                    label: l10n.whatsNewRateSemantics,
+                    button: true,
+                    child: TextButton(
+                      onPressed: () =>
+                          Navigator.of(context).pop(WhatsNewSheetAction.rate),
+                      child: Text(l10n.whatsNewRateButton),
+                    ),
                   ),
-                ),
                 Semantics(
                   label: l10n.whatsNewDonateSemantics,
                   button: true,

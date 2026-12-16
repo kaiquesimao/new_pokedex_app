@@ -1829,11 +1829,17 @@ abstract class AppLocalizations {
   /// **'Support the project'**
   String get aboutSupportTitle;
 
-  /// About page copy clarifying donations are voluntary
+  /// About page copy clarifying donations are voluntary and inviting a Google Play rating
+  ///
+  /// In en, this message translates to:
+  /// **'PokeData is free for everyone — no ads, and nothing is locked. If you\'d like to help keep it that way, an optional contribution is always welcome. And if you can\'t donate right now, leaving a rating on Google Play already helps a lot!'**
+  String get aboutSupportBody;
+
+  /// About page copy clarifying donations are voluntary on non-Play-Store platforms
   ///
   /// In en, this message translates to:
   /// **'PokeData is free for everyone — no ads, and nothing is locked. If you\'d like to help keep it that way, an optional contribution is always welcome. There\'s no pressure, and supporting doesn\'t change anything in the app.'**
-  String get aboutSupportBody;
+  String get aboutSupportBodyWeb;
 
   /// About page CTA that opens the Ko-fi donation page
   ///
@@ -1847,17 +1853,53 @@ abstract class AppLocalizations {
   /// **'Thanks for supporting PokeData'**
   String get supportPromptTitle;
 
-  /// Opportunistic Ko-fi support dialog body
+  /// Opportunistic support dialog body mentioning both Ko-fi and Google Play rating
   ///
   /// In en, this message translates to:
-  /// **'If you can, a coffee helps keep the app running and makes it even better.'**
+  /// **'If you can, a coffee helps keep the app running and improving. Can\'t donate right now? No worries — leaving a rating on Google Play already helps a lot!'**
   String get supportPromptBody;
+
+  /// Opportunistic support dialog body when Google Play is unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'If you can, a coffee helps keep the app running and improving.'**
+  String get supportPromptBodyWeb;
+
+  /// CTA to rate the app on Google Play
+  ///
+  /// In en, this message translates to:
+  /// **'Rate on Google Play'**
+  String get supportPromptRateButton;
 
   /// Opportunistic Ko-fi support dialog dismiss action
   ///
   /// In en, this message translates to:
   /// **'Not now'**
   String get supportPromptNotNow;
+
+  /// Dialog title inviting Android web users to install the native Play Store app
+  ///
+  /// In en, this message translates to:
+  /// **'Get PokeData on Google Play'**
+  String get androidWebInstallTitle;
+
+  /// Dialog body inviting Android web users to install the native Play Store app
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re using the web version on an Android device. Install the app from Google Play for a faster, fuller experience!'**
+  String get androidWebInstallBody;
+
+  /// Primary CTA to open Google Play Store listing on Android web
+  ///
+  /// In en, this message translates to:
+  /// **'Install on Google Play'**
+  String get androidWebInstallAction;
+
+  /// Secondary action to keep using the web app on Android web
+  ///
+  /// In en, this message translates to:
+  /// **'Continue on web'**
+  String get androidWebInstallContinueWeb;
 
   /// Soft CTA on empty Favorites that opens the Ko-fi support dialog
   ///

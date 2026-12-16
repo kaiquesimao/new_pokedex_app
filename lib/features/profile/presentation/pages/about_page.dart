@@ -5,6 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/analytics/app_analytics.dart';
 import 'package:pokedex_app/core/providers/package_info_provider.dart';
 import 'package:pokedex_app/core/support/app_support_links.dart';
+import 'package:pokedex_app/core/support/play_store_platform.dart';
+import 'package:pokedex_app/features/reviews/domain/app_review_service.dart';
+import 'package:pokedex_app/features/reviews/presentation/providers/app_review_provider.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/app_button.dart';
 import 'package:pokedex_app/shared/widgets/safe_page_body.dart';
@@ -279,6 +282,7 @@ class const _SupportCard({required final AppLocalizations l10n})
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final showPlayStore = ref.watch(canOfferPlayStoreProvider);
 
     return Material(
       color: theme.colorScheme.surface,
@@ -289,7 +293,7 @@ class const _SupportCard({required final AppLocalizations l10n})
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              l10n.aboutSupportBody,
+              showPlayStore ? l10n.aboutSupportBody : l10n.aboutSupportBodyWeb,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                 height: 1.4,
@@ -302,6 +306,22 @@ class const _SupportCard({required final AppLocalizations l10n})
                 unawaited(_openDonation(context, ref.read(appAnalyticsProvider)));
               },
             ),
+            if (showPlayStore) ...[
+              const SizedBox(height: 12),
+              AppButton(
+                label: l10n.supportPromptRateButton,
+                variant: AppButtonVariant.outline,
+                onPressed: () {
+                  unawaited(
+                    _openRateApp(
+                      context,
+                      ref.read(appAnalyticsProvider),
+                      ref.read(appReviewServiceProvider),
+                    ),
+                  );
+                },
+              ),
+            ],
           ],
         ),
       ),
@@ -323,6 +343,24 @@ class const _SupportCard({required final AppLocalizations l10n})
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context).profileSupportError)),
+      );
+    }
+  }
+
+  static Future<void> _openRateApp(
+    BuildContext context,
+    AppAnalytics analytics,
+    AppReviewService reviewService,
+  ) async {
+    analytics.supportRateClicked(source: 'about_page');
+    try {
+      await reviewService.rateFromSettings();
+    } on Object {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).profileRateAppError),
+        ),
       );
     }
   }
