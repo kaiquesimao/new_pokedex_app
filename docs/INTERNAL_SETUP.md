@@ -268,6 +268,16 @@ fails if no changelog exists for that `versionCode`.
 
 Or: Actions → **Release Android** → Run workflow (upload optional for build-only).
 
+### Android → Play Store (production promotion)
+
+[`.github/workflows/promote-play-production.yml`](../.github/workflows/promote-play-production.yml) (**Promote Android to Play Production**) promotes an already-uploaded build (typically uploaded to `internal,beta` by **Release Android**) to the **`production`** track via [`scripts/promote_play_production.mjs`](../scripts/promote_play_production.mjs) without re-uploading a duplicate `versionCode`.
+
+1. Wait for **Release Android** on `master` to finish uploading the target `versionCode`.
+2. Go to Actions → **Promote Android to Play Production** → **Run workflow** (from `master`):
+   - `version_code` (optional; defaults to the build number in `pubspec.yaml`)
+   - `status`: `completed` (full rollout), `draft`, or `inProgress` (staged rollout with `user_fraction` between `0` and `1`)
+3. The script validates and attaches localized `releaseNotes` from `store/google_play/<locale>/changelogs/<versionCode>.txt` (max 500 chars per locale) and commits the Play edit.
+
 To (re)publish only the GitHub Releases entry for an existing tag: Actions →
 **GitHub Release** → Run workflow (optional tag input; defaults to latest `v*`).
 

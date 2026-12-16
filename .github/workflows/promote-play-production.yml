@@ -1,0 +1,63 @@
+# Promote an already-uploaded Play Store AAB (from internal/beta) to production.
+# Trigger: manual workflow_dispatch from master after Release Android finishes uploading.
+name: Promote Android to Play Production
+run-name: Promote Play (${{ inputs.status || 'completed' }}) · ${{ github.ref_name }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: Version code to promote (defaults to pubspec.yaml build number)
+        required: false
+        type: string
+      status:
+        description: Play Store production release status
+        required: true
+        default: completed
+        type: choice
+        options:
+          - completed
+          - draft
+          - inProgress
+      user_fraction:
+        description: Staged rollout fraction (0.01-0.99), required only when status is inProgress
+        required: false
+        type: string
+
+concurrency:
+  group: promote-play-production-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  promote:
+    name: Promote bundle to production
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Require Play service account secret
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]; then
+            echo "::error::Missing secret PLAY_SERVICE_ACCOUNT_JSON"
+            exit 1
+          fi
+
+      - name: Promote build to Play Store production
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PACKAGE_NAME: com.kaiquesimao.pokedex
+          VERSION_CODE: ${{ inputs.version_code }}
+          TARGET_TRACK: production
+          RELEASE_STATUS: ${{ inputs.status }}
+          USER_FRACTION: ${{ inputs.user_fraction }}
+        run: node scripts/promote_play_production.mjs
