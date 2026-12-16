@@ -1,0 +1,5 @@
+• Recently viewed Pokémon at the top of the Pokédex (up to 12) with faster detail transitions
+• "Who's that Pokémon?": fixed the 20-point online/leaderboard cap, freed sessions immediately on exit, and added an offline warning
+• Play Store in-app updates on Android and a "What's new" sheet after updating
+• Optional support for PokeData in Profile/About (still free, no ads)
+• Updated Flutter, Firebase, and libraries for better performance and stability

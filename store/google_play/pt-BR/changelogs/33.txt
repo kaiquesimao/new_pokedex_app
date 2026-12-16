@@ -1,0 +1,5 @@
+• Pokémon vistos recentemente no topo da Pokédex (até 12) e abertura mais rápida dos detalhes
+• "Quem é esse Pokémon?": corrigido limite de 20 pontos no ranking online, saída libera sessão na hora e aviso ao perder conexão
+• Atualizações da Play Store dentro do app e tela de novidades após atualizar
+• Novo apoio opcional ao PokeData em Perfil/Sobre (o app segue grátis e sem anúncios)
+• Atualização do Flutter, Firebase e bibliotecas para mais desempenho e estabilidade
