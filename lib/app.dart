@@ -4,7 +4,9 @@ import 'package:pokedex_app/core/crash_reporting/sentry_context_sync.dart';
 import 'package:pokedex_app/core/locale/app_locale.dart';
 import 'package:pokedex_app/core/locale/app_locale_provider.dart';
 import 'package:pokedex_app/core/providers/theme_provider.dart';
+import 'package:pokedex_app/core/router/app_navigator_key.dart';
 import 'package:pokedex_app/core/router/app_router.dart';
+import 'package:pokedex_app/core/support/android_web_install_prompt.dart';
 import 'package:pokedex_app/core/theme/app_scroll_behavior.dart';
 import 'package:pokedex_app/core/theme/app_theme.dart';
 import 'package:pokedex_app/features/app_update/presentation/widgets/app_update_host.dart';
@@ -39,6 +41,7 @@ class const PokedexApp({super.key}) extends ConsumerWidget {
           const WideViewportBackdrop(),
           WideViewportTheme(child: AppOfflineShell(child: child)),
           const AppUpdateHost(),
+          AndroidWebInstallPromptHost(navigatorKey: appRootNavigatorKey),
         ],
       ),
     );

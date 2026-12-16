@@ -965,6 +965,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get aboutSupportBody =>
+      'O PokeData é gratuito para todo mundo — sem anúncios e nada fica travado. Se quiser ajudar a manter assim, uma contribuição opcional é sempre bem-vinda. E se não der pra doar agora, deixar uma avaliação na Play Store já ajuda demais!';
+
+  @override
+  String get aboutSupportBodyWeb =>
       'O PokeData é gratuito para todo mundo — sem anúncios e nada fica travado. Se quiser ajudar a manter assim, uma contribuição opcional é sempre bem-vinda. Sem pressão: apoiar não muda nada na sua experiência no app.';
 
   @override
@@ -975,10 +979,30 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get supportPromptBody =>
-      'Se puder, um café ajuda a manter o app no ar e a melhorar ele.';
+      'Se puder, um café ajuda a manter o app no ar e sempre evoluindo. Não deu pra doar? Sem problemas — deixa pelo menos uma avaliação na Play Store, isso já ajuda demais!';
+
+  @override
+  String get supportPromptBodyWeb =>
+      'Se puder, um café ajuda a manter o app no ar e sempre evoluindo.';
+
+  @override
+  String get supportPromptRateButton => 'Avaliar na Play Store';
 
   @override
   String get supportPromptNotNow => 'Agora não';
+
+  @override
+  String get androidWebInstallTitle => 'PokeData na Play Store';
+
+  @override
+  String get androidWebInstallBody =>
+      'Você está usando a versão web em um Android. Instale o app pela Play Store para ter uma experiência mais rápida e completa!';
+
+  @override
+  String get androidWebInstallAction => 'Instalar na Play Store';
+
+  @override
+  String get androidWebInstallContinueWeb => 'Continuar na web';
 
   @override
   String get favoritesEmptySupportCta => 'Apoie com um café';

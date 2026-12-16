@@ -4,14 +4,19 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pokedex_app/core/analytics/app_analytics.dart';
 import 'package:pokedex_app/core/providers/core_providers.dart';
+import 'package:pokedex_app/core/support/play_store_platform.dart';
 import 'package:pokedex_app/core/support/support_prompt_dialog.dart';
 import 'package:pokedex_app/core/support/support_prompt_policy.dart';
+import 'package:pokedex_app/features/reviews/domain/app_review_service.dart';
+import 'package:pokedex_app/features/reviews/presentation/providers/app_review_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Coordinates surprise Ko-fi support modals (daily cooldown + session counts).
 class SupportPromptController({
   required final SharedPreferences prefs,
   final AppAnalytics? analytics,
+  final AppReviewService? reviewService,
+  final bool? showPlayStoreOption,
   final DateTime Function()? clock,
   final DateTime? startedAt,
 }) {
@@ -127,6 +132,8 @@ class SupportPromptController({
         context,
         analytics: analytics,
         trigger: trigger,
+        onRateApp: reviewService?.rateFromSettings,
+        showPlayStoreOption: showPlayStoreOption,
       );
     } finally {
       _dialogVisible = false;
@@ -140,6 +147,8 @@ final supportPromptControllerProvider = Provider<SupportPromptController>((
   return SupportPromptController(
     prefs: ref.watch(sharedPreferencesProvider),
     analytics: ref.watch(appAnalyticsProvider),
+    reviewService: ref.watch(appReviewServiceProvider),
+    showPlayStoreOption: ref.watch(canOfferPlayStoreProvider),
   );
 });
 

@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/analytics/app_analytics.dart';
 import 'package:pokedex_app/core/providers/package_info_provider.dart';
 import 'package:pokedex_app/core/support/app_support_links.dart';
+import 'package:pokedex_app/core/support/play_store_platform.dart';
 import 'package:pokedex_app/core/theme/app_colors.dart';
 import 'package:pokedex_app/features/auth/presentation/providers/auth_provider.dart';
 import 'package:pokedex_app/features/auth/presentation/widgets/auth_hub_action_frame.dart';
@@ -49,6 +49,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     final auth = ref.watch(authProvider);
     final settings = ref.watch(profileSettingsProvider);
     final packageInfo = ref.watch(packageInfoProvider);
+    final showPlayStore = ref.watch(canOfferPlayStoreProvider);
     final l10n = AppLocalizations.of(context);
 
     final versionLabel = packageInfo.when(
@@ -91,6 +92,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             ],
             const SizedBox(height: 24),
             _SupportProjectSection(
+              showPlayStore: showPlayStore,
               onSupportTap: () => _handleSupportProject(
                 context,
                 ref.read(appAnalyticsProvider),
@@ -100,6 +102,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             _SettingsSections(
               settings: settings,
               versionLabel: versionLabel,
+              showPlayStore: showPlayStore,
               onToggleNotifyNew: (value) => _saveSetting(
                 context,
                 ref,
@@ -335,6 +338,7 @@ class const _AccountSection({
 }
 
 class const _SupportProjectSection({
+  required final bool showPlayStore,
   required final VoidCallback onSupportTap,
 }) extends StatelessWidget {
   @override
@@ -348,7 +352,7 @@ class const _SupportProjectSection({
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
           child: Text(
-            l10n.aboutSupportBody,
+            showPlayStore ? l10n.aboutSupportBody : l10n.aboutSupportBodyWeb,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
               height: 1.4,
@@ -370,6 +374,7 @@ class const _SupportProjectSection({
 class const _SettingsSections({
   required final ProfileSettings settings,
   required final String versionLabel,
+  required final bool showPlayStore,
   required final ValueChanged<bool> onToggleNotifyNew,
   required final ValueChanged<bool> onToggleNotifyUpdates,
   required final VoidCallback onToggleAppLanguage,
@@ -429,7 +434,7 @@ class const _SettingsSections({
               label: l10n.profilePrivacyLabel,
               onTap: onPrivacyTap,
             ),
-            if (!kIsWeb)
+            if (showPlayStore)
               _ChevronRow(
                 label: l10n.profileRateAppLabel,
                 onTap: onRateTap,

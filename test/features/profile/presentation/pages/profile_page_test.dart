@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/locale/app_locale.dart';
 import 'package:pokedex_app/core/locale/legal_assets.dart';
 import 'package:pokedex_app/core/providers/core_providers.dart';
+import 'package:pokedex_app/core/support/play_store_platform.dart';
 import 'package:pokedex_app/features/auth/domain/auth_state.dart';
 import 'package:pokedex_app/features/auth/presentation/providers/auth_provider.dart';
 import 'package:pokedex_app/features/profile/presentation/pages/help_page.dart';
@@ -284,6 +285,7 @@ void main() {
       child: const ProfilePage(),
       overrides: [
         firebaseUnavailableOverride,
+        canOfferPlayStoreProvider.overrideWithValue(true),
         sharedPreferencesProvider.overrideWithValue(prefs),
         appReviewServiceProvider.overrideWithValue(reviewService),
         authProvider.overrideWithBuild(
@@ -303,6 +305,32 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(reviewService.settingsCalls, 1);
+  });
+
+  testWidgets('profile hides rate app row when Play Store is unavailable', (
+    tester,
+  ) async {
+    await pumpLocalizedApp(
+      tester,
+      child: const ProfilePage(),
+      overrides: [
+        firebaseUnavailableOverride,
+        canOfferPlayStoreProvider.overrideWithValue(false),
+        authProvider.overrideWithBuild(
+          (ref, notifier) => const AuthState(isInitialized: true),
+        ),
+      ],
+    );
+
+    await tester.scrollUntilVisible(
+      find.text('Sobre'),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Avaliar o app'), findsNothing);
+    expect(find.textContaining('Play Store'), findsNothing);
   });
 }
 

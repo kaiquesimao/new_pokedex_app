@@ -1,0 +1,4 @@
+• Modal de apoio e tela Sobre agora também convidam a deixar uma avaliação na Play Store caso não possa doar
+• Adicionado botão direto "Avaliar na Play Store" no modal de apoio e na tela Sobre
+• Versão web agora detecta dispositivos Android ao abrir e convida a instalar o PokeData pela Play Store
+• Links e opções da Play Store ficam ocultos em navegadores web que não sejam Android

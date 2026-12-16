@@ -8,6 +8,7 @@ import 'package:pokedex_app/core/locale/app_locale_provider.dart';
 import 'package:pokedex_app/core/providers/core_providers.dart';
 import 'package:pokedex_app/core/providers/package_info_provider.dart';
 import 'package:pokedex_app/core/support/app_support_links.dart';
+import 'package:pokedex_app/core/support/play_store_platform.dart';
 import 'package:pokedex_app/features/home_tutorial/presentation/providers/home_tutorial_provider.dart';
 import 'package:pokedex_app/features/reviews/presentation/providers/app_review_provider.dart';
 import 'package:pokedex_app/features/whats_new/domain/whats_new_decision.dart';
@@ -80,6 +81,7 @@ class _WhatsNewHostState extends ConsumerState<WhatsNewHost> {
       context,
       versionName: prompt.versionName,
       changelog: prompt.body,
+      showRateAction: ref.read(canOfferPlayStoreProvider),
     );
     if (!mounted || action == null) return;
 

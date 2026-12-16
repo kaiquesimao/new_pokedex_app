@@ -24,6 +24,8 @@ abstract class AppAnalytics {
   void supportPromptDismissed({required String trigger});
 
   void supportDonationClicked({required String source});
+
+  void supportRateClicked({required String source});
 }
 
 class const NoOpAppAnalytics() implements AppAnalytics {
@@ -68,6 +70,11 @@ class const NoOpAppAnalytics() implements AppAnalytics {
   @override
   void supportDonationClicked({required String source}) {
     _log('support_donation_clicked', {'source': source});
+  }
+
+  @override
+  void supportRateClicked({required String source}) {
+    _log('support_rate_clicked', {'source': source});
   }
 
   void _log(String event, Map<String, Object?> params) {
@@ -137,6 +144,14 @@ class FirebaseAppAnalytics(
   void supportDonationClicked({required String source}) {
     _logEvent(
       name: 'support_donation_clicked',
+      parameters: {'source': source},
+    );
+  }
+
+  @override
+  void supportRateClicked({required String source}) {
+    _logEvent(
+      name: 'support_rate_clicked',
       parameters: {'source': source},
     );
   }

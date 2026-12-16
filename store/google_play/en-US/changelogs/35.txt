@@ -1,0 +1,4 @@
+• Support modal and About screen now also invite you to leave a Google Play rating if you can't donate
+• Added a direct "Rate on Google Play" button in the support modal and About screen
+• Web version now detects Android devices on launch and invites users to install PokeData from Google Play
+• Play Store links and rating options are hidden on non-Android web browsers
