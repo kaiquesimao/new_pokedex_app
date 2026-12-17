@@ -18,6 +18,8 @@ import 'package:pokedex_app/features/pokemon/presentation/pokemon_detail_preview
 import 'package:pokedex_app/features/pokemon/presentation/providers/pokemon_filters_provider.dart';
 import 'package:pokedex_app/features/pokemon/presentation/providers/pokemon_list_provider.dart';
 import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_filter_sheets.dart';
+import 'package:pokedex_app/features/pokemon_discovery/presentation/providers/pokemon_discovery_provider.dart';
+import 'package:pokedex_app/features/pokemon_discovery/presentation/widgets/pokemon_discovery_section.dart';
 import 'package:pokedex_app/features/recent_pokemon/presentation/widgets/recent_pokemon_strip.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/app_bottom_nav_bar.dart';
@@ -212,13 +214,25 @@ class _PokemonListPageState extends ConsumerState<PokemonListPage> {
         : 0;
 
     return RefreshIndicator(
-      onRefresh: () => ref.read(pokemonListProvider.notifier).loadInitial(),
+      onRefresh: () async {
+        ref.read(pokemonOfTheDayPickProvider.notifier).refreshIfDayChanged();
+        ref.invalidate(pokemonOfTheDaySummaryProvider);
+        await ref.read(pokemonListProvider.notifier).loadInitial();
+      },
       child: CustomScrollView(
         controller: _scrollController,
         slivers: [
           SliverPadding(
             padding: EdgeInsets.fromLTRB(16, topPadding, 16, 0),
-            sliver: const SliverToBoxAdapter(child: RecentPokemonStrip()),
+            sliver: const SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  PokemonDiscoverySection(),
+                  RecentPokemonStrip(),
+                ],
+              ),
+            ),
           ),
           SliverPadding(
             padding: EdgeInsets.fromLTRB(16, 0, 16, bottomPadding),

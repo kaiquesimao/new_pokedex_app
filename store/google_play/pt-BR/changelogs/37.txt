@@ -1,0 +1,2 @@
+• Novo card "Pokémon do dia" no topo da Pokédex, com sorteio diário entre os 1.025 Pokémon base
+• Novo botão "Surpreenda-me" para abrir um Pokémon aleatório direto no detalhe, além de "Aleatório neste filtro" ao navegar com filtros ativos

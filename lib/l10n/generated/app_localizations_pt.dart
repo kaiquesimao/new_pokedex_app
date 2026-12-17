@@ -1589,4 +1589,25 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get whatsNewDonateSemantics =>
       'Apoiar o PokeData com uma doação voluntária';
+
+  @override
+  String get pokemonOfTheDayBadge => 'Pokémon do dia';
+
+  @override
+  String get surpriseMeButton => 'Surpreenda-me';
+
+  @override
+  String pokemonOfTheDayOpenSemantics(String name) {
+    return 'Abrir Pokémon do dia, $name';
+  }
+
+  @override
+  String get surpriseMeSemantics => 'Abrir um Pokémon aleatório';
+
+  @override
+  String get surpriseMeFilteredButton => 'Aleatório neste filtro';
+
+  @override
+  String get surpriseMeFilteredSemantics =>
+      'Abrir um Pokémon aleatório dos filtros ativos';
 }
