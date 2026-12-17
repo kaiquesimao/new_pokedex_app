@@ -32,32 +32,32 @@
             ]
         },
         {
-            // JavaScript web target (faster compile; no Wasm).
-            // Debug: breakpoints, Inspector, DevTools, hot reload.
-            "name": "pokedex_app (Chrome JS :5000)",
-            "request": "launch",
-            "type": "dart",
-            "program": "lib/main.dart",
-            "deviceId": "chrome",
-            "flutterMode": "debug",
-            "toolArgs": [
-                "--dart-define-from-file=dart_defines.json",
-                "--web-port=5000"
-            ]
-        },
-        {
-            // Wasm + COOP/COEP (multi-thread skwasm). Chrome 119+ / Edge.
+            // Wasm + COOP/COEP (multi-thread skwasm). Edge / Chrome 119+.
             // Debug keeps DDS, Inspector, breakpoints and web hot reload.
             // Flutter run enables cross-origin isolation by default with --wasm.
-            "name": "pokedex_app (Chrome Wasm debug :5000)",
+            "name": "pokedex_app (Edge Wasm debug :5000)",
             "request": "launch",
             "type": "dart",
             "program": "lib/main.dart",
-            "deviceId": "chrome",
+            "deviceId": "edge",
             "flutterMode": "debug",
             "toolArgs": [
                 "--dart-define-from-file=dart_defines.json",
                 "--wasm",
+                "--web-port=5000"
+            ]
+        },
+        {
+            // JavaScript web target (faster compile; no Wasm).
+            // Debug: breakpoints, Inspector, DevTools, hot reload.
+            "name": "pokedex_app (Edge JS :5000)",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main.dart",
+            "deviceId": "edge",
+            "flutterMode": "debug",
+            "toolArgs": [
+                "--dart-define-from-file=dart_defines.json",
                 "--web-port=5000"
             ]
         },
