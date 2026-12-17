@@ -20,7 +20,10 @@ void main() {
             ..regionOpened(regionName: 'Kanto')
             ..supportPromptShown(trigger: 'second_favorite')
             ..supportPromptDismissed(trigger: 'second_favorite')
-            ..supportDonationClicked(source: 'about_page');
+            ..supportDonationClicked(source: 'about_page')
+            ..supportRateClicked(source: 'about_page')
+            ..pokemonOfTheDayOpened(pokemonId: 25, dateKey: '2026-12-17')
+            ..randomPokemonOpened(pokemonId: 150, filtered: false);
         },
         returnsNormally,
       );

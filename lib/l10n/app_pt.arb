@@ -739,5 +739,17 @@
   "whatsNewDismissSemantics": "Fechar novidades",
   "whatsNewRateSemantics": "Avaliar o app na loja",
   "whatsNewPlaySemantics": "Abrir o jogo de adivinhar",
-  "whatsNewDonateSemantics": "Apoiar o PokeData com uma doação voluntária"
+  "whatsNewDonateSemantics": "Apoiar o PokeData com uma doação voluntária",
+
+  "pokemonOfTheDayBadge": "Pokémon do dia",
+  "surpriseMeButton": "Surpreenda-me",
+  "pokemonOfTheDayOpenSemantics": "Abrir Pokémon do dia, {name}",
+  "@pokemonOfTheDayOpenSemantics": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "surpriseMeSemantics": "Abrir um Pokémon aleatório",
+  "surpriseMeFilteredButton": "Aleatório neste filtro",
+  "surpriseMeFilteredSemantics": "Abrir um Pokémon aleatório dos filtros ativos"
 }

@@ -26,6 +26,10 @@ abstract class AppAnalytics {
   void supportDonationClicked({required String source});
 
   void supportRateClicked({required String source});
+
+  void pokemonOfTheDayOpened({required int pokemonId, required String dateKey});
+
+  void randomPokemonOpened({required int pokemonId, required bool filtered});
 }
 
 class const NoOpAppAnalytics() implements AppAnalytics {
@@ -75,6 +79,22 @@ class const NoOpAppAnalytics() implements AppAnalytics {
   @override
   void supportRateClicked({required String source}) {
     _log('support_rate_clicked', {'source': source});
+  }
+
+  @override
+  void pokemonOfTheDayOpened({required int pokemonId, required String dateKey}) {
+    _log('pokemon_of_the_day_opened', {
+      'pokemon_id': pokemonId,
+      'date_key': dateKey,
+    });
+  }
+
+  @override
+  void randomPokemonOpened({required int pokemonId, required bool filtered}) {
+    _log('random_pokemon_opened', {
+      'pokemon_id': pokemonId,
+      'filtered': filtered,
+    });
   }
 
   void _log(String event, Map<String, Object?> params) {
@@ -153,6 +173,25 @@ class FirebaseAppAnalytics(
     _logEvent(
       name: 'support_rate_clicked',
       parameters: {'source': source},
+    );
+  }
+
+  @override
+  void pokemonOfTheDayOpened({required int pokemonId, required String dateKey}) {
+    _logEvent(
+      name: 'pokemon_of_the_day_opened',
+      parameters: {'pokemon_id': pokemonId, 'date_key': dateKey},
+    );
+  }
+
+  @override
+  void randomPokemonOpened({required int pokemonId, required bool filtered}) {
+    _logEvent(
+      name: 'random_pokemon_opened',
+      parameters: {
+        'pokemon_id': pokemonId,
+        'filtered': filtered ? 'true' : 'false',
+      },
     );
   }
 }

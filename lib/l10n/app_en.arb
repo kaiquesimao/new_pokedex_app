@@ -769,5 +769,17 @@
   "whatsNewDismissSemantics": "Close what's new",
   "whatsNewRateSemantics": "Rate the app on the store",
   "whatsNewPlaySemantics": "Open the guessing game",
-  "whatsNewDonateSemantics": "Support PokeData with a voluntary donation"
+  "whatsNewDonateSemantics": "Support PokeData with a voluntary donation",
+
+  "pokemonOfTheDayBadge": "Pokémon of the day",
+  "surpriseMeButton": "Surprise me",
+  "pokemonOfTheDayOpenSemantics": "Open Pokémon of the day, {name}",
+  "@pokemonOfTheDayOpenSemantics": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "surpriseMeSemantics": "Open a random Pokémon",
+  "surpriseMeFilteredButton": "Random from filter",
+  "surpriseMeFilteredSemantics": "Open a random Pokémon from the active filters"
 }

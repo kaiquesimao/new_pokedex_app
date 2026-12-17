@@ -2938,6 +2938,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Support PokeData with a voluntary donation'**
   String get whatsNewDonateSemantics;
+
+  /// No description provided for @pokemonOfTheDayBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Pokémon of the day'**
+  String get pokemonOfTheDayBadge;
+
+  /// No description provided for @surpriseMeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Surprise me'**
+  String get surpriseMeButton;
+
+  /// No description provided for @pokemonOfTheDayOpenSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Pokémon of the day, {name}'**
+  String pokemonOfTheDayOpenSemantics(String name);
+
+  /// No description provided for @surpriseMeSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a random Pokémon'**
+  String get surpriseMeSemantics;
+
+  /// No description provided for @surpriseMeFilteredButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Random from filter'**
+  String get surpriseMeFilteredButton;
+
+  /// No description provided for @surpriseMeFilteredSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a random Pokémon from the active filters'**
+  String get surpriseMeFilteredSemantics;
 }
 
 class _AppLocalizationsDelegate
