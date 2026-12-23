@@ -59,7 +59,7 @@ class const AboutPage({super.key}) extends ConsumerWidget {
                     child: Icon(
                       Icons.catching_pokemon,
                       size: 48,
-                      color: theme.colorScheme.primary,
+                      color: theme.colorScheme.onPrimaryContainer,
                     ),
                   ),
                 ),
