@@ -11,6 +11,7 @@ dependencies:
   cached_network_image: ^4.1.1
   cloud_firestore: ^7.3.0
   connectivity_plus: ^7.3.2
+  cupertino_icons: ^1.0.8
   cupertino_ui: ^1.1.8
   curved_navigation_bar_pro: ^2.2.3
   dio: ^5.11.1
