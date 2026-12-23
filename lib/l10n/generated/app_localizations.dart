@@ -3124,6 +3124,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open a random Pokémon from the active filters'**
   String get surpriseMeFilteredSemantics;
+
+  /// Semantics and tooltip for the share button on Pokémon detail header
+  ///
+  /// In en, this message translates to:
+  /// **'Share Pokémon'**
+  String get pokemonShareButtonSemantics;
+
+  /// Title of the Pokémon share bottom sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Share Pokémon'**
+  String get pokemonShareSheetTitle;
+
+  /// Primary action to share the Pokémon visual PNG card
+  ///
+  /// In en, this message translates to:
+  /// **'Share card'**
+  String get pokemonShareCardAction;
+
+  /// Secondary action to share the Pokémon link and message
+  ///
+  /// In en, this message translates to:
+  /// **'Share link'**
+  String get pokemonShareLinkAction;
+
+  /// Tertiary action to copy the Pokémon URL to the clipboard
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get pokemonShareCopyLinkAction;
+
+  /// Confirmation snackbar shown after copying the Pokémon link
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied!'**
+  String get pokemonShareLinkCopied;
+
+  /// Error message shown if sharing fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share right now. Try again.'**
+  String get pokemonShareError;
+
+  /// Share text for a Pokémon detail page
+  ///
+  /// In en, this message translates to:
+  /// **'Check out {name} ({number}) on PokeData! {url}'**
+  String pokemonShareMessage(String name, String number, String url);
+
+  /// No description provided for @pokemonShareStatHp.
+  ///
+  /// In en, this message translates to:
+  /// **'HP'**
+  String get pokemonShareStatHp;
+
+  /// No description provided for @pokemonShareStatAtk.
+  ///
+  /// In en, this message translates to:
+  /// **'ATK'**
+  String get pokemonShareStatAtk;
+
+  /// No description provided for @pokemonShareStatDef.
+  ///
+  /// In en, this message translates to:
+  /// **'DEF'**
+  String get pokemonShareStatDef;
+
+  /// No description provided for @pokemonShareStatSpAtk.
+  ///
+  /// In en, this message translates to:
+  /// **'SpA'**
+  String get pokemonShareStatSpAtk;
+
+  /// No description provided for @pokemonShareStatSpDef.
+  ///
+  /// In en, this message translates to:
+  /// **'SpD'**
+  String get pokemonShareStatSpDef;
+
+  /// No description provided for @pokemonShareStatSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Spe'**
+  String get pokemonShareStatSpeed;
+
+  /// No description provided for @pokemonShareStatTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get pokemonShareStatTotal;
+
+  /// No description provided for @pokemonShareBranding.
+  ///
+  /// In en, this message translates to:
+  /// **'PokeData · pokedata.kaique.site'**
+  String get pokemonShareBranding;
 }
 
 class _AppLocalizationsDelegate

@@ -807,5 +807,51 @@
   },
   "surpriseMeSemantics": "Open a random Pokémon",
   "surpriseMeFilteredButton": "Random from filter",
-  "surpriseMeFilteredSemantics": "Open a random Pokémon from the active filters"
+  "surpriseMeFilteredSemantics": "Open a random Pokémon from the active filters",
+
+  "pokemonShareButtonSemantics": "Share Pokémon",
+  "@pokemonShareButtonSemantics": {
+    "description": "Semantics and tooltip for the share button on Pokémon detail header"
+  },
+  "pokemonShareSheetTitle": "Share Pokémon",
+  "@pokemonShareSheetTitle": {
+    "description": "Title of the Pokémon share bottom sheet"
+  },
+  "pokemonShareCardAction": "Share card",
+  "@pokemonShareCardAction": {
+    "description": "Primary action to share the Pokémon visual PNG card"
+  },
+  "pokemonShareLinkAction": "Share link",
+  "@pokemonShareLinkAction": {
+    "description": "Secondary action to share the Pokémon link and message"
+  },
+  "pokemonShareCopyLinkAction": "Copy link",
+  "@pokemonShareCopyLinkAction": {
+    "description": "Tertiary action to copy the Pokémon URL to the clipboard"
+  },
+  "pokemonShareLinkCopied": "Link copied!",
+  "@pokemonShareLinkCopied": {
+    "description": "Confirmation snackbar shown after copying the Pokémon link"
+  },
+  "pokemonShareError": "Could not share right now. Try again.",
+  "@pokemonShareError": {
+    "description": "Error message shown if sharing fails"
+  },
+  "pokemonShareMessage": "Check out {name} ({number}) on PokeData! {url}",
+  "@pokemonShareMessage": {
+    "description": "Share text for a Pokémon detail page",
+    "placeholders": {
+      "name": { "type": "String" },
+      "number": { "type": "String" },
+      "url": { "type": "String" }
+    }
+  },
+  "pokemonShareStatHp": "HP",
+  "pokemonShareStatAtk": "ATK",
+  "pokemonShareStatDef": "DEF",
+  "pokemonShareStatSpAtk": "SpA",
+  "pokemonShareStatSpDef": "SpD",
+  "pokemonShareStatSpeed": "Spe",
+  "pokemonShareStatTotal": "Total",
+  "pokemonShareBranding": "PokeData · pokedata.kaique.site"
 }

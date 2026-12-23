@@ -24,6 +24,7 @@ import 'package:pokedex_app/features/pokemon/presentation/utils/pokemon_detail_f
 import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_detail_about_section.dart';
 import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_detail_header.dart';
 import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_detail_sprite_carousel.dart';
+import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_share_sheet.dart';
 import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_weakness_section.dart';
 import 'package:pokedex_app/features/recent_pokemon/presentation/providers/recent_pokemon_provider.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
@@ -194,6 +195,13 @@ class _PokemonDetailContentState extends ConsumerState<_PokemonDetailContent> {
                   isFavorite: isFavorite,
                   onBack: () => popOrGoHome(context),
                   onFavoriteTap: () => _toggleFavorite(context),
+                  onShareTap: () => unawaited(
+                    showPokemonShareSheet(
+                      context,
+                      pokemon: pokemon,
+                      onShared: null,
+                    ),
+                  ),
                   sprite: PokemonDetailHeroSprite(
                     pokemonId: widget.pokemonId,
                     pokemon: pokemon,

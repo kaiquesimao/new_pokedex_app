@@ -1694,4 +1694,54 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get surpriseMeFilteredSemantics =>
       'Open a random Pokémon from the active filters';
+
+  @override
+  String get pokemonShareButtonSemantics => 'Share Pokémon';
+
+  @override
+  String get pokemonShareSheetTitle => 'Share Pokémon';
+
+  @override
+  String get pokemonShareCardAction => 'Share card';
+
+  @override
+  String get pokemonShareLinkAction => 'Share link';
+
+  @override
+  String get pokemonShareCopyLinkAction => 'Copy link';
+
+  @override
+  String get pokemonShareLinkCopied => 'Link copied!';
+
+  @override
+  String get pokemonShareError => 'Could not share right now. Try again.';
+
+  @override
+  String pokemonShareMessage(String name, String number, String url) {
+    return 'Check out $name ($number) on PokeData! $url';
+  }
+
+  @override
+  String get pokemonShareStatHp => 'HP';
+
+  @override
+  String get pokemonShareStatAtk => 'ATK';
+
+  @override
+  String get pokemonShareStatDef => 'DEF';
+
+  @override
+  String get pokemonShareStatSpAtk => 'SpA';
+
+  @override
+  String get pokemonShareStatSpDef => 'SpD';
+
+  @override
+  String get pokemonShareStatSpeed => 'Spe';
+
+  @override
+  String get pokemonShareStatTotal => 'Total';
+
+  @override
+  String get pokemonShareBranding => 'PokeData · pokedata.kaique.site';
 }

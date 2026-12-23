@@ -30,6 +30,12 @@ abstract class AppAnalytics {
   void pokemonOfTheDayOpened({required int pokemonId, required String dateKey});
 
   void randomPokemonOpened({required int pokemonId, required bool filtered});
+
+  void pokemonShared({
+    required int pokemonId,
+    required String name,
+    required String method,
+  });
 }
 
 class const NoOpAppAnalytics() implements AppAnalytics {
@@ -94,6 +100,19 @@ class const NoOpAppAnalytics() implements AppAnalytics {
     _log('random_pokemon_opened', {
       'pokemon_id': pokemonId,
       'filtered': filtered,
+    });
+  }
+
+  @override
+  void pokemonShared({
+    required int pokemonId,
+    required String name,
+    required String method,
+  }) {
+    _log('pokemon_shared', {
+      'pokemon_id': pokemonId,
+      'name': name,
+      'method': method,
     });
   }
 
@@ -191,6 +210,22 @@ class FirebaseAppAnalytics(
       parameters: {
         'pokemon_id': pokemonId,
         'filtered': filtered ? 'true' : 'false',
+      },
+    );
+  }
+
+  @override
+  void pokemonShared({
+    required int pokemonId,
+    required String name,
+    required String method,
+  }) {
+    _logEvent(
+      name: 'pokemon_shared',
+      parameters: {
+        'pokemon_id': pokemonId,
+        'name': name,
+        'method': method,
       },
     );
   }

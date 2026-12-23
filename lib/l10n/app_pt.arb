@@ -776,5 +776,30 @@
   },
   "surpriseMeSemantics": "Abrir um Pokémon aleatório",
   "surpriseMeFilteredButton": "Aleatório neste filtro",
-  "surpriseMeFilteredSemantics": "Abrir um Pokémon aleatório dos filtros ativos"
+  "surpriseMeFilteredSemantics": "Abrir um Pokémon aleatório dos filtros ativos",
+
+  "pokemonShareButtonSemantics": "Compartilhar Pokémon",
+  "pokemonShareSheetTitle": "Compartilhar Pokémon",
+  "pokemonShareCardAction": "Compartilhar card",
+  "pokemonShareLinkAction": "Compartilhar link",
+  "pokemonShareCopyLinkAction": "Copiar link",
+  "pokemonShareLinkCopied": "Link copiado!",
+  "pokemonShareError": "Não foi possível compartilhar agora. Tente novamente.",
+  "pokemonShareMessage": "Confira {name} ({number}) no PokeData! {url}",
+  "@pokemonShareMessage": {
+    "description": "Share text for a Pokémon detail page",
+    "placeholders": {
+      "name": { "type": "String" },
+      "number": { "type": "String" },
+      "url": { "type": "String" }
+    }
+  },
+  "pokemonShareStatHp": "HP",
+  "pokemonShareStatAtk": "ATK",
+  "pokemonShareStatDef": "DEF",
+  "pokemonShareStatSpAtk": "SpA",
+  "pokemonShareStatSpDef": "SpD",
+  "pokemonShareStatSpeed": "Spe",
+  "pokemonShareStatTotal": "Total",
+  "pokemonShareBranding": "PokeData · pokedata.kaique.site"
 }
