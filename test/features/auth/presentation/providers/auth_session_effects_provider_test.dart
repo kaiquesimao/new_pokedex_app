@@ -9,6 +9,7 @@ import 'package:pokedex_app/features/auth/presentation/providers/auth_session_ef
 import 'package:pokedex_app/features/auth/presentation/providers/register_flow_provider.dart';
 import 'package:pokedex_app/features/favorites/presentation/providers/favorites_provider.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/data/models/game_api_models.dart';
+import 'package:pokedex_app/features/guess_the_pokemon/domain/entities/daily_challenge.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/domain/entities/game_catalog_entry.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/domain/repositories/guess_the_pokemon_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -169,6 +170,16 @@ class _FailingProfileGuessRepository implements GuessThePokemonRepository {
   Future<LeaderboardPageModel> getLeaderboard({
     LeaderboardScope scope = LeaderboardScope.general,
     String? cursor,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<DailyChallengeStatusModel> getDailyChallenge(String dateKey) =>
+      throw UnimplementedError();
+
+  @override
+  Future<DailyChallengeStatusModel> submitDailyAnswer({
+    required String dateKey,
+    required int optionId,
   }) => throw UnimplementedError();
 
   @override

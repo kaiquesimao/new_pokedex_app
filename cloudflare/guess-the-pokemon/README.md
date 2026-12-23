@@ -82,12 +82,26 @@ npm run ci
 npm run dry-run
 ```
 
+To run the Worker with an isolated local D1 database (without touching
+production Cloudflare resources):
+
+```shell
+npm run dev:local
+```
+
+This applies all D1 migrations locally under `.wrangler/state/` and starts
+`wrangler dev --local` on `http://127.0.0.1:8787`. Never use `--remote` during
+local development or testing.
+
 `npm run ci` validates the checked-in catalog (1,025 entries), contiguous D1
 migrations, TypeScript, Vitest, and a Wrangler dry-run bundle. It does **not**
 refetch PokeAPI.
 
 Authenticated routes are under `/v1/game/`, `/v1/leaderboards`, and
-`/v1/me/game-profile`. All game mutations require a Firebase Bearer token.
+`/v1/me/game-profile`. Daily challenge routes are under `/v1/game/daily`
+(`GET /v1/game/daily?date=YYYY-MM-DD` with optional auth, and
+`POST /v1/game/daily/answer` requiring a Firebase Bearer token). All game
+mutations require a Firebase Bearer token.
 
 Production Worker URL:
 

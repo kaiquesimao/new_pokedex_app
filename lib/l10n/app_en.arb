@@ -765,6 +765,19 @@
   "leaderboardTitle": "Leaderboard",
   "leaderboardGeneralTab": "All time",
   "leaderboardWeeklyTab": "This week",
+  "leaderboardDailyStreakTab": "Streak",
+  "leaderboardStreakDays": "{count}d",
+  "@leaderboardStreakDays": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "leaderboardBestStreakSubtitle": "Best: {count}d",
+  "@leaderboardBestStreakSubtitle": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "leaderboardCurrentUser": "You",
   "leaderboardAnonymousTrainer": "Anonymous Trainer",
   "leaderboardEmpty": "No scores have been published yet.",
@@ -772,6 +785,48 @@
   "leaderboardError": "Could not load the leaderboard.",
   "leaderboardRetry": "Try again",
   "leaderboardSignInGuidance": "Sign in to publish your score and appear with your trainer name.",
+
+  "dailyChallengeTitle": "Daily Challenge",
+  "dailyChallengeSubtitle": "One Pokémon per day for everyone",
+  "dailyChallengePlayButton": "Play daily challenge",
+  "dailyChallengePlayedBadge": "Done today",
+  "dailyChallengeWinBadge": "You got it!",
+  "dailyChallengeLossBadge": "Missed today",
+  "dailyChallengeStreakShort": "{count}d",
+  "@dailyChallengeStreakShort": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dailyChallengeBestStreak": "Best: {count}d",
+  "@dailyChallengeBestStreak": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dailyChallengeNextIn": "Next in {time}",
+  "@dailyChallengeNextIn": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "dailyChallengeDoneButton": "Done",
+  "dailyChallengeViewLeaderboardButton": "View streak leaderboard",
+  "dailyChallengeSignInHint": "Sign in to sync your streak and join the leaderboard.",
+  "dailyChallengeLoadError": "Could not load today's challenge.",
+  "dailyChallengeSubmitError": "Could not submit your answer.",
+  "dailyChallengeCurrentStreakResult": "Current streak: {count}d",
+  "@dailyChallengeCurrentStreakResult": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dailyChallengeTotalWins": "Total wins: {count}",
+  "@dailyChallengeTotalWins": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
 
   "whatsNewTitle": "What's new",
   "whatsNewVersionLabel": "Version {version}",

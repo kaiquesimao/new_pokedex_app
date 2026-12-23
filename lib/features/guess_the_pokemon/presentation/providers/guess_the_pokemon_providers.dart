@@ -10,6 +10,7 @@ import 'package:pokedex_app/features/guess_the_pokemon/presentation/providers/gu
 export 'package:pokedex_app/core/providers/core_providers.dart'
     show guessThePokemonRepositoryProvider;
 
+export 'daily_challenge_provider.dart';
 export 'guess_the_pokemon_controller.dart';
 
 final guessThePokemonAuthenticatedProvider = Provider<bool>(

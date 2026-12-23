@@ -9,6 +9,7 @@
     "build": "npm run build:catalog && npm run validate:catalog && npm run validate:migrations && npm run typecheck",
     "ci": "npm run validate:catalog && npm run validate:migrations && npm run typecheck && npm test && npm run bundle:check",
     "bundle:check": "wrangler deploy --dry-run",
+    "dev:local": "wrangler d1 migrations apply guess-the-pokemon --local && wrangler dev --local",
     "deploy": "npm run build && wrangler deploy",
     "dry-run": "npm run build && wrangler deploy --dry-run",
     "monitor:free-tier": "tsx scripts/check-free-tier.ts",

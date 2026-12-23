@@ -202,6 +202,7 @@ class LeaderboardEntryModel {
     required this.completedAt,
     this.rank = 0,
     this.isCurrentUser = false,
+    this.bestStreak,
   });
 
   factory fromJson(Map<String, dynamic> json) {
@@ -211,6 +212,7 @@ class LeaderboardEntryModel {
       completedAt: DateTime.parse(json['completed_at'] as String),
       rank: (json['rank'] as num?)?.toInt() ?? 0,
       isCurrentUser: json['is_current_user'] as bool? ?? false,
+      bestStreak: (json['best_streak'] as num?)?.toInt(),
     );
   }
 
@@ -219,6 +221,7 @@ class LeaderboardEntryModel {
   final DateTime completedAt;
   final int rank;
   final bool isCurrentUser;
+  final int? bestStreak;
 }
 
 @immutable

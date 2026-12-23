@@ -1595,6 +1595,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get leaderboardWeeklyTab => 'This week';
 
   @override
+  String get leaderboardDailyStreakTab => 'Streak';
+
+  @override
+  String leaderboardStreakDays(int count) {
+    return '${count}d';
+  }
+
+  @override
+  String leaderboardBestStreakSubtitle(int count) {
+    return 'Best: ${count}d';
+  }
+
+  @override
   String get leaderboardCurrentUser => 'You';
 
   @override
@@ -1615,6 +1628,65 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get leaderboardSignInGuidance =>
       'Sign in to publish your score and appear with your trainer name.';
+
+  @override
+  String get dailyChallengeTitle => 'Daily Challenge';
+
+  @override
+  String get dailyChallengeSubtitle => 'One Pokémon per day for everyone';
+
+  @override
+  String get dailyChallengePlayButton => 'Play daily challenge';
+
+  @override
+  String get dailyChallengePlayedBadge => 'Done today';
+
+  @override
+  String get dailyChallengeWinBadge => 'You got it!';
+
+  @override
+  String get dailyChallengeLossBadge => 'Missed today';
+
+  @override
+  String dailyChallengeStreakShort(int count) {
+    return '${count}d';
+  }
+
+  @override
+  String dailyChallengeBestStreak(int count) {
+    return 'Best: ${count}d';
+  }
+
+  @override
+  String dailyChallengeNextIn(String time) {
+    return 'Next in $time';
+  }
+
+  @override
+  String get dailyChallengeDoneButton => 'Done';
+
+  @override
+  String get dailyChallengeViewLeaderboardButton => 'View streak leaderboard';
+
+  @override
+  String get dailyChallengeSignInHint =>
+      'Sign in to sync your streak and join the leaderboard.';
+
+  @override
+  String get dailyChallengeLoadError => 'Could not load today\'s challenge.';
+
+  @override
+  String get dailyChallengeSubmitError => 'Could not submit your answer.';
+
+  @override
+  String dailyChallengeCurrentStreakResult(int count) {
+    return 'Current streak: ${count}d';
+  }
+
+  @override
+  String dailyChallengeTotalWins(int count) {
+    return 'Total wins: $count';
+  }
 
   @override
   String get whatsNewTitle => 'What\'s new';

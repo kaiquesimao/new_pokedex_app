@@ -12,7 +12,10 @@ import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/responsive_content_frame.dart';
 import 'package:pokedex_app/shared/widgets/safe_page_body.dart';
 
-class const LeaderboardPage({super.key}) extends ConsumerStatefulWidget {
+class const LeaderboardPage({
+  super.key,
+  final LeaderboardScope initialScope = LeaderboardScope.general,
+}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<LeaderboardPage> createState() => _LeaderboardPageState();
 }
@@ -22,7 +25,9 @@ class _LeaderboardPageState extends ConsumerState<LeaderboardPage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(ref.read(leaderboardProvider.notifier).load());
+      unawaited(
+        ref.read(leaderboardProvider.notifier).load(scope: widget.initialScope),
+      );
     });
   }
 
@@ -75,7 +80,7 @@ class _LeaderboardPageState extends ConsumerState<LeaderboardPage> {
                   Center(child: Text(l10n.leaderboardEmpty))
                 else
                   for (var index = 0; index < state.entries.length; index++)
-                    _entryTile(state.entries[index], index),
+                    _entryTile(state.entries[index], index, state.scope),
                 if (state.isLoadingMore)
                   const Padding(
                     padding: EdgeInsets.all(16),
@@ -89,12 +94,18 @@ class _LeaderboardPageState extends ConsumerState<LeaderboardPage> {
     );
   }
 
-  Widget _entryTile(LeaderboardEntryModel entry, int index) {
+  Widget _entryTile(
+    LeaderboardEntryModel entry,
+    int index,
+    LeaderboardScope scope,
+  ) {
     return LeaderboardEntryTile(
       rank: entry.rank > 0 ? entry.rank : index + 1,
       playerName: entry.playerName,
       score: entry.score,
       isCurrentUser: entry.isCurrentUser,
+      isStreakScope: scope == LeaderboardScope.dailyStreak,
+      bestStreak: entry.bestStreak,
     );
   }
 
@@ -122,6 +133,10 @@ class const _ScopeToggle({
             ButtonSegment(
               value: LeaderboardScope.weekly,
               label: Text(l10n.leaderboardWeeklyTab),
+            ),
+            ButtonSegment(
+              value: LeaderboardScope.dailyStreak,
+              label: Text(l10n.leaderboardDailyStreakTab),
             ),
           ],
           selected: {scope},
