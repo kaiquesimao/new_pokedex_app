@@ -1,0 +1,4 @@
+• Direct links to open Pokémon and app screens right from your browser or shared links
+• New share menu on the Pokémon detail screen with a visual card, share link, and copy button
+• Web pages with rich link previews when sharing and cleaner URLs
+• Mobile web banner to install the app on Android or add it to your Home Screen on iOS

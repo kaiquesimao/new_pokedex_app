@@ -205,7 +205,7 @@ class const _AccountSummaryCard({
         ListTile(
           leading: CircleAvatar(
             backgroundColor: theme.colorScheme.primaryContainer,
-            foregroundColor: theme.colorScheme.primary,
+            foregroundColor: theme.colorScheme.onPrimaryContainer,
             child: const Icon(Icons.person_outline),
           ),
           title: Text(

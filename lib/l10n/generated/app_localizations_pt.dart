@@ -1698,4 +1698,107 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get surpriseMeFilteredSemantics =>
       'Abrir um Pokémon aleatório dos filtros ativos';
+
+  @override
+  String get pokemonShareButtonSemantics => 'Compartilhar Pokémon';
+
+  @override
+  String get pokemonShareSheetTitle => 'Compartilhar Pokémon';
+
+  @override
+  String get pokemonShareCardAction => 'Compartilhar card';
+
+  @override
+  String get pokemonShareLinkAction => 'Compartilhar link';
+
+  @override
+  String get pokemonShareDownloadAction => 'Baixar card (PNG)';
+
+  @override
+  String get pokemonShareCardDownloaded => 'Card baixado!';
+
+  @override
+  String get pokemonShareCopyLinkAction => 'Copiar link';
+
+  @override
+  String get pokemonShareLinkCopied => 'Link copiado!';
+
+  @override
+  String get pokemonShareError =>
+      'Não foi possível compartilhar agora. Tente novamente.';
+
+  @override
+  String pokemonShareMessage(String name, String number, String url) {
+    return 'Confira $name ($number) no PokeData! $url';
+  }
+
+  @override
+  String get pokemonShareStatHp => 'HP';
+
+  @override
+  String get pokemonShareStatAtk => 'ATK';
+
+  @override
+  String get pokemonShareStatDef => 'DEF';
+
+  @override
+  String get pokemonShareStatSpAtk => 'SpA';
+
+  @override
+  String get pokemonShareStatSpDef => 'SpD';
+
+  @override
+  String get pokemonShareStatSpeed => 'Spe';
+
+  @override
+  String get pokemonShareStatTotal => 'Total';
+
+  @override
+  String get pokemonShareBranding => 'PokeData · pokedata.kaique.site';
+
+  @override
+  String get webInstallBannerAndroidTitle => 'PokeData no Google Play';
+
+  @override
+  String get webInstallBannerAndroidSubtitle =>
+      'Instale o app oficial para acesso rápido e experiência completa.';
+
+  @override
+  String get webInstallBannerAndroidCta => 'Instalar';
+
+  @override
+  String get webInstallBannerIosTitle => 'Adicione o PokeData à Tela de Início';
+
+  @override
+  String get webInstallBannerIosSubtitle =>
+      'Abra como app direto da sua tela inicial no iPhone ou iPad.';
+
+  @override
+  String get webInstallBannerIosCta => 'Como instalar';
+
+  @override
+  String get webInstallBannerDismissSemantics =>
+      'Dispensar aviso de instalação';
+
+  @override
+  String get iosPwaInstallSheetTitle => 'Instalar no iPhone ou iPad';
+
+  @override
+  String get iosPwaInstallSheetSubtitle =>
+      'Siga estes passos no Safari (ou no menu Compartilhar do navegador) para adicionar o PokeData à Tela de Início.';
+
+  @override
+  String get iosPwaInstallStep1 =>
+      'Toque no botão Compartilhar na barra do Safari ou do navegador.';
+
+  @override
+  String get iosPwaInstallStep2 =>
+      'Role a lista e toque em \"Adicionar à Tela de Início\".';
+
+  @override
+  String get iosPwaInstallStep3 =>
+      'Toque em \"Adicionar\" no canto superior direito.';
+
+  @override
+  String get iosPwaInstallDoneButton => 'Entendi';
 }

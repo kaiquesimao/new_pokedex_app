@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/analytics/app_analytics.dart';
 import 'package:pokedex_app/core/providers/package_info_provider.dart';
+import 'package:pokedex_app/core/router/navigation_helpers.dart';
 import 'package:pokedex_app/core/support/app_support_links.dart';
 import 'package:pokedex_app/core/support/play_store_platform.dart';
 import 'package:pokedex_app/features/reviews/domain/app_review_service.dart';
@@ -35,7 +36,10 @@ class const AboutPage({super.key}) extends ConsumerWidget {
     final credits = _credits(l10n);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.profileAboutLabel)),
+      appBar: AppBar(
+        leading: BackButton(onPressed: () => popOrGoHome(context)),
+        title: Text(l10n.profileAboutLabel),
+      ),
       body: SafePageBody.belowAppBar(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
@@ -55,7 +59,7 @@ class const AboutPage({super.key}) extends ConsumerWidget {
                     child: Icon(
                       Icons.catching_pokemon,
                       size: 48,
-                      color: theme.colorScheme.primary,
+                      color: theme.colorScheme.onPrimaryContainer,
                     ),
                   ),
                 ),

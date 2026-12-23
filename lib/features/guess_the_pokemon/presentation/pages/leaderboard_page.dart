@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex_app/core/router/navigation_helpers.dart';
 import 'package:pokedex_app/features/auth/presentation/providers/auth_provider.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/data/models/game_api_models.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/domain/repositories/guess_the_pokemon_repository.dart';
@@ -33,7 +34,10 @@ class _LeaderboardPageState extends ConsumerState<LeaderboardPage> {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.leaderboardTitle)),
+      appBar: AppBar(
+        leading: BackButton(onPressed: () => popOrGoHome(context)),
+        title: Text(l10n.leaderboardTitle),
+      ),
       body: SafePageBody.belowAppBar(
         child: ResponsiveContentFrame(
           expandHeight: true,

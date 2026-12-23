@@ -23,7 +23,8 @@ void main() {
             ..supportDonationClicked(source: 'about_page')
             ..supportRateClicked(source: 'about_page')
             ..pokemonOfTheDayOpened(pokemonId: 25, dateKey: '2026-12-17')
-            ..randomPokemonOpened(pokemonId: 150, filtered: false);
+            ..randomPokemonOpened(pokemonId: 150, filtered: false)
+            ..pokemonShared(pokemonId: 25, name: 'Pikachu', method: 'card');
         },
         returnsNormally,
       );

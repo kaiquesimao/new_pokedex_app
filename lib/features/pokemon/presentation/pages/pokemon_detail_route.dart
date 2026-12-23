@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/network/network_errors.dart';
 import 'package:pokedex_app/core/providers/connectivity_provider.dart';
+import 'package:pokedex_app/core/router/navigation_helpers.dart';
 import 'package:pokedex_app/core/theme/app_colors.dart';
 import 'package:pokedex_app/core/theme/skeleton_shimmer_colors.dart';
 import 'package:pokedex_app/core/utils/image_cache_dimensions.dart';
@@ -131,7 +131,9 @@ class _PokemonDetailRouteState extends ConsumerState<PokemonDetailRoute> {
 
     if (_libraryFailed) {
       return Scaffold(
-        appBar: AppBar(),
+        appBar: AppBar(
+          leading: BackButton(onPressed: () => popOrGoHome(context)),
+        ),
         body: const SafePageBody.belowAppBar(
           child: Center(child: Icon(Icons.error_outline)),
         ),
@@ -140,7 +142,9 @@ class _PokemonDetailRouteState extends ConsumerState<PokemonDetailRoute> {
 
     if (bundle.hasError) {
       return Scaffold(
-        appBar: AppBar(),
+        appBar: AppBar(
+          leading: BackButton(onPressed: () => popOrGoHome(context)),
+        ),
         body: SafePageBody.belowAppBar(
           child: OfflineEmptyState(
             message: friendlyErrorMessage(
@@ -218,7 +222,7 @@ class _PokemonDetailPreviewPage extends ConsumerWidget {
                   primaryType: primaryType,
                   headerColor: headerColor,
                   isFavorite: isFavorite,
-                  onBack: () => context.pop(),
+                  onBack: () => popOrGoHome(context),
                   onFavoriteTap: onFavoriteTap,
                   sprite: SizedBox(
                     height: PokemonSpriteDisplaySizes.detail,

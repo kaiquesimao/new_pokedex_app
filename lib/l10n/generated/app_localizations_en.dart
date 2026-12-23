@@ -1694,4 +1694,104 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get surpriseMeFilteredSemantics =>
       'Open a random Pokémon from the active filters';
+
+  @override
+  String get pokemonShareButtonSemantics => 'Share Pokémon';
+
+  @override
+  String get pokemonShareSheetTitle => 'Share Pokémon';
+
+  @override
+  String get pokemonShareCardAction => 'Share card';
+
+  @override
+  String get pokemonShareLinkAction => 'Share link';
+
+  @override
+  String get pokemonShareDownloadAction => 'Download card (PNG)';
+
+  @override
+  String get pokemonShareCardDownloaded => 'Card downloaded!';
+
+  @override
+  String get pokemonShareCopyLinkAction => 'Copy link';
+
+  @override
+  String get pokemonShareLinkCopied => 'Link copied!';
+
+  @override
+  String get pokemonShareError => 'Could not share right now. Try again.';
+
+  @override
+  String pokemonShareMessage(String name, String number, String url) {
+    return 'Check out $name ($number) on PokeData! $url';
+  }
+
+  @override
+  String get pokemonShareStatHp => 'HP';
+
+  @override
+  String get pokemonShareStatAtk => 'ATK';
+
+  @override
+  String get pokemonShareStatDef => 'DEF';
+
+  @override
+  String get pokemonShareStatSpAtk => 'SpA';
+
+  @override
+  String get pokemonShareStatSpDef => 'SpD';
+
+  @override
+  String get pokemonShareStatSpeed => 'Spe';
+
+  @override
+  String get pokemonShareStatTotal => 'Total';
+
+  @override
+  String get pokemonShareBranding => 'PokeData · pokedata.kaique.site';
+
+  @override
+  String get webInstallBannerAndroidTitle => 'Get PokeData on Google Play';
+
+  @override
+  String get webInstallBannerAndroidSubtitle =>
+      'Install the official app for quick access and the full experience.';
+
+  @override
+  String get webInstallBannerAndroidCta => 'Install';
+
+  @override
+  String get webInstallBannerIosTitle => 'Add PokeData to Home Screen';
+
+  @override
+  String get webInstallBannerIosSubtitle =>
+      'Launch it like an app right from your iPhone or iPad home screen.';
+
+  @override
+  String get webInstallBannerIosCta => 'How to install';
+
+  @override
+  String get webInstallBannerDismissSemantics => 'Dismiss install banner';
+
+  @override
+  String get iosPwaInstallSheetTitle => 'Install on iPhone or iPad';
+
+  @override
+  String get iosPwaInstallSheetSubtitle =>
+      'Follow these steps in Safari (or your browser\'s Share menu) to add PokeData to your Home Screen.';
+
+  @override
+  String get iosPwaInstallStep1 =>
+      'Tap the Share button in Safari or your browser toolbar.';
+
+  @override
+  String get iosPwaInstallStep2 =>
+      'Scroll down and tap \"Add to Home Screen\".';
+
+  @override
+  String get iosPwaInstallStep3 => 'Tap \"Add\" in the top-right corner.';
+
+  @override
+  String get iosPwaInstallDoneButton => 'Got it';
 }

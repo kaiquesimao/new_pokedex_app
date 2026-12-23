@@ -3,6 +3,7 @@ import 'package:pokedex_app/core/constants/pokemon_hero_tags.dart';
 import 'package:pokedex_app/core/constants/pokemon_types.dart';
 import 'package:pokedex_app/core/utils/image_cache_dimensions.dart';
 import 'package:pokedex_app/core/utils/pokemon_formatters.dart';
+import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/detail_surface_card.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_primary_type_backdrop.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_sprite_image.dart';
@@ -15,6 +16,7 @@ class PokemonDetailHeader extends StatelessWidget {
     required this.onBack,
     required this.onFavoriteTap,
     required this.sprite,
+    this.onShareTap,
     this.primaryType,
     super.key,
   });
@@ -24,6 +26,7 @@ class PokemonDetailHeader extends StatelessWidget {
   final bool isFavorite;
   final VoidCallback onBack;
   final VoidCallback onFavoriteTap;
+  final VoidCallback? onShareTap;
   final Widget sprite;
 
   @override
@@ -107,18 +110,51 @@ class PokemonDetailHeader extends StatelessWidget {
               Positioned(
                 top: 4,
                 right: 4,
-                child: IconButton(
-                  style: IconButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.surface,
-                    sizeVariant: ButtonSizeVariant.medium,
-                    shapeVariant: ButtonShapeVariant.round,
-                  ),
-                  icon: Icon(
-                    isFavorite ? Icons.favorite : Icons.favorite_border,
-                    color: isFavorite ? Colors.red : headerActionColor,
-                    size: 28,
-                  ),
-                  onPressed: onFavoriteTap,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (onShareTap != null) ...[
+                      Semantics(
+                        button: true,
+                        label: AppLocalizations.of(
+                          context,
+                        ).pokemonShareButtonSemantics,
+                        child: IconButton(
+                          key: const Key('pokemon_detail_share_button'),
+                          tooltip: AppLocalizations.of(
+                            context,
+                          ).pokemonShareButtonSemantics,
+                          style: IconButton.styleFrom(
+                            backgroundColor: Theme.of(
+                              context,
+                            ).colorScheme.surface,
+                            sizeVariant: ButtonSizeVariant.medium,
+                            shapeVariant: ButtonShapeVariant.round,
+                          ),
+                          icon: Icon(
+                            Icons.share_rounded,
+                            color: headerActionColor,
+                            size: 24,
+                          ),
+                          onPressed: onShareTap,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                    IconButton(
+                      style: IconButton.styleFrom(
+                        backgroundColor: Theme.of(context).colorScheme.surface,
+                        sizeVariant: ButtonSizeVariant.medium,
+                        shapeVariant: ButtonShapeVariant.round,
+                      ),
+                      icon: Icon(
+                        isFavorite ? Icons.favorite : Icons.favorite_border,
+                        color: isFavorite ? Colors.red : headerActionColor,
+                        size: 28,
+                      ),
+                      onPressed: onFavoriteTap,
+                    ),
+                  ],
                 ),
               ),
             ],

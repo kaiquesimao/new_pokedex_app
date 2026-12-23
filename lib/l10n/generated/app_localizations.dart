@@ -3124,6 +3124,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open a random Pokémon from the active filters'**
   String get surpriseMeFilteredSemantics;
+
+  /// Semantics and tooltip for the share button on Pokémon detail header
+  ///
+  /// In en, this message translates to:
+  /// **'Share Pokémon'**
+  String get pokemonShareButtonSemantics;
+
+  /// Title of the Pokémon share bottom sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Share Pokémon'**
+  String get pokemonShareSheetTitle;
+
+  /// Primary action to share the Pokémon visual PNG card
+  ///
+  /// In en, this message translates to:
+  /// **'Share card'**
+  String get pokemonShareCardAction;
+
+  /// Secondary action to share the Pokémon link and message
+  ///
+  /// In en, this message translates to:
+  /// **'Share link'**
+  String get pokemonShareLinkAction;
+
+  /// Action to download the Pokémon visual PNG card on web
+  ///
+  /// In en, this message translates to:
+  /// **'Download card (PNG)'**
+  String get pokemonShareDownloadAction;
+
+  /// Confirmation snackbar shown after downloading the Pokémon card PNG
+  ///
+  /// In en, this message translates to:
+  /// **'Card downloaded!'**
+  String get pokemonShareCardDownloaded;
+
+  /// Tertiary action to copy the Pokémon URL to the clipboard
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get pokemonShareCopyLinkAction;
+
+  /// Confirmation snackbar shown after copying the Pokémon link
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied!'**
+  String get pokemonShareLinkCopied;
+
+  /// Error message shown if sharing fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share right now. Try again.'**
+  String get pokemonShareError;
+
+  /// Share text for a Pokémon detail page
+  ///
+  /// In en, this message translates to:
+  /// **'Check out {name} ({number}) on PokeData! {url}'**
+  String pokemonShareMessage(String name, String number, String url);
+
+  /// No description provided for @pokemonShareStatHp.
+  ///
+  /// In en, this message translates to:
+  /// **'HP'**
+  String get pokemonShareStatHp;
+
+  /// No description provided for @pokemonShareStatAtk.
+  ///
+  /// In en, this message translates to:
+  /// **'ATK'**
+  String get pokemonShareStatAtk;
+
+  /// No description provided for @pokemonShareStatDef.
+  ///
+  /// In en, this message translates to:
+  /// **'DEF'**
+  String get pokemonShareStatDef;
+
+  /// No description provided for @pokemonShareStatSpAtk.
+  ///
+  /// In en, this message translates to:
+  /// **'SpA'**
+  String get pokemonShareStatSpAtk;
+
+  /// No description provided for @pokemonShareStatSpDef.
+  ///
+  /// In en, this message translates to:
+  /// **'SpD'**
+  String get pokemonShareStatSpDef;
+
+  /// No description provided for @pokemonShareStatSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Spe'**
+  String get pokemonShareStatSpeed;
+
+  /// No description provided for @pokemonShareStatTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get pokemonShareStatTotal;
+
+  /// No description provided for @pokemonShareBranding.
+  ///
+  /// In en, this message translates to:
+  /// **'PokeData · pokedata.kaique.site'**
+  String get pokemonShareBranding;
+
+  /// Floating install banner title on Android mobile web
+  ///
+  /// In en, this message translates to:
+  /// **'Get PokeData on Google Play'**
+  String get webInstallBannerAndroidTitle;
+
+  /// Floating install banner subtitle on Android mobile web
+  ///
+  /// In en, this message translates to:
+  /// **'Install the official app for quick access and the full experience.'**
+  String get webInstallBannerAndroidSubtitle;
+
+  /// Floating install banner CTA button on Android mobile web
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get webInstallBannerAndroidCta;
+
+  /// Floating install banner title on iOS mobile web
+  ///
+  /// In en, this message translates to:
+  /// **'Add PokeData to Home Screen'**
+  String get webInstallBannerIosTitle;
+
+  /// Floating install banner subtitle on iOS mobile web
+  ///
+  /// In en, this message translates to:
+  /// **'Launch it like an app right from your iPhone or iPad home screen.'**
+  String get webInstallBannerIosSubtitle;
+
+  /// Floating install banner CTA button on iOS mobile web
+  ///
+  /// In en, this message translates to:
+  /// **'How to install'**
+  String get webInstallBannerIosCta;
+
+  /// Tooltip and semantics label for dismissing the web install banner
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss install banner'**
+  String get webInstallBannerDismissSemantics;
+
+  /// Bottom sheet title explaining how to add the web app to the iOS Home Screen
+  ///
+  /// In en, this message translates to:
+  /// **'Install on iPhone or iPad'**
+  String get iosPwaInstallSheetTitle;
+
+  /// Bottom sheet subtitle explaining how to add the web app to the iOS Home Screen
+  ///
+  /// In en, this message translates to:
+  /// **'Follow these steps in Safari (or your browser\'s Share menu) to add PokeData to your Home Screen.'**
+  String get iosPwaInstallSheetSubtitle;
+
+  /// Step 1 of iOS Add to Home Screen instructions
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the Share button in Safari or your browser toolbar.'**
+  String get iosPwaInstallStep1;
+
+  /// Step 2 of iOS Add to Home Screen instructions
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll down and tap \"Add to Home Screen\".'**
+  String get iosPwaInstallStep2;
+
+  /// Step 3 of iOS Add to Home Screen instructions
+  ///
+  /// In en, this message translates to:
+  /// **'Tap \"Add\" in the top-right corner.'**
+  String get iosPwaInstallStep3;
+
+  /// Primary dismiss button on the iOS Add to Home Screen instructions sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get iosPwaInstallDoneButton;
 }
 
 class _AppLocalizationsDelegate

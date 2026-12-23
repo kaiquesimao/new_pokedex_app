@@ -10,6 +10,8 @@ abstract final class AppTheme {
     textPrimary: AppColorsLight.textPrimary,
     textSecondary: AppColorsLight.textSecondary,
     primary: AppColorsLight.primary,
+    onPrimary: Colors.white,
+    primaryContainer: AppColorsLight.primary,
   );
 
   static ThemeData get dark => _buildTheme(
@@ -19,6 +21,8 @@ abstract final class AppTheme {
     textPrimary: AppColorsDark.textPrimary,
     textSecondary: AppColorsDark.textSecondary,
     primary: AppColorsDark.primary,
+    onPrimary: AppColorsDark.onPrimary,
+    primaryContainer: AppColorsDark.primaryContainer,
   );
 
   static ThemeData _buildTheme({
@@ -28,20 +32,21 @@ abstract final class AppTheme {
     required Color textPrimary,
     required Color textSecondary,
     required Color primary,
+    required Color onPrimary,
+    required Color primaryContainer,
   }) {
     final isDark = brightness == Brightness.dark;
     final colorScheme = ColorScheme(
       brightness: brightness,
       primary: primary,
-      // Always white on brand blue — dark ink is unreadable on #173EA5.
-      onPrimary: Colors.white,
+      onPrimary: onPrimary,
       secondary: primary,
-      onSecondary: Colors.white,
+      onSecondary: onPrimary,
       error: const Color(0xFFCF6679),
       onError: Colors.white,
       surface: surface,
       onSurface: textPrimary,
-      primaryContainer: primary,
+      primaryContainer: primaryContainer,
       onPrimaryContainer: Colors.white,
       surfaceContainerHighest: isDark
           ? const Color(0xFF2A2A2A)
@@ -120,7 +125,7 @@ abstract final class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: primary,
-          foregroundColor: Colors.white,
+          foregroundColor: onPrimary,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -129,8 +134,8 @@ abstract final class AppTheme {
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
           foregroundColor: WidgetStateProperty.resolveWith((states) {
-            // Blue fill → white label; dark/surface fill → blue label.
-            if (states.contains(WidgetState.selected)) return Colors.white;
+            // Primary fill → onPrimary label; surface fill → primary label.
+            if (states.contains(WidgetState.selected)) return onPrimary;
             return primary;
           }),
           backgroundColor: WidgetStateProperty.resolveWith((states) {

@@ -24,7 +24,7 @@ class const AppButton({
     };
 
     final foregroundColor = switch (variant) {
-      AppButtonVariant.filled => Colors.white,
+      AppButtonVariant.filled => theme.colorScheme.onPrimary,
       AppButtonVariant.outline => theme.colorScheme.primary,
       AppButtonVariant.disabled => theme.colorScheme.onSurface.withValues(
         alpha: 0.4,
