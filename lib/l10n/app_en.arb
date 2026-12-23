@@ -812,6 +812,7 @@
   },
   "dailyChallengeDoneButton": "Done",
   "dailyChallengeShareButton": "Share result",
+  "dailyChallengeShareCopied": "Result copied!",
   "dailyChallengeShareWin": "PokeData Daily Challenge ({date}) · Got it! ✅ · 🔥 {streak}d streak\n{url}",
   "@dailyChallengeShareWin": {
     "placeholders": {
