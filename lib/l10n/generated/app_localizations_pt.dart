@@ -22,6 +22,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get navAccount => 'Conta';
 
   @override
+  String get navSettings => 'Ajustes';
+
+  @override
   String get navGame => 'Jogo';
 
   @override
@@ -29,7 +32,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get profileHelpLanguageAnswer =>
-      'Em Conta → Idioma, toque em \"Idioma do app\" para alternar entre português e inglês.';
+      'Em Ajustes → Idioma, toque em \"Idioma do app\" para alternar entre português e inglês.';
 
   @override
   String get typeNormal => 'Normal';
@@ -1240,7 +1243,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get homeTutorialBottomNavBody =>
-      'Troque de aba para Regiões, o jogo de adivinhar, Favoritos e seu Perfil.';
+      'Troque de aba para Regiões, o jogo de adivinhar, Favoritos e Ajustes.';
 
   @override
   String get profileCurrentPasswordLabel => 'Senha atual';
@@ -1589,6 +1592,28 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get whatsNewDonateSemantics =>
       'Apoiar o PokeData com uma doação voluntária';
+
+  @override
+  String get whatsNewHistoryTitle => 'Histórico de versões';
+
+  @override
+  String get whatsNewLatestBadge => 'Atual';
+
+  @override
+  String get whatsNewCloseButton => 'Fechar';
+
+  @override
+  String get whatsNewEmptyFallback => 'Nenhum histórico de versões disponível.';
+
+  @override
+  String get profileAccountTitle => 'Minha conta';
+
+  @override
+  String get profileAccountManageHint => 'Gerenciar dados, senha e saída';
+
+  @override
+  String get profileVersionSemantics =>
+      'Ver histórico de versões do aplicativo';
 
   @override
   String get pokemonOfTheDayBadge => 'Pokémon do dia';

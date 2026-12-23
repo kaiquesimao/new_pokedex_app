@@ -1,20 +1,14 @@
 import 'dart:async' show unawaited;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pokedex_app/core/analytics/app_analytics.dart';
 import 'package:pokedex_app/core/locale/app_locale_provider.dart';
 import 'package:pokedex_app/core/providers/core_providers.dart';
 import 'package:pokedex_app/core/providers/package_info_provider.dart';
-import 'package:pokedex_app/core/support/app_support_links.dart';
-import 'package:pokedex_app/core/support/play_store_platform.dart';
 import 'package:pokedex_app/features/home_tutorial/presentation/providers/home_tutorial_provider.dart';
-import 'package:pokedex_app/features/reviews/presentation/providers/app_review_provider.dart';
 import 'package:pokedex_app/features/whats_new/domain/whats_new_decision.dart';
 import 'package:pokedex_app/features/whats_new/presentation/providers/whats_new_provider.dart';
-import 'package:pokedex_app/features/whats_new/presentation/widgets/whats_new_sheet.dart';
-import 'package:pokedex_app/l10n/generated/app_localizations.dart';
+import 'package:pokedex_app/features/whats_new/presentation/widgets/whats_new_sheet_launcher.dart';
 
 /// Shows release notes once per versionCode after the home tutorial, if any.
 class const WhatsNewHost({required final Widget child, super.key})
@@ -77,51 +71,7 @@ class _WhatsNewHostState extends ConsumerState<WhatsNewHost> {
         );
     if (!mounted || prompt == null) return;
 
-    final action = await showWhatsNewSheet(
-      context,
-      versionName: prompt.versionName,
-      changelog: prompt.body,
-      showRateAction: ref.read(canOfferPlayStoreProvider),
-    );
-    if (!mounted || action == null) return;
-
-    switch (action) {
-      case WhatsNewSheetAction.dismiss:
-        return;
-      case WhatsNewSheetAction.play:
-        context.go('/game');
-      case WhatsNewSheetAction.rate:
-        try {
-          await ref.read(appReviewControllerProvider).rateFromSettings();
-        } on Object {
-          if (!mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(AppLocalizations.of(context).profileRateAppError),
-            ),
-          );
-        }
-      case WhatsNewSheetAction.donate:
-        ref.read(appAnalyticsProvider).supportDonationClicked(
-          source: 'whats_new',
-        );
-        try {
-          final opened = await AppSupportLinks.openDonationPage();
-          if (opened || !mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(AppLocalizations.of(context).profileSupportError),
-            ),
-          );
-        } on Object {
-          if (!mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(AppLocalizations.of(context).profileSupportError),
-            ),
-          );
-        }
-    }
+    await presentWhatsNewSheet(context, ref, releases: prompt.releases);
   }
 
   @override

@@ -24,6 +24,10 @@ abstract final class AppAssets {
       '${componentsBase}nav_profile_active.svg';
   static const String navProfileInactive =
       '${componentsBase}nav_profile_inactive.svg';
+  static const String navSettingsActive =
+      '${componentsBase}nav_settings_active.svg';
+  static const String navSettingsInactive =
+      '${componentsBase}nav_settings_inactive.svg';
 
   // UI actions
   static const String iconGoogle = '${componentsBase}icon_google.svg';

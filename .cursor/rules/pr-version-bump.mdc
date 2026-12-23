@@ -7,10 +7,11 @@ alwaysApply: true
 
 Whenever you **create or open a pull request** that ships user-facing or production changes (features, fixes, observability, CI that affects releases):
 
-1. **Add Play changelogs** for the next `versionCode` (`+N`):
+1. **Add the new release entry** to `assets/changelogs/releases.json` (newest first, matching the next `version` and `versionCode` `+N`) with user-friendly `pt` and `en` bullet strings (each formatted list must stay within Google Play's 500-character limit). Do not include internal/sensitive details (SDKs, infra, CI, etc.).
+2. **Bump** `pubspec.yaml` on the PR branch with `.\scripts\release.ps1 patch` (Windows) or `./scripts/release.sh patch` after committing `assets/changelogs/releases.json`. That automatically generates and validates:
    - `store/google_play/en-US/changelogs/<N>.txt`
    - `store/google_play/pt-BR/changelogs/<N>.txt`
-2. **Bump** `pubspec.yaml` on the PR branch with `.\scripts\release.ps1 patch` (Windows) or `./scripts/release.sh patch` after changelogs are committed. That commits and pushes the branch only — **do not create or push a `v*` tag from the PR**.
+   and commits/pushes the branch only — **do not create or push a `v*` tag from the PR**.
 3. **GitHub Release** (Releases tab) and Play upload happen **after the PR merges to `master`**: Release Android creates `vX.Y.Z`, publishes the release, and attaches APK/AAB.
 4. Skip only for pure docs/chore PRs that must not ship a store build (ask if unclear).
 

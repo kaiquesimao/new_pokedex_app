@@ -69,9 +69,14 @@ echo "Version: ${old_version} -> ${new_version}"
 echo "Tag:     ${tag} (created later on master by Release Android — not now)"
 
 if [[ "$dry_run" -eq 1 ]]; then
+  echo "Checking assets/changelogs/releases.json for versionCode ${build}..."
+  dart run scripts/sync_play_changelogs.dart --version-code "${build}" --check
   echo "Dry run - no changes made."
   exit 0
 fi
+
+echo "Syncing Play changelogs for versionCode ${build} from assets/changelogs/releases.json..."
+dart run scripts/sync_play_changelogs.dart --version-code "${build}"
 
 tmp="$(mktemp)"
 # Portable in-place replace (GNU/BSD sed differ); write via temp file.
@@ -91,7 +96,7 @@ if ! awk -v ver="$new_version" '
 fi
 mv "$tmp" pubspec.yaml
 
-git add pubspec.yaml
+git add pubspec.yaml "store/google_play/en-US/changelogs/${build}.txt" "store/google_play/pt-BR/changelogs/${build}.txt"
 git commit -m "chore: bump version to ${new_version}"
 
 echo "Pushing ${branch} (no tag)..."

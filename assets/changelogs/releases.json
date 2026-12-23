@@ -1,0 +1,241 @@
+{
+  "releases": [
+    {
+      "version": "1.7.5",
+      "versionCode": 38,
+      "date": "2026-12-23",
+      "notes": {
+        "pt": [
+          "Histórico completo de versões no modal de novidades: a versão mais recente abre automaticamente e as anteriores podem ser expandidas ao tocar",
+          "Botão de versão clicável em Ajustes e na tela Sobre para consultar todas as mudanças do app quando quiser",
+          "Aba \"Conta\" renomeada para \"Ajustes\" com novo ícone e uma tela dedicada \"Minha conta\" para gerenciar dados, senha e saída"
+        ],
+        "en": [
+          "Full version history in the What's New sheet: the latest release opens automatically and older versions expand on tap",
+          "Tappable version button in Settings and on the About screen to browse every update anytime",
+          "Renamed the \"Account\" tab to \"Settings\" with a new icon and a dedicated \"My account\" page for credentials and sign-out"
+        ]
+      }
+    },
+    {
+      "version": "1.7.4",
+      "versionCode": 37,
+      "date": "2026-12-17",
+      "notes": {
+        "pt": [
+          "Novo card \"Pokémon do dia\" no topo da Pokédex, com sorteio diário entre os 1.025 Pokémon base",
+          "Novo botão \"Surpreenda-me\" para abrir um Pokémon aleatório direto no detalhe, além de \"Aleatório neste filtro\" ao navegar com filtros ativos"
+        ],
+        "en": [
+          "Added a compact \"Pokémon of the day\" card at the top of the Pokédex (daily pick across all 1,025 base Pokémon)",
+          "Added a \"Surprise me\" button to jump straight to a random Pokémon, plus \"Random from filter\" when browsing filtered results"
+        ]
+      }
+    },
+    {
+      "version": "1.7.3",
+      "versionCode": 36,
+      "date": "2026-12-16",
+      "notes": {
+        "pt": [
+          "Corrigido erro ao concluir login com Google/Apple e melhorada a estabilidade de Favoritos, sons e modo offline",
+          "\"Quem é esse Pokémon?\": aviso de apoio agora aparece só ao fim da partida",
+          "Modal de apoio e tela Sobre agora convidam a avaliar o app na Play Store, com botão direto para a loja",
+          "Versão web detecta dispositivos Android ao abrir e convida a instalar o app pela Play Store"
+        ],
+        "en": [
+          "Fixed Google/Apple sign-in error and improved Favorites, cry audio, and offline stability",
+          "\"Who's that Pokémon?\": support modal now appears only after the match ends",
+          "Support modal and About screen now invite a Google Play rating with a direct button",
+          "Web version detects Android devices on launch and invites installing from Google Play"
+        ]
+      }
+    },
+    {
+      "version": "1.7.0",
+      "versionCode": 33,
+      "date": "2026-12-15",
+      "notes": {
+        "pt": [
+          "Pokémon vistos recentemente no topo da Pokédex (até 12) com abertura mais rápida dos detalhes",
+          "\"Quem é esse Pokémon?\": corrigido limite de 20 pontos no ranking online, saída libera sessão na hora e aviso ao perder conexão",
+          "Atualizações da Play Store dentro do app no Android e tela de novidades após atualizar",
+          "Novo apoio opcional ao PokeData (o app segue grátis, sem anúncios e nada fica travado)",
+          "Melhorias gerais de desempenho e estabilidade"
+        ],
+        "en": [
+          "Recently viewed Pokémon at the top of the Pokédex (up to 12) with faster detail transitions",
+          "\"Who's that Pokémon?\": fixed the 20-point online/leaderboard cap, freed sessions immediately on exit, and added an offline warning",
+          "Play Store in-app updates on Android and a \"What's new\" sheet after updating",
+          "Optional support for PokeData (still free, no ads, and nothing is locked)",
+          "General performance and stability improvements"
+        ]
+      }
+    },
+    {
+      "version": "1.6.10",
+      "versionCode": 25,
+      "date": "2026-10-13",
+      "notes": {
+        "pt": [
+          "Tutorial guiado na primeira visita à Pokédex destacando busca, filtros, cards e abas (pode ser revisto em Ajuda)",
+          "Melhorias no relato de bugs pelo app, agora com captura de tela ou foto da galeria"
+        ],
+        "en": [
+          "First-time home walkthrough highlighting search, filters, cards, and tabs (replay anytime from Help)",
+          "Improved in-app bug reporting with screenshot capture and gallery photo attachment"
+        ]
+      }
+    },
+    {
+      "version": "1.6.5",
+      "versionCode": 20,
+      "date": "2026-10-09",
+      "notes": {
+        "pt": [
+          "Novo envio de relatos de bugs direto pelo app na tela de Ajuda",
+          "Melhorias de estabilidade por baixo dos panos"
+        ],
+        "en": [
+          "In-app bug reporting available from the Help screen",
+          "Under-the-hood stability improvements"
+        ]
+      }
+    },
+    {
+      "version": "1.6.3",
+      "versionCode": 18,
+      "date": "2026-10-01",
+      "notes": {
+        "pt": [
+          "Telas do jogo \"Quem é esse Pokémon?\" e do resultado ajustadas para caber no celular sem precisar rolar",
+          "Todas as opções de resposta, jogar novamente e ranking ficam sempre visíveis"
+        ],
+        "en": [
+          "\"Who's that Pokémon?\" round, start, and result screens tuned to fit mobile screens without scrolling",
+          "Answer choices, play again, and leaderboard actions stay visible at once"
+        ]
+      }
+    },
+    {
+      "version": "1.6.0",
+      "versionCode": 15,
+      "date": "2026-09-25",
+      "notes": {
+        "pt": [
+          "Quem é esse Pokémon? — novo minigame: descubra o Pokémon pela silhueta, acumule pontos e dispute o ranking",
+          "Nova aba Jogo na navegação inferior para começar uma partida rápido",
+          "Ranking global para comparar sua pontuação com outros treinadores",
+          "Melhorias de desempenho e estabilidade"
+        ],
+        "en": [
+          "Who's that Pokémon? — new mini-game: guess from the silhouette, earn points, and climb the leaderboard",
+          "New Game tab in the bottom navigation for quick matches",
+          "Global leaderboard to compare your score with other trainers",
+          "Performance and stability improvements"
+        ]
+      }
+    },
+    {
+      "version": "1.5.0",
+      "versionCode": 13,
+      "date": "2026-09-16",
+      "notes": {
+        "pt": [
+          "Narração das descrições dos Pokémon com vozes mais naturais e velocidade ajustada por plataforma"
+        ],
+        "en": [
+          "More natural voices and platform-tuned speech rate when reading Pokémon descriptions aloud"
+        ]
+      }
+    },
+    {
+      "version": "1.4.0",
+      "versionCode": 12,
+      "date": "2026-08-28",
+      "notes": {
+        "pt": [
+          "Termos de uso, Política de privacidade e informações de exclusão de conta sempre atualizados e acessíveis dentro do app"
+        ],
+        "en": [
+          "Terms of use, Privacy policy, and account deletion information kept up to date and accessible inside the app"
+        ]
+      }
+    },
+    {
+      "version": "1.3.0",
+      "versionCode": 11,
+      "date": "2026-08-28",
+      "notes": {
+        "pt": [
+          "Nova leitura em voz alta das descrições dos Pokémon na tela de detalhes"
+        ],
+        "en": [
+          "Added text-to-speech narration for Pokémon descriptions on the detail screen"
+        ]
+      }
+    },
+    {
+      "version": "1.2.0",
+      "versionCode": 10,
+      "date": "2026-08-14",
+      "notes": {
+        "pt": [
+          "Indicador de carregamento e transições mais suaves ao alternar formas na tela de detalhes",
+          "Experiência de boas-vindas aprimorada e opção de avaliar o app"
+        ],
+        "en": [
+          "Loading indicator and smoother transitions when switching Pokémon forms on the detail screen",
+          "Refined onboarding experience and in-app rating support"
+        ]
+      }
+    },
+    {
+      "version": "1.1.0",
+      "versionCode": 8,
+      "date": "2026-08-11",
+      "notes": {
+        "pt": [
+          "Novos filtros por formas especiais (Mega, Gigantamax e formas regionais)",
+          "Visualização da versão Shiny dos Pokémon"
+        ],
+        "en": [
+          "Added filters for special forms (Mega, Gigantamax, and regional forms)",
+          "Added Shiny appearance toggle for Pokémon"
+        ]
+      }
+    },
+    {
+      "version": "1.0.3",
+      "versionCode": 7,
+      "date": "2026-07-21",
+      "notes": {
+        "pt": [
+          "Cores e ícones dos tipos Pokémon atualizados",
+          "Nomes de formas especiais exibidos com mais clareza"
+        ],
+        "en": [
+          "Updated Pokémon type colors and icons",
+          "Clearer display names for special Pokémon forms"
+        ]
+      }
+    },
+    {
+      "version": "1.0.0",
+      "versionCode": 4,
+      "date": "2026-07-21",
+      "notes": {
+        "pt": [
+          "Lançamento inicial do PokeData: Pokédex completa com busca, filtros por tipo e geração",
+          "Exploração por regiões, detalhes completos com atributos, evoluções e sons dos Pokémon",
+          "Favoritos sincronizados com conta, modo offline e suporte a Português e Inglês"
+        ],
+        "en": [
+          "Initial PokeData launch: full Pokédex with search, type, and generation filters",
+          "Regional exploration and detailed views with stats, evolutions, and Pokémon cries",
+          "Account-synced Favorites, offline support, and Portuguese & English languages"
+        ]
+      }
+    }
+  ]
+}

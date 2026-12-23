@@ -22,6 +22,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navAccount => 'Account';
 
   @override
+  String get navSettings => 'Settings';
+
+  @override
   String get navGame => 'Game';
 
   @override
@@ -29,7 +32,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileHelpLanguageAnswer =>
-      'In Account → Language, tap \"App language\" to switch between Portuguese and English.';
+      'In Settings → Language, tap \"App language\" to switch between Portuguese and English.';
 
   @override
   String get typeNormal => 'Normal';
@@ -1232,7 +1235,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeTutorialBottomNavBody =>
-      'Switch tabs for Regions, the guessing game, Favorites, and your Profile.';
+      'Switch tabs for Regions, the guessing game, Favorites, and Settings.';
 
   @override
   String get profileCurrentPasswordLabel => 'Current password';
@@ -1584,6 +1587,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get whatsNewDonateSemantics =>
       'Support PokeData with a voluntary donation';
+
+  @override
+  String get whatsNewHistoryTitle => 'Version history';
+
+  @override
+  String get whatsNewLatestBadge => 'Latest';
+
+  @override
+  String get whatsNewCloseButton => 'Close';
+
+  @override
+  String get whatsNewEmptyFallback => 'No version history available.';
+
+  @override
+  String get profileAccountTitle => 'My account';
+
+  @override
+  String get profileAccountManageHint =>
+      'Manage details, password, and sign out';
+
+  @override
+  String get profileVersionSemantics => 'View app version history';
 
   @override
   String get pokemonOfTheDayBadge => 'Pokémon of the day';

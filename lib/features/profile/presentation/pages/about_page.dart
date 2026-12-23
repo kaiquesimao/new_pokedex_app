@@ -8,6 +8,7 @@ import 'package:pokedex_app/core/support/app_support_links.dart';
 import 'package:pokedex_app/core/support/play_store_platform.dart';
 import 'package:pokedex_app/features/reviews/domain/app_review_service.dart';
 import 'package:pokedex_app/features/reviews/presentation/providers/app_review_provider.dart';
+import 'package:pokedex_app/features/whats_new/presentation/widgets/whats_new_sheet_launcher.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/app_button.dart';
 import 'package:pokedex_app/shared/widgets/safe_page_body.dart';
@@ -68,10 +69,39 @@ class const AboutPage({super.key}) extends ConsumerWidget {
               ),
               const SizedBox(height: 4),
               packageInfo.when(
-                data: (info) => Text(
-                  l10n.aboutVersion(info.version, info.buildNumber),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                data: (info) => Semantics(
+                  label: l10n.profileVersionSemantics,
+                  button: true,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(999),
+                    onTap: () => unawaited(openChangelogHistory(context, ref)),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            l10n.aboutVersion(info.version, info.buildNumber),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurface.withValues(
+                                alpha: 0.7,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 2),
+                          Icon(
+                            Icons.chevron_right,
+                            size: 18,
+                            color: theme.colorScheme.onSurface.withValues(
+                              alpha: 0.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
                 loading: () => Text(

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pokedex_app/core/locale/app_locale.dart';
 import 'package:pokedex_app/features/whats_new/data/whats_new_changelog_loader.dart';
@@ -10,20 +12,48 @@ import '../../support/memory_asset_bundle.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  const notes = 'Novidades desta versão.';
+  final fixtureJson = jsonEncode({
+    'releases': [
+      {
+        'version': '1.7.0',
+        'versionCode': 33,
+        'date': '2026-12-15',
+        'notes': {
+          'pt': ['Versão futura.'],
+          'en': ['Future version.'],
+        },
+      },
+      {
+        'version': '1.6.12',
+        'versionCode': 27,
+        'date': '2026-10-21',
+        'notes': {
+          'pt': ['Novidades desta versão.'],
+          'en': ['Notes for this version.'],
+        },
+      },
+      {
+        'version': '1.6.0',
+        'versionCode': 15,
+        'date': '2026-09-25',
+        'notes': {
+          'pt': ['Minigame novo.'],
+          'en': ['New mini-game.'],
+        },
+      },
+    ],
+  });
 
   WhatsNewCoordinator coordinatorFor(SharedPreferences prefs) {
     return WhatsNewCoordinator(
       prefs: prefs,
       loader: WhatsNewChangelogLoader(
-        bundle: MemoryAssetBundle({
-          'store/google_play/pt-BR/changelogs/27.txt': notes,
-        }),
+        bundle: MemoryAssetBundle({whatsNewChangelogAssetPath: fixtureJson}),
       ),
     );
   }
 
-  test('shows once for a returning user and then stays quiet', () async {
+  test('shows once for a returning user with releases <= current', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final coordinator = coordinatorFor(prefs);
@@ -41,8 +71,9 @@ void main() {
       homeTutorialCompleted: true,
     );
 
-    expect(first?.body, notes);
-    expect(first?.versionName, '1.6.12');
+    expect(first?.releases.map((r) => r.versionCode), [27, 15]);
+    expect(first?.releases.first.version, '1.6.12');
+    expect(first?.releases.first.notes, ['Novidades desta versão.']);
     expect(second, isNull);
     expect(readWhatsNewLastSeenVersionCode(prefs), 27);
   });
@@ -84,11 +115,11 @@ void main() {
       homeTutorialCompleted: true,
     );
 
-    expect(prompt?.body, notes);
+    expect(prompt?.releases.first.notes, ['Novidades desta versão.']);
     expect(readWhatsNewLastSeenVersionCode(prefs), 27);
   });
 
-  test('records the build when the changelog asset is missing', () async {
+  test('records the build when the current versionCode is missing', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final coordinator = WhatsNewCoordinator(
