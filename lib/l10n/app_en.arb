@@ -853,5 +853,58 @@
   "pokemonShareStatSpDef": "SpD",
   "pokemonShareStatSpeed": "Spe",
   "pokemonShareStatTotal": "Total",
-  "pokemonShareBranding": "PokeData · pokedata.kaique.site"
+  "pokemonShareBranding": "PokeData · pokedata.kaique.site",
+
+  "webInstallBannerAndroidTitle": "Get PokeData on Google Play",
+  "@webInstallBannerAndroidTitle": {
+    "description": "Floating install banner title on Android mobile web"
+  },
+  "webInstallBannerAndroidSubtitle": "Install the official app for quick access and the full experience.",
+  "@webInstallBannerAndroidSubtitle": {
+    "description": "Floating install banner subtitle on Android mobile web"
+  },
+  "webInstallBannerAndroidCta": "Install",
+  "@webInstallBannerAndroidCta": {
+    "description": "Floating install banner CTA button on Android mobile web"
+  },
+  "webInstallBannerIosTitle": "Add PokeData to Home Screen",
+  "@webInstallBannerIosTitle": {
+    "description": "Floating install banner title on iOS mobile web"
+  },
+  "webInstallBannerIosSubtitle": "Launch it like an app right from your iPhone or iPad home screen.",
+  "@webInstallBannerIosSubtitle": {
+    "description": "Floating install banner subtitle on iOS mobile web"
+  },
+  "webInstallBannerIosCta": "How to install",
+  "@webInstallBannerIosCta": {
+    "description": "Floating install banner CTA button on iOS mobile web"
+  },
+  "webInstallBannerDismissSemantics": "Dismiss install banner",
+  "@webInstallBannerDismissSemantics": {
+    "description": "Tooltip and semantics label for dismissing the web install banner"
+  },
+  "iosPwaInstallSheetTitle": "Install on iPhone or iPad",
+  "@iosPwaInstallSheetTitle": {
+    "description": "Bottom sheet title explaining how to add the web app to the iOS Home Screen"
+  },
+  "iosPwaInstallSheetSubtitle": "Follow these steps in Safari to add PokeData to your Home Screen.",
+  "@iosPwaInstallSheetSubtitle": {
+    "description": "Bottom sheet subtitle explaining how to add the web app to the iOS Home Screen"
+  },
+  "iosPwaInstallStep1": "Tap the Share button in the Safari toolbar.",
+  "@iosPwaInstallStep1": {
+    "description": "Step 1 of iOS Add to Home Screen instructions"
+  },
+  "iosPwaInstallStep2": "Scroll down and tap \"Add to Home Screen\".",
+  "@iosPwaInstallStep2": {
+    "description": "Step 2 of iOS Add to Home Screen instructions"
+  },
+  "iosPwaInstallStep3": "Tap \"Add\" in the top-right corner.",
+  "@iosPwaInstallStep3": {
+    "description": "Step 3 of iOS Add to Home Screen instructions"
+  },
+  "iosPwaInstallDoneButton": "Got it",
+  "@iosPwaInstallDoneButton": {
+    "description": "Primary dismiss button on the iOS Add to Home Screen instructions sheet"
+  }
 }

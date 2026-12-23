@@ -8,6 +8,13 @@
     "description": "Pokedéx para fãs",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
+    "related_applications": [
+        {
+            "platform": "play",
+            "url": "https://play.google.com/store/apps/details?id=com.kaiquesimao.pokedex",
+            "id": "com.kaiquesimao.pokedex"
+        }
+    ],
     "icons": [
         {
             "src": "icons/Icon-192.png",

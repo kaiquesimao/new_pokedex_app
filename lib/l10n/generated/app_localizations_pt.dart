@@ -1749,4 +1749,50 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pokemonShareBranding => 'PokeData · pokedata.kaique.site';
+
+  @override
+  String get webInstallBannerAndroidTitle => 'PokeData no Google Play';
+
+  @override
+  String get webInstallBannerAndroidSubtitle =>
+      'Instale o app oficial para acesso rápido e experiência completa.';
+
+  @override
+  String get webInstallBannerAndroidCta => 'Instalar';
+
+  @override
+  String get webInstallBannerIosTitle => 'Adicione o PokeData à Tela de Início';
+
+  @override
+  String get webInstallBannerIosSubtitle =>
+      'Abra como app direto da sua tela inicial no iPhone ou iPad.';
+
+  @override
+  String get webInstallBannerIosCta => 'Como instalar';
+
+  @override
+  String get webInstallBannerDismissSemantics =>
+      'Dispensar aviso de instalação';
+
+  @override
+  String get iosPwaInstallSheetTitle => 'Instalar no iPhone ou iPad';
+
+  @override
+  String get iosPwaInstallSheetSubtitle =>
+      'Siga estes passos no Safari para adicionar o PokeData à Tela de Início.';
+
+  @override
+  String get iosPwaInstallStep1 =>
+      'Toque no botão Compartilhar na barra do Safari.';
+
+  @override
+  String get iosPwaInstallStep2 =>
+      'Role a lista e toque em \"Adicionar à Tela de Início\".';
+
+  @override
+  String get iosPwaInstallStep3 =>
+      'Toque em \"Adicionar\" no canto superior direito.';
+
+  @override
+  String get iosPwaInstallDoneButton => 'Entendi';
 }
