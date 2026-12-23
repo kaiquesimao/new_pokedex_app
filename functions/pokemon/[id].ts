@@ -14,6 +14,38 @@ export const COOP_COEP_HEADERS: Record<string, string> = {
 export interface PokemonMetaEntry {
   name: string;
   slug: string;
+  types?: string[];
+}
+
+export const TYPE_LABELS_PT: Record<string, string> = {
+  normal: 'Normal',
+  fighting: 'Lutador',
+  flying: 'Voador',
+  poison: 'Veneno',
+  ground: 'Terra',
+  rock: 'Pedra',
+  bug: 'Inseto',
+  ghost: 'Fantasma',
+  steel: 'Aço',
+  fire: 'Fogo',
+  water: 'Água',
+  grass: 'Grama',
+  electric: 'Elétrico',
+  psychic: 'Psíquico',
+  ice: 'Gelo',
+  dragon: 'Dragão',
+  dark: 'Sombrio',
+  fairy: 'Fada',
+};
+
+export function formatPokemonTypesPt(types?: string[]): string | null {
+  if (!types || types.length === 0) return null;
+  const labels = types
+    .map((raw) => TYPE_LABELS_PT[raw.toLowerCase()] ?? formatDisplayNameFromSlug(raw))
+    .filter(Boolean);
+  if (labels.length === 0) return null;
+  const prefix = labels.length === 1 ? 'Tipo' : 'Tipos';
+  return `${prefix} ${labels.join(' / ')}`;
 }
 
 export interface PokemonSeoData {
@@ -107,12 +139,22 @@ export async function resolvePokemonMeta(
       return { name: `Pokémon #${id}`, slug: `pokemon-${id}` };
     }
 
-    const payload = (await response.json()) as { name?: unknown };
+    const payload = (await response.json()) as {
+      name?: unknown;
+      types?: Array<{ slot?: unknown; type?: { name?: unknown } }>;
+    };
     if (typeof payload?.name === 'string' && payload.name.trim().length > 0) {
       const slug = payload.name.trim().toLowerCase();
+      const types = Array.isArray(payload.types)
+        ? [...payload.types]
+            .sort((a, b) => Number(a.slot ?? 99) - Number(b.slot ?? 99))
+            .map((item) => (typeof item?.type?.name === 'string' ? item.type.name.trim().toLowerCase() : ''))
+            .filter(Boolean)
+        : undefined;
       return {
         name: formatDisplayNameFromSlug(slug),
         slug,
+        ...(types && types.length > 0 ? { types } : {}),
       };
     }
   } catch {
@@ -127,7 +169,10 @@ export async function resolvePokemonMeta(
 export function buildPokemonSeoData(id: number, meta: PokemonMetaEntry): PokemonSeoData {
   const formattedId = formatPokemonId(id);
   const title = `${meta.name} (${formattedId}) — ${SITE_NAME}`;
-  const description = `Veja estatísticas, tipos, habilidades, evoluções e muito mais sobre ${meta.name} (${formattedId}) na Pokédex do ${SITE_NAME}.`;
+  const typesLabel = formatPokemonTypesPt(meta.types);
+  const description = typesLabel
+    ? `${meta.name} (${formattedId}) · ${typesLabel} — Veja stats, fraquezas, evoluções e muito mais no ${SITE_NAME}.`
+    : `Veja estatísticas, tipos, habilidades, evoluções e muito mais sobre ${meta.name} (${formattedId}) na Pokédex do ${SITE_NAME}.`;
   const canonicalUrl = `${SITE_ORIGIN}/pokemon/${id}`;
   const imageUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
   const imageAlt = `Arte oficial de ${meta.name} (${formattedId})`;

@@ -1780,6 +1780,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pokemonShareLinkAction => 'Share link';
 
   @override
+  String get pokemonShareDownloadAction => 'Download card (PNG)';
+
+  @override
+  String get pokemonShareCardDownloaded => 'Card downloaded!';
+
+  @override
   String get pokemonShareCopyLinkAction => 'Copy link';
 
   @override
@@ -1845,11 +1851,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get iosPwaInstallSheetSubtitle =>
-      'Follow these steps in Safari to add PokeData to your Home Screen.';
+      'Follow these steps in Safari (or your browser\'s Share menu) to add PokeData to your Home Screen.';
 
   @override
   String get iosPwaInstallStep1 =>
-      'Tap the Share button in the Safari toolbar.';
+      'Tap the Share button in Safari or your browser toolbar.';
 
   @override
   String get iosPwaInstallStep2 =>

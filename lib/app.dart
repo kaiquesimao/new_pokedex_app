@@ -44,13 +44,17 @@ class const PokedexApp({super.key}) extends ConsumerWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                AppOfflineShell(child: child),
+                Column(
+                  children: [
+                    WebInstallBannerHost(navigatorKey: appRootNavigatorKey),
+                    Expanded(child: AppOfflineShell(child: child)),
+                  ],
+                ),
                 const HomeTutorialOverlayHost(),
               ],
             ),
           ),
           const AppUpdateHost(),
-          WebInstallBannerHost(navigatorKey: appRootNavigatorKey),
         ],
       ),
     );

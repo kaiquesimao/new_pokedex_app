@@ -196,6 +196,48 @@ void main() {
         contains('https://pokedata.kaique.site/pokemon/25'),
       );
     });
+
+    test('downloadPokemonCard captures PNG and invokes downloader', () async {
+      final fakePng = Uint8List.fromList([137, 80, 78, 71]);
+      Uint8List? downloadedBytes;
+      String? downloadedFileName;
+      final service = PokemonShareService(
+        cardCapturer: (_, {pixelRatio = 3.0}) async => fakePng,
+        cardDownloader: ({required bytes, required fileName}) async {
+          downloadedBytes = bytes;
+          downloadedFileName = fileName;
+          return true;
+        },
+      );
+
+      final result = await service.downloadPokemonCard(
+        pokemon: _pikachu,
+        boundaryKey: GlobalKey(),
+      );
+
+      expect(result, isTrue);
+      expect(downloadedBytes, fakePng);
+      expect(downloadedFileName, 'pokedata-25.png');
+    });
+
+    test('downloadPokemonCard returns false when capture fails', () async {
+      var downloaderCalled = false;
+      final service = PokemonShareService(
+        cardCapturer: (_, {pixelRatio = 3.0}) async => null,
+        cardDownloader: ({required bytes, required fileName}) async {
+          downloaderCalled = true;
+          return true;
+        },
+      );
+
+      final result = await service.downloadPokemonCard(
+        pokemon: _pikachu,
+        boundaryKey: GlobalKey(),
+      );
+
+      expect(result, isFalse);
+      expect(downloaderCalled, isFalse);
+    });
   });
 
   group('PokemonShareCard', () {
@@ -348,6 +390,59 @@ void main() {
       expect(sentParams, hasLength(2));
       expect(sentParams.last.files, isNull);
       expect(fakeAnalytics.sharedEvents.last.method, 'link');
+    });
+
+    testWidgets('shows download button when enabled and triggers PNG download', (
+      tester,
+    ) async {
+      final fakePng = Uint8List.fromList([137, 80, 78, 71]);
+      var downloaded = false;
+      final fakeAnalytics = _FakeAppAnalytics();
+      final fakeService = PokemonShareService(
+        cardCapturer: (_, {pixelRatio = 3.0}) async => fakePng,
+        cardDownloader: ({required bytes, required fileName}) async {
+          downloaded = true;
+          return true;
+        },
+      );
+
+      await pumpLocalizedApp(
+        tester,
+        locale: AppLocale.en,
+        overrides: [
+          pokemonShareServiceProvider.overrideWithValue(fakeService),
+          appAnalyticsProvider.overrideWithValue(fakeAnalytics),
+        ],
+        child: Scaffold(
+          body: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () => showPokemonShareSheet(
+                context,
+                pokemon: _pikachu,
+                onShared: null,
+                showDownloadOption: true,
+                cardArtworkOverride: const Icon(
+                  Icons.catching_pokemon,
+                  size: 64,
+                ),
+              ),
+              child: const Text('Open share'),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Open share'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const Key('pokemon_share_download_button')),
+      );
+      await tester.tap(find.byKey(const Key('pokemon_share_download_button')));
+      await tester.pumpAndSettle();
+
+      expect(downloaded, isTrue);
+      expect(fakeAnalytics.sharedEvents.last.method, 'download');
+      expect(find.text('Card downloaded!'), findsOneWidget);
     });
   });
 

@@ -3263,6 +3263,18 @@ abstract class AppLocalizations {
   /// **'Share link'**
   String get pokemonShareLinkAction;
 
+  /// Action to download the Pokémon visual PNG card on web
+  ///
+  /// In en, this message translates to:
+  /// **'Download card (PNG)'**
+  String get pokemonShareDownloadAction;
+
+  /// Confirmation snackbar shown after downloading the Pokémon card PNG
+  ///
+  /// In en, this message translates to:
+  /// **'Card downloaded!'**
+  String get pokemonShareCardDownloaded;
+
   /// Tertiary action to copy the Pokémon URL to the clipboard
   ///
   /// In en, this message translates to:
@@ -3386,13 +3398,13 @@ abstract class AppLocalizations {
   /// Bottom sheet subtitle explaining how to add the web app to the iOS Home Screen
   ///
   /// In en, this message translates to:
-  /// **'Follow these steps in Safari to add PokeData to your Home Screen.'**
+  /// **'Follow these steps in Safari (or your browser\'s Share menu) to add PokeData to your Home Screen.'**
   String get iosPwaInstallSheetSubtitle;
 
   /// Step 1 of iOS Add to Home Screen instructions
   ///
   /// In en, this message translates to:
-  /// **'Tap the Share button in the Safari toolbar.'**
+  /// **'Tap the Share button in Safari or your browser toolbar.'**
   String get iosPwaInstallStep1;
 
   /// Step 2 of iOS Add to Home Screen instructions

@@ -880,6 +880,14 @@
   "@pokemonShareLinkAction": {
     "description": "Secondary action to share the Pokémon link and message"
   },
+  "pokemonShareDownloadAction": "Download card (PNG)",
+  "@pokemonShareDownloadAction": {
+    "description": "Action to download the Pokémon visual PNG card on web"
+  },
+  "pokemonShareCardDownloaded": "Card downloaded!",
+  "@pokemonShareCardDownloaded": {
+    "description": "Confirmation snackbar shown after downloading the Pokémon card PNG"
+  },
   "pokemonShareCopyLinkAction": "Copy link",
   "@pokemonShareCopyLinkAction": {
     "description": "Tertiary action to copy the Pokémon URL to the clipboard"
@@ -942,11 +950,11 @@
   "@iosPwaInstallSheetTitle": {
     "description": "Bottom sheet title explaining how to add the web app to the iOS Home Screen"
   },
-  "iosPwaInstallSheetSubtitle": "Follow these steps in Safari to add PokeData to your Home Screen.",
+  "iosPwaInstallSheetSubtitle": "Follow these steps in Safari (or your browser's Share menu) to add PokeData to your Home Screen.",
   "@iosPwaInstallSheetSubtitle": {
     "description": "Bottom sheet subtitle explaining how to add the web app to the iOS Home Screen"
   },
-  "iosPwaInstallStep1": "Tap the Share button in the Safari toolbar.",
+  "iosPwaInstallStep1": "Tap the Share button in Safari or your browser toolbar.",
   "@iosPwaInstallStep1": {
     "description": "Step 1 of iOS Add to Home Screen instructions"
   },
