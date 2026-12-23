@@ -1,4 +1,4 @@
-export type LeaderboardScope = 'weekly' | 'global';
+export type LeaderboardScope = 'weekly' | 'global' | 'daily_streak';
 
 export class HttpError extends Error {
   constructor(
@@ -22,6 +22,7 @@ export interface LeaderboardCursor {
   score: number;
   achievedAt: string;
   userId: string;
+  bestStreak?: number;
 }
 
 export interface CursorOptions {
@@ -49,6 +50,7 @@ export async function encodeCursor(
     score: cursor.score,
     achievedAt: cursor.achievedAt,
     userId: cursor.userId,
+    ...(cursor.bestStreak !== undefined ? { bestStreak: cursor.bestStreak } : {}),
   }));
   const ciphertext = await crypto.subtle.encrypt(
     { name: 'AES-GCM', iv, additionalData: bufferSource(cursorAad(options.scope)) },
@@ -64,6 +66,7 @@ const publicErrors: Record<string, { message: string; status: number }> = {
   AUTH_KEYS_UNAVAILABLE: { message: 'Authentication keys are unavailable', status: 503 },
   AUTH_REQUIRED: { message: 'Authentication is required', status: 401 },
   CURSOR_CONFIG_ERROR: { message: 'Cursor encryption is not configured', status: 500 },
+  DAILY_INVALID_DATE: { message: 'Invalid daily challenge date', status: 400 },
   INTERNAL_ERROR: { message: 'Internal server error', status: 500 },
   INVALID_ID: { message: 'Invalid ID', status: 400 },
   INVALID_JSON: { message: 'Request body must be valid JSON', status: 400 },
@@ -163,7 +166,7 @@ async function parseCursor(value: string, options: CursorOptions, key: CryptoKey
     const parsed: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(plaintext));
     if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error();
     const payload = parsed as Record<string, unknown>;
-    const { version, scope, expiresAt, score, achievedAt, userId } = payload;
+    const { version, scope, expiresAt, score, achievedAt, userId, bestStreak } = payload;
     if (
       version !== 1 ||
       scope !== options.scope ||
@@ -176,9 +179,15 @@ async function parseCursor(value: string, options: CursorOptions, key: CryptoKey
       typeof userId !== 'string' ||
       userId.length === 0 ||
       userId.length > 128 ||
-      userId.trim() !== userId
+      userId.trim() !== userId ||
+      (bestStreak !== undefined && (!Number.isSafeInteger(bestStreak) || (bestStreak as number) < 0))
     ) throw new Error();
-    return { score: score as number, achievedAt, userId };
+    return {
+      score: score as number,
+      achievedAt,
+      userId,
+      ...(bestStreak !== undefined ? { bestStreak: bestStreak as number } : {}),
+    };
   } catch {
     throw new HttpError('INVALID_PAGINATION', 'Invalid pagination', 400);
   }
@@ -196,7 +205,13 @@ async function importCursorKey(value: string): Promise<CryptoKey> {
 }
 
 function validateCursor(cursor: LeaderboardCursor): void {
-  if (!Number.isSafeInteger(cursor.score) || cursor.score < 0 || !isCanonicalTimestamp(cursor.achievedAt) || !/^[^\s]{1,128}$/.test(cursor.userId)) {
+  if (
+    !Number.isSafeInteger(cursor.score) ||
+    cursor.score < 0 ||
+    !isCanonicalTimestamp(cursor.achievedAt) ||
+    !/^[^\s]{1,128}$/.test(cursor.userId) ||
+    (cursor.bestStreak !== undefined && (!Number.isSafeInteger(cursor.bestStreak) || cursor.bestStreak < 0))
+  ) {
     throw new HttpError('INVALID_PAGINATION', 'Invalid pagination', 400);
   }
 }
@@ -232,7 +247,7 @@ function isCanonicalTimestamp(value: string): boolean {
 }
 
 export function parseScope(value: string | null): LeaderboardScope {
-  if (value !== 'weekly' && value !== 'global') {
+  if (value !== 'weekly' && value !== 'global' && value !== 'daily_streak') {
     throw new HttpError('INVALID_SCOPE', 'Invalid scope', 400);
   }
   return value;

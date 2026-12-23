@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/features/auth/presentation/providers/auth_provider.dart';
+import 'package:pokedex_app/features/guess_the_pokemon/presentation/pages/daily_challenge_dialog.dart';
+import 'package:pokedex_app/features/guess_the_pokemon/presentation/widgets/daily_challenge_card.dart';
 import 'package:pokedex_app/features/home_tutorial/domain/home_tutorial_step.dart';
 import 'package:pokedex_app/features/home_tutorial/presentation/widgets/home_tutorial_target.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
@@ -28,7 +32,7 @@ class const GameStartView({
             const Spacer(),
             const Icon(Icons.catching_pokemon, size: 72),
             if (!isAuthenticated) ...[
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
               Text(
                 l10n.gameGuestMessage,
                 textAlign: TextAlign.center,
@@ -36,7 +40,7 @@ class const GameStartView({
               ),
             ],
             if (errorMessage != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               Text(
                 errorMessage!,
                 textAlign: TextAlign.center,
@@ -44,6 +48,10 @@ class const GameStartView({
               ),
             ],
             const Spacer(),
+            DailyChallengeCard(
+              onOpen: () => unawaited(DailyChallengeDialog.open(context)),
+            ),
+            const SizedBox(height: 12),
             HomeTutorialTarget(
               step: HomeTutorialStepId.game,
               child: Column(

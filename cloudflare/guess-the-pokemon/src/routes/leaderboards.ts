@@ -58,12 +58,14 @@ export function createLeaderboardApp(options: {
         userId: __,
         displayName,
         score,
+        bestStreak,
         achievedAt,
         rank,
         isCurrentUser,
       }) => ({
         rank,
         score,
+        ...(bestStreak !== undefined ? { best_streak: bestStreak } : {}),
         player_name: displayName,
         completed_at: achievedAt,
         is_anonymous: anonymous,
@@ -71,7 +73,12 @@ export function createLeaderboardApp(options: {
       })),
       next_cursor: next?.userId
         ? await encodeCursor(
-          { score: next.score, achievedAt: next.achievedAt, userId: next.userId },
+          {
+            score: next.score,
+            achievedAt: next.achievedAt,
+            userId: next.userId,
+            ...(next.bestStreak !== undefined ? { bestStreak: next.bestStreak } : {}),
+          },
           cursorOptions,
         )
         : null,

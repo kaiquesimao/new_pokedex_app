@@ -70,6 +70,43 @@ class GuessThePokemonApiClient {
     }
   }
 
+  Future<Map<String, dynamic>> getDailyChallenge({
+    required String dateKey,
+  }) async {
+    _ensureConfigured();
+    try {
+      final response = await _request(
+        (headers) => _dio.get<Map<String, dynamic>>(
+          '/v1/game/daily',
+          queryParameters: {'date': dateKey},
+          options: _options(headers),
+        ),
+      );
+      return response.data ?? {};
+    } on DioException catch (error) {
+      mapDioException(error, loadTarget: ApiLoadTarget.guessThePokemon);
+    }
+  }
+
+  Future<Map<String, dynamic>> submitDailyAnswer({
+    required String dateKey,
+    required int optionId,
+  }) async {
+    _ensureConfigured();
+    try {
+      final response = await _request(
+        (headers) => _dio.post<Map<String, dynamic>>(
+          '/v1/game/daily/answer',
+          data: {'dateKey': dateKey, 'optionId': optionId},
+          options: _options(headers),
+        ),
+      );
+      return response.data ?? {};
+    } on DioException catch (error) {
+      mapDioException(error, loadTarget: ApiLoadTarget.guessThePokemon);
+    }
+  }
+
   Future<Map<String, dynamic>> publishScore(String sessionId) async {
     _ensureConfigured();
     final encodedSessionId = _encodeSessionId(sessionId);

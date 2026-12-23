@@ -132,5 +132,6 @@ final guessThePokemonRepositoryProvider = Provider<GuessThePokemonRepository>(
   (ref) => GuessThePokemonRepositoryImpl(
     local: ref.watch(guessThePokemonLocalDataSourceProvider),
     remote: ref.watch(guessThePokemonRemoteDataSourceProvider),
+    isAuthenticated: () => ref.read(authProvider).isAuthenticated,
   ),
 );

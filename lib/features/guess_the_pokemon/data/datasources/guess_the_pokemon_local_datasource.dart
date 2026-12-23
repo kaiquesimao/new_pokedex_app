@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/data/models/game_api_models.dart';
+import 'package:pokedex_app/features/guess_the_pokemon/domain/entities/daily_challenge.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/domain/entities/game_catalog_entry.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -12,6 +13,9 @@ class GuessThePokemonLocalDataSource {
   static const publicationKey = 'guess_the_pokemon_publication';
   static const bestScoreKey = 'guess_the_pokemon_best_score';
   static const publicProfileKey = 'guess_the_pokemon_public_profile';
+  static const dailyAttemptsKey = 'guess_the_pokemon_daily_attempts';
+  static const dailyStreakKey = 'guess_the_pokemon_daily_streak';
+  static const _maxStoredDailyAttempts = 30;
 
   final SharedPreferences _prefs;
   final String scopeKey;
@@ -49,6 +53,61 @@ class GuessThePokemonLocalDataSource {
 
   Future<void> savePublicationState(PublicationStateModel state) async {
     await _prefs.setString(_scopedKey(publicationKey), jsonEncode(state.toJson()));
+  }
+
+  Future<DailyAttemptModel?> readDailyAttempt(String dateKey) async {
+    final map = _readDailyAttemptsMap();
+    final raw = map[dateKey];
+    if (raw is! Map<String, dynamic>) return null;
+    try {
+      return DailyAttemptModel.fromJson(raw);
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<void> saveDailyAttempt(
+    String dateKey,
+    DailyAttemptModel attempt,
+  ) async {
+    final map = _readDailyAttemptsMap()..[dateKey] = attempt.toJson();
+    if (map.length > _maxStoredDailyAttempts) {
+      final sortedKeys = map.keys.toList()..sort();
+      final dropCount = sortedKeys.length - _maxStoredDailyAttempts;
+      for (var i = 0; i < dropCount; i++) {
+        map.remove(sortedKeys[i]);
+      }
+    }
+    await _prefs.setString(_scopedKey(dailyAttemptsKey), jsonEncode(map));
+  }
+
+  Map<String, dynamic> _readDailyAttemptsMap() {
+    final raw = _prefs.getString(_scopedKey(dailyAttemptsKey));
+    if (raw == null) return <String, dynamic>{};
+    try {
+      final decoded = jsonDecode(raw);
+      return decoded is Map<String, dynamic>
+          ? Map<String, dynamic>.from(decoded)
+          : <String, dynamic>{};
+    } on Object {
+      return <String, dynamic>{};
+    }
+  }
+
+  Future<DailyStreakModel> readDailyStreak() async {
+    final raw = _prefs.getString(_scopedKey(dailyStreakKey));
+    if (raw == null) return const DailyStreakModel();
+    try {
+      return DailyStreakModel.fromJson(
+        jsonDecode(raw) as Map<String, dynamic>,
+      );
+    } on Object {
+      return const DailyStreakModel();
+    }
+  }
+
+  Future<void> saveDailyStreak(DailyStreakModel streak) async {
+    await _prefs.setString(_scopedKey(dailyStreakKey), jsonEncode(streak.toJson()));
   }
 
   Future<PublicationStateModel?> readPublicationState() async {
