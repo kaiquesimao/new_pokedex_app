@@ -1,0 +1,3 @@
+• Novo desafio diário no "Quem é esse Pokémon?": uma silhueta especial por dia para todo mundo
+• Contador de sequência (streak) e recorde pessoal salvos e sincronizados com a sua conta
+• Nova aba de Sequência no ranking para comparar quem mantém mais dias seguidos acertando
