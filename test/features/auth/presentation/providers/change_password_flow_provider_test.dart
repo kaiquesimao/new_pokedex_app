@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pokedex_app/core/locale/app_locale_provider.dart';
@@ -9,6 +11,34 @@ import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../helpers/firebase_test_overrides.dart';
+
+class _ControlledChangePasswordAuthNotifier extends AuthNotifier {
+  new({
+    this.verifyPasswordCompleter,
+    this.changePasswordCompleter,
+  });
+
+  final Completer<bool>? verifyPasswordCompleter;
+  final Completer<void>? changePasswordCompleter;
+
+  @override
+  AuthState build() => const AuthState(
+    isInitialized: true,
+    isAuthenticated: true,
+    email: 'ash@pokemon.com',
+    displayName: 'Ash',
+  );
+
+  @override
+  Future<bool> verifyCurrentPassword(String password) =>
+      verifyPasswordCompleter?.future ?? Future.syncValue(true);
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) => changePasswordCompleter?.future ?? Future.value();
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -105,5 +135,95 @@ void main() {
         ChangePasswordStep.newPassword,
       );
     });
+
+    Future<ProviderContainer> createControlledContainer({
+      Completer<bool>? verifyPasswordCompleter,
+      Completer<void>? changePasswordCompleter,
+    }) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final localContainer = ProviderContainer.test(
+        overrides: [
+          firebaseUnavailableOverride,
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          authProvider.overrideWith(
+            () => _ControlledChangePasswordAuthNotifier(
+              verifyPasswordCompleter: verifyPasswordCompleter,
+              changePasswordCompleter: changePasswordCompleter,
+            ),
+          ),
+        ],
+      );
+      addTearDown(localContainer.dispose);
+      return localContainer;
+    }
+
+    test('submitCurrent ignores completion after disposal', () async {
+      final completer = Completer<bool>();
+      final localContainer = await createControlledContainer(
+        verifyPasswordCompleter: completer,
+      );
+      final sub = localContainer.listen(
+        changePasswordFlowProvider,
+        (_, _) {},
+        fireImmediately: true,
+      );
+
+      final future = localContainer
+          .read(changePasswordFlowProvider.notifier)
+          .submitCurrent('senha123');
+
+      sub.close();
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        localContainer.allProviders().any(
+          (p) => p.provider == changePasswordFlowProvider,
+        ),
+        isFalse,
+      );
+
+      completer.complete(true);
+      await expectLater(future, completes);
+    });
+
+    test(
+      'submitConfirm ignores completion and error after disposal',
+      () async {
+        for (final shouldFail in [false, true]) {
+          final completer = Completer<void>();
+          final localContainer = await createControlledContainer(
+            changePasswordCompleter: completer,
+          );
+          final sub = localContainer.listen(
+            changePasswordFlowProvider,
+            (_, _) {},
+            fireImmediately: true,
+          );
+
+          final future = localContainer
+              .read(changePasswordFlowProvider.notifier)
+              .submitConfirm(
+                newPassword: 'nova123',
+                confirmPassword: 'nova123',
+              );
+
+          sub.close();
+          await Future<void>.delayed(Duration.zero);
+          expect(
+        localContainer.allProviders().any(
+          (p) => p.provider == changePasswordFlowProvider,
+        ),
+        isFalse,
+      );
+
+          if (shouldFail) {
+            completer.completeError(Exception('boom'));
+          } else {
+            completer.complete();
+          }
+          await expectLater(future, completes);
+        }
+      },
+    );
   });
 }

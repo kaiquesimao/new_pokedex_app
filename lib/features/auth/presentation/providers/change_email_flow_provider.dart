@@ -51,6 +51,7 @@ class ChangeEmailFlowNotifier extends Notifier<ChangeEmailFlowState> {
       final valid = await ref
           .read(authProvider.notifier)
           .verifyCurrentPassword(currentPassword);
+      if (!ref.mounted) return;
       if (!valid) {
         final l10n = lookupAppLocalizations(
           ref.read(appLocaleProvider).materialLocale,
@@ -67,6 +68,7 @@ class ChangeEmailFlowNotifier extends Notifier<ChangeEmailFlowState> {
         verifiedCurrentPassword: currentPassword,
       );
     } on Object catch (e) {
+      if (!ref.mounted) return;
       final l10n = lookupAppLocalizations(
         ref.read(appLocaleProvider).materialLocale,
       );
@@ -95,12 +97,14 @@ class ChangeEmailFlowNotifier extends Notifier<ChangeEmailFlowState> {
             currentPassword: state.verifiedCurrentPassword,
             newEmail: trimmed,
           );
+      if (!ref.mounted) return;
       state = state.copyWith(
         loading: false,
         step: ChangeEmailStep.verify,
         pendingEmail: trimmed,
       );
     } on Object catch (e) {
+      if (!ref.mounted) return;
       final l10n = lookupAppLocalizations(
         ref.read(appLocaleProvider).materialLocale,
       );
@@ -120,6 +124,7 @@ class ChangeEmailFlowNotifier extends Notifier<ChangeEmailFlowState> {
             expectedEmail: state.pendingEmail,
             otpCode: otpCode,
           );
+      if (!ref.mounted) return;
       if (!verified) {
         state = state.copyWith(
           loading: false,
@@ -137,6 +142,7 @@ class ChangeEmailFlowNotifier extends Notifier<ChangeEmailFlowState> {
       }
       state = state.copyWith(loading: false, step: ChangeEmailStep.success);
     } on Object catch (e) {
+      if (!ref.mounted) return;
       final l10n = lookupAppLocalizations(
         ref.read(appLocaleProvider).materialLocale,
       );

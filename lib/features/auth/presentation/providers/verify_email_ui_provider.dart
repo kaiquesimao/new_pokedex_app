@@ -39,6 +39,7 @@ class VerifyEmailUiNotifier extends Notifier<VerifyEmailUiState> {
       try {
         await ref.read(authProvider.notifier).sendOtp(email: flow.email);
       } on Object catch (e) {
+        if (!ref.mounted) return;
         final l10n = lookupAppLocalizations(
           ref.read(appLocaleProvider).materialLocale,
         );
@@ -55,6 +56,7 @@ class VerifyEmailUiNotifier extends Notifier<VerifyEmailUiState> {
       final verified = await ref
           .read(authProvider.notifier)
           .verifyOtp(email: flow.email, code: otpCode);
+      if (!ref.mounted) return false;
 
       if (!verified) {
         if (ref.mounted) {
@@ -101,8 +103,10 @@ class VerifyEmailUiNotifier extends Notifier<VerifyEmailUiState> {
     final flow = ref.read(registerFlowProvider);
     try {
       await ref.read(authProvider.notifier).sendOtp(email: flow.email);
+      if (!ref.mounted) return;
       state = state.copyWith(resent: true, clearError: true);
     } on Object catch (e) {
+      if (!ref.mounted) return;
       final l10n = lookupAppLocalizations(
         ref.read(appLocaleProvider).materialLocale,
       );

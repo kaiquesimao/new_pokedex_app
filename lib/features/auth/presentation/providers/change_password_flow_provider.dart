@@ -48,6 +48,7 @@ class ChangePasswordFlowNotifier extends Notifier<ChangePasswordFlowState> {
       final valid = await ref
           .read(authProvider.notifier)
           .verifyCurrentPassword(currentPassword);
+      if (!ref.mounted) return;
       if (!valid) {
         final l10n = lookupAppLocalizations(
           ref.read(appLocaleProvider).materialLocale,
@@ -64,7 +65,7 @@ class ChangePasswordFlowNotifier extends Notifier<ChangePasswordFlowState> {
         verifiedCurrentPassword: currentPassword,
       );
     } finally {
-      if (state.loading) {
+      if (ref.mounted && state.loading) {
         state = state.copyWith(loading: false);
       }
     }
@@ -102,8 +103,10 @@ class ChangePasswordFlowNotifier extends Notifier<ChangePasswordFlowState> {
             currentPassword: state.verifiedCurrentPassword,
             newPassword: newPassword,
           );
+      if (!ref.mounted) return;
       state = state.copyWith(loading: false, step: ChangePasswordStep.success);
     } on Object catch (e) {
+      if (!ref.mounted) return;
       final l10n = lookupAppLocalizations(
         ref.read(appLocaleProvider).materialLocale,
       );

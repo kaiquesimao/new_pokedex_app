@@ -31,6 +31,7 @@ class _LoginEmailPageState extends ConsumerState<LoginEmailPage> {
 
   Future<void> _submit() async {
     if (!await ensureLegalAccepted(context, ref)) return;
+    if (!mounted) return;
 
     await ref
         .read(loginEmailFormProvider.notifier)

@@ -37,6 +37,7 @@ class LoginEmailFormNotifier extends Notifier<LoginEmailFormState> {
             password: password,
           );
     } on Object catch (e) {
+      if (!ref.mounted) return;
       final l10n = lookupAppLocalizations(
         ref.read(appLocaleProvider).materialLocale,
       );
@@ -45,7 +46,7 @@ class LoginEmailFormNotifier extends Notifier<LoginEmailFormState> {
         error: formatAuthException(l10n, e),
       );
     } finally {
-      if (state.loading) {
+      if (ref.mounted && state.loading) {
         state = state.copyWith(loading: false);
       }
     }
