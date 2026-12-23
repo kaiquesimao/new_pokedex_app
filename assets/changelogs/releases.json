@@ -1,6 +1,25 @@
 {
   "releases": [
     {
+      "version": "1.8.1",
+      "versionCode": 42,
+      "date": "2026-12-23",
+      "notes": {
+        "pt": [
+          "Links diretos para abrir Pokémon e telas do app direto do navegador ou de links compartilhados",
+          "Novo menu de compartilhamento na ficha do Pokémon com card visual, link e botão de copiar",
+          "Páginas web com prévia rica ao compartilhar links e URLs mais limpas",
+          "Aviso no navegador móvel para instalar o app no Android ou adicionar à Tela de Início no iOS"
+        ],
+        "en": [
+          "Direct links to open Pokémon and app screens right from your browser or shared links",
+          "New share menu on the Pokémon detail screen with a visual card, share link, and copy button",
+          "Web pages with rich link previews when sharing and cleaner URLs",
+          "Mobile web banner to install the app on Android or add it to your Home Screen on iOS"
+        ]
+      }
+    },
+    {
       "version": "1.8.0",
       "versionCode": 41,
       "date": "2026-12-23",
