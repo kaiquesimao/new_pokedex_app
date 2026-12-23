@@ -1,6 +1,27 @@
 {
   "releases": [
     {
+      "version": "1.8.0",
+      "versionCode": 41,
+      "date": "2026-12-23",
+      "notes": {
+        "pt": [
+          "Histórico completo de versões no modal de novidades e botão de versão clicável em Ajustes e Sobre",
+          "Aba \"Conta\" renomeada para \"Ajustes\" com nova tela dedicada \"Minha conta\"",
+          "Botão de som visível ao lado do Pokémon nos detalhes para ouvir o grito facilmente",
+          "Tutorial guiado reformulado por múltiplas telas e tela de Ajuda/FAQ atualizada",
+          "Corrigida falha ao concluir login por e-mail e mais estabilidade nas telas de conta"
+        ],
+        "en": [
+          "Full version history in the What's New sheet with a tappable version button in Settings and About",
+          "Renamed the \"Account\" tab to \"Settings\" with a dedicated \"My account\" screen",
+          "Visible sound button next to the Pokémon on the detail screen to play its cry easily",
+          "Revamped multi-screen guided tutorial and updated Help & FAQ covering all features",
+          "Fixed an unexpected error after email sign-in and improved account screen stability"
+        ]
+      }
+    },
+    {
       "version": "1.7.7",
       "versionCode": 40,
       "date": "2026-12-23",
