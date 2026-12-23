@@ -1,6 +1,23 @@
 {
   "releases": [
     {
+      "version": "1.8.3",
+      "versionCode": 44,
+      "date": "2026-12-23",
+      "notes": {
+        "pt": [
+          "Lembretes opcionais no celular para o desafio diário, descobertas, apoio ao projeto e avaliação",
+          "Novas opções reais de notificação em Ajustes, com horário silencioso automático e limite semanal para evitar excessos",
+          "Tocar em uma notificação abre direto a tela correspondente do app"
+        ],
+        "en": [
+          "Optional mobile reminders for the daily challenge, discoveries, project support, and app reviews",
+          "New real notification toggles in Settings with automatic quiet hours and a weekly cap to avoid spam",
+          "Tapping a notification opens the matching screen directly inside the app"
+        ]
+      }
+    },
+    {
       "version": "1.8.2",
       "versionCode": 43,
       "date": "2026-12-23",
