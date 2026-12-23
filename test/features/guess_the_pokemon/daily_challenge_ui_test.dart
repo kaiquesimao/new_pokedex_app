@@ -175,11 +175,7 @@ void main() {
   ) async {
     String? sharedText;
     final repo = _FakeDailyRepo(buildStatus(alreadyPlayed: true));
-    await pumpLocalizedApp(
-      tester,
-      child: DailyChallengeDialog(
-        onShareResult: (text) async => sharedText = text,
-      ),
+    final container = ProviderContainer(
       overrides: [
         firebaseUnavailableOverride,
         authProvider.overrideWithBuild(
@@ -190,6 +186,21 @@ void main() {
         ),
         guessThePokemonRepositoryProvider.overrideWithValue(repo),
       ],
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          locale: const Locale('pt'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: appLocalizationDelegates,
+          home: DailyChallengeDialog(
+            onShareResult: (text) async => sharedText = text,
+          ),
+        ),
+      ),
     );
     await tester.pump();
     await tester.pump();
