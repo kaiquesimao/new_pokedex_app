@@ -38,7 +38,7 @@ class const AppBottomNavBar({
       l10n.navRegions,
       l10n.navGame,
       l10n.navFavorites,
-      l10n.navAccount,
+      l10n.navSettings,
     ];
 
     return Padding(
@@ -125,7 +125,7 @@ class const _NavSvg({
         selected
             ? AppAssets.navFavoritesActive
             : AppAssets.navFavoritesInactive,
-      4 => selected ? AppAssets.navProfileActive : AppAssets.navProfileInactive,
+      4 => selected ? AppAssets.navSettingsActive : AppAssets.navSettingsInactive,
       _ => selected ? AppAssets.navPokedexActive : AppAssets.navPokedexInactive,
     };
 
@@ -134,7 +134,7 @@ class const _NavSvg({
       1 => Icons.public,
       2 => Icons.quiz_outlined,
       3 => Icons.favorite_border,
-      4 => Icons.person_outline,
+      4 => Icons.settings_outlined,
       _ => Icons.catching_pokemon,
     };
 

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,79 +9,160 @@ import 'package:pokedex_app/core/providers/core_providers.dart';
 import 'package:pokedex_app/core/support/play_store_platform.dart';
 import 'package:pokedex_app/features/auth/domain/auth_state.dart';
 import 'package:pokedex_app/features/auth/presentation/providers/auth_provider.dart';
+import 'package:pokedex_app/features/profile/presentation/pages/account_page.dart';
 import 'package:pokedex_app/features/profile/presentation/pages/help_page.dart';
 import 'package:pokedex_app/features/profile/presentation/pages/privacy_policy_page.dart';
 import 'package:pokedex_app/features/profile/presentation/pages/profile_page.dart';
 import 'package:pokedex_app/features/profile/presentation/pages/terms_of_use_page.dart';
 import 'package:pokedex_app/features/reviews/domain/app_review_service.dart';
 import 'package:pokedex_app/features/reviews/presentation/providers/app_review_provider.dart';
+import 'package:pokedex_app/features/whats_new/data/whats_new_changelog_loader.dart';
+import 'package:pokedex_app/features/whats_new/presentation/providers/whats_new_provider.dart';
+import 'package:pokedex_app/features/whats_new/presentation/widgets/whats_new_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../helpers/fake_legal_documents_repository.dart';
 import '../../../../helpers/firebase_test_overrides.dart';
 import '../../../../helpers/l10n_test_helper.dart';
 import '../../../../helpers/legal_test_overrides.dart';
+import '../../../whats_new/support/memory_asset_bundle.dart';
 
 void main() {
-  testWidgets('profile shows account rows and logout when authenticated', (
+  testWidgets(
+    'settings shows compact account card and navigates to account page',
+    (tester) async {
+      final router = GoRouter(
+        initialLocation: '/profile',
+        routes: [
+          GoRoute(path: '/profile', builder: (_, _) => const ProfilePage()),
+          GoRoute(
+            path: '/profile/account',
+            builder: (_, _) => const AccountPage(),
+          ),
+        ],
+      );
+
+      await pumpLocalizedApp(
+        tester,
+        child: Router(
+          routerDelegate: router.routerDelegate,
+          routeInformationParser: router.routeInformationParser,
+          routeInformationProvider: router.routeInformationProvider,
+        ),
+        overrides: [
+          firebaseUnavailableOverride,
+          authProvider.overrideWithBuild(
+            (ref, notifier) => const AuthState(
+              isInitialized: true,
+              isAuthenticated: true,
+              email: 'ash@pokemon.com',
+              displayName: 'Ash',
+            ),
+          ),
+        ],
+      );
+
+      expect(find.text('Minha conta'), findsOneWidget);
+      expect(find.text('Ash'), findsOneWidget);
+      expect(find.text('ash@pokemon.com'), findsOneWidget);
+      expect(find.text('Sair'), findsNothing);
+      expect(find.text('Excluir conta'), findsNothing);
+
+      await tester.tap(find.text('Ash'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Senha'), findsOneWidget);
+      expect(find.text('Sair'), findsOneWidget);
+      expect(find.text('Excluir conta'), findsOneWidget);
+    },
+  );
+
+  testWidgets('tapping version row opens version history modal', (
     tester,
   ) async {
+    final json = jsonEncode({
+      'releases': [
+        {
+          'version': '1.7.4',
+          'versionCode': 37,
+          'date': '2026-12-17',
+          'notes': {
+            'pt': ['Novo card Pokémon do dia.'],
+            'en': ['New Pokémon of the day card.'],
+          },
+        },
+        {
+          'version': '1.6.0',
+          'versionCode': 15,
+          'date': '2026-09-25',
+          'notes': {
+            'pt': ['Minigame lançado.'],
+            'en': ['Mini-game released.'],
+          },
+        },
+      ],
+    });
+
     await pumpLocalizedApp(
       tester,
       child: const ProfilePage(),
       overrides: [
         firebaseUnavailableOverride,
+        canOfferPlayStoreProvider.overrideWithValue(true),
         authProvider.overrideWithBuild(
-          (ref, notifier) => const AuthState(
-            isInitialized: true,
-            isAuthenticated: true,
-            email: 'ash@pokemon.com',
-            displayName: 'Ash',
+          (ref, notifier) => const AuthState(isInitialized: true),
+        ),
+        whatsNewChangelogLoaderProvider.overrideWithValue(
+          WhatsNewChangelogLoader(
+            bundle: MemoryAssetBundle({whatsNewChangelogAssetPath: json}),
           ),
         ),
-        // profileSettingsProvider is set by pumpLocalizedApp
       ],
     );
 
-    expect(find.text('Ash'), findsOneWidget);
-    expect(find.text('ash@pokemon.com'), findsOneWidget);
-    expect(find.text('Senha'), findsOneWidget);
-
     await tester.scrollUntilVisible(
-      find.text('Sair'),
+      find.text('Versão'),
       120,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Sair'), findsOneWidget);
-    expect(find.text('Excluir conta'), findsOneWidget);
-    expect(find.text('Como funciona a exclusão de conta'), findsOneWidget);
-    expect(find.text('Você entrou como Ash'), findsOneWidget);
-  });
+    await tester.tap(find.text('Versão'));
+    await tester.pumpAndSettle();
 
-  testWidgets('profile hides password row for social account', (tester) async {
-    await pumpLocalizedApp(
-      tester,
-      child: const ProfilePage(),
-      overrides: [
-        firebaseUnavailableOverride,
-        authProvider.overrideWithBuild(
-          (ref, notifier) => const AuthState(
-            isInitialized: true,
-            isAuthenticated: true,
-            email: 'ash@gmail.com',
-            displayName: 'Ash',
-            canEditCredentials: false,
-          ),
-        ),
-        // profileSettingsProvider is set by pumpLocalizedApp
-      ],
+    final sheet = find.byType(WhatsNewSheet);
+    expect(sheet, findsOneWidget);
+    expect(
+      find.descendant(of: sheet, matching: find.text('Histórico de versões')),
+      findsOneWidget,
     );
-
-    expect(find.text('Ash'), findsOneWidget);
-    expect(find.text('ash@gmail.com'), findsOneWidget);
-    expect(find.text('Senha'), findsNothing);
+    expect(
+      find.descendant(
+        of: sheet,
+        matching: find.text('Novo card Pokémon do dia.'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: sheet, matching: find.text('Minigame lançado.')),
+      findsNothing,
+    );
+    expect(
+      find.descendant(of: sheet, matching: find.text('Jogar')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: sheet, matching: find.text('Avaliar o app')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: sheet, matching: find.text('Doar')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: sheet, matching: find.text('Fechar')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('profile shows guest CTAs when unauthenticated', (tester) async {
@@ -91,7 +174,6 @@ void main() {
         authProvider.overrideWithBuild(
           (ref, notifier) => const AuthState(isInitialized: true),
         ),
-        // profileSettingsProvider is set by pumpLocalizedApp
       ],
     );
 
@@ -136,7 +218,6 @@ void main() {
         authProvider.overrideWithBuild(
           (ref, notifier) => const AuthState(isInitialized: true),
         ),
-        // profileSettingsProvider is set by pumpLocalizedApp
       ],
     );
 
@@ -177,7 +258,6 @@ void main() {
         authProvider.overrideWithBuild(
           (ref, notifier) => const AuthState(isInitialized: true),
         ),
-        // profileSettingsProvider is set by pumpLocalizedApp
       ],
     );
 
@@ -226,7 +306,6 @@ void main() {
         authProvider.overrideWithBuild(
           (ref, notifier) => const AuthState(isInitialized: true),
         ),
-        // profileSettingsProvider is set by pumpLocalizedApp
       ],
     );
 

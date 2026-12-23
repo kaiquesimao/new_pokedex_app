@@ -1,2 +1,2 @@
-• Added a compact "Pokémon of the day" card at the top of the Pokédex (deterministic daily pick across all 1,025 base Pokémon)
+• Added a compact "Pokémon of the day" card at the top of the Pokédex (daily pick across all 1,025 base Pokémon)
 • Added a "Surprise me" button to jump straight to a random Pokémon, plus "Random from filter" when browsing filtered results

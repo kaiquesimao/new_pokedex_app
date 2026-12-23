@@ -10,12 +10,10 @@ import 'package:pokedex_app/core/support/play_store_platform.dart';
 import 'package:pokedex_app/core/theme/app_colors.dart';
 import 'package:pokedex_app/features/auth/presentation/providers/auth_provider.dart';
 import 'package:pokedex_app/features/auth/presentation/widgets/auth_hub_action_frame.dart';
-import 'package:pokedex_app/features/favorites/presentation/providers/favorites_provider.dart';
 import 'package:pokedex_app/features/profile/domain/entities/profile_settings.dart';
 import 'package:pokedex_app/features/profile/presentation/providers/profile_settings_provider.dart';
-import 'package:pokedex_app/features/profile/presentation/widgets/delete_account_bottom_sheet.dart';
-import 'package:pokedex_app/features/profile/presentation/widgets/logout_bottom_sheet.dart';
 import 'package:pokedex_app/features/reviews/presentation/providers/app_review_provider.dart';
+import 'package:pokedex_app/features/whats_new/presentation/widgets/whats_new_sheet_launcher.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/app_bottom_nav_bar.dart';
 import 'package:pokedex_app/shared/widgets/app_button.dart';
@@ -70,19 +68,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           ),
           children: [
             if (auth.isAuthenticated) ...[
-              _AccountSection(
+              _AccountSummaryCard(
                 name: auth.displayName ?? l10n.authDefaultTrainerName,
-                email: auth.email ?? '',
-                canEditCredentials: auth.canEditCredentials,
-                onEditName: auth.canEditCredentials
-                    ? () => context.push('/profile/edit-name')
-                    : null,
-                onEditEmail: auth.canEditCredentials
-                    ? () => context.push('/profile/change-email')
-                    : null,
-                onChangePassword: auth.canEditCredentials
-                    ? () => context.push('/profile/change-password')
-                    : null,
+                subtitle: auth.email ?? l10n.profileAccountManageHint,
+                onTap: () => context.push('/profile/account'),
               ),
             ] else ...[
               _GuestAccountSection(
@@ -124,22 +113,13 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     .read(profileSettingsProvider.notifier)
                     .toggleAppLanguage(),
               ),
+              onVersionTap: () => unawaited(openChangelogHistory(context, ref)),
               onTermsTap: () => context.push('/legal/terms'),
               onPrivacyTap: () => context.push('/legal/privacy'),
               onRateTap: () => _handleRateApp(context, ref),
               onHelpTap: () => context.push('/profile/help'),
               onAboutTap: () => context.push('/profile/about'),
             ),
-            if (auth.isAuthenticated) ...[
-              const SizedBox(height: 32),
-              _LogoutSection(
-                displayName: auth.displayName ?? l10n.authDefaultTrainerName,
-                onLogout: () => _handleLogout(context, ref),
-                onDeleteAccount: () => _handleDeleteAccount(context, ref),
-                onAccountDeletionInfo: () =>
-                    context.push('/legal/account-deletion'),
-              ),
-            ],
           ],
         ),
       ),
@@ -205,50 +185,52 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       ),
     );
   }
+}
 
-  static Future<void> _handleLogout(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showLogoutBottomSheet(context);
-    if (confirmed != true || !context.mounted) return;
+class const _AccountSummaryCard({
+  required final String name,
+  required final String subtitle,
+  required final VoidCallback onTap,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
-    await ref.read(authProvider.notifier).signOut();
-    if (context.mounted) {
-      context.go('/welcome');
-    }
-  }
-
-  static Future<void> _handleDeleteAccount(
-    BuildContext context,
-    WidgetRef ref,
-  ) async {
-    final auth = ref.read(authProvider);
-    final result = await showDeleteAccountBottomSheet(
-      context,
-      requirePassword: auth.canEditCredentials,
-    );
-    if (result == null || !context.mounted) return;
-
-    try {
-      await ref
-          .read(authProvider.notifier)
-          .deleteAccount(
-            currentPassword: result.password,
-            clearUserData: () =>
-                ref.read(favoritesRepositoryProvider).clearAll(),
-          );
-    } on Object {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              AppLocalizations.of(context).profileDeleteAccountError,
+    return _SettingsGroup(
+      title: l10n.profileAccountTitle,
+      children: [
+        ListTile(
+          leading: CircleAvatar(
+            backgroundColor: theme.colorScheme.primaryContainer,
+            foregroundColor: theme.colorScheme.primary,
+            child: const Icon(Icons.person_outline),
+          ),
+          title: Text(
+            name,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w600,
             ),
           ),
-        );
-      }
-      return;
-    }
-
-    if (context.mounted) context.go('/welcome');
+          subtitle: Text(
+            subtitle,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+            ),
+          ),
+          trailing: Icon(
+            Icons.chevron_right,
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+          ),
+          onTap: onTap,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 4,
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -299,44 +281,6 @@ class const _GuestAccountSection({
   }
 }
 
-class const _AccountSection({
-  required final String name,
-  required final String email,
-  required final bool canEditCredentials,
-  final VoidCallback? onEditName,
-  final VoidCallback? onEditEmail,
-  final VoidCallback? onChangePassword,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
-    return _SettingsGroup(
-      title: l10n.navAccount,
-      children: [
-        _ChevronRow(
-          label: l10n.authNameLabel,
-          value: name,
-          onTap: onEditName,
-          showChevron: canEditCredentials,
-        ),
-        _ChevronRow(
-          label: l10n.authEmailLabel,
-          value: email,
-          onTap: onEditEmail,
-          showChevron: canEditCredentials,
-        ),
-        if (canEditCredentials)
-          _ChevronRow(
-            label: l10n.authPasswordLabel,
-            value: '••••••••',
-            onTap: onChangePassword,
-          ),
-      ],
-    );
-  }
-}
-
 class const _SupportProjectSection({
   required final bool showPlayStore,
   required final VoidCallback onSupportTap,
@@ -378,6 +322,7 @@ class const _SettingsSections({
   required final ValueChanged<bool> onToggleNotifyNew,
   required final ValueChanged<bool> onToggleNotifyUpdates,
   required final VoidCallback onToggleAppLanguage,
+  required final VoidCallback onVersionTap,
   required final VoidCallback onTermsTap,
   required final VoidCallback onPrivacyTap,
   required final VoidCallback onRateTap,
@@ -421,10 +366,14 @@ class const _SettingsSections({
         _SettingsGroup(
           title: l10n.profileGeneralTitle,
           children: [
-            _ChevronRow(
-              label: l10n.profileVersionLabel,
-              value: versionLabel,
-              showChevron: false,
+            Semantics(
+              label: l10n.profileVersionSemantics,
+              button: true,
+              child: _ChevronRow(
+                label: l10n.profileVersionLabel,
+                value: versionLabel,
+                onTap: onVersionTap,
+              ),
             ),
             _ChevronRow(
               label: l10n.profileTermsLabel,
@@ -519,7 +468,6 @@ class const _ChevronRow({
   required final String label,
   final String? value,
   final VoidCallback? onTap,
-  final bool showChevron = true,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -537,77 +485,15 @@ class const _ChevronRow({
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
               ),
             ),
-          if (showChevron) ...[
-            const SizedBox(width: 4),
-            Icon(
-              Icons.chevron_right,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
-            ),
-          ],
+          const SizedBox(width: 4),
+          Icon(
+            Icons.chevron_right,
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+          ),
         ],
       ),
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-    );
-  }
-}
-
-class const _LogoutSection({
-  required final String displayName,
-  required final VoidCallback onLogout,
-  required final VoidCallback onDeleteAccount,
-  required final VoidCallback onAccountDeletionInfo,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
-    const logoutRed = Color(0xFFE3350D);
-
-    return Column(
-      children: [
-        Text(
-          l10n.profileLoggedInAs(displayName),
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-          ),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 12),
-        AuthHubNarrowFrame(
-          child: SizedBox(
-            width: double.infinity,
-            height: 52,
-            child: OutlinedButton(
-              onPressed: onLogout,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: logoutRed,
-                side: const BorderSide(color: logoutRed, width: 2),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: Text(
-                l10n.profileLogoutButton,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        TextButton(
-          onPressed: onDeleteAccount,
-          style: TextButton.styleFrom(foregroundColor: logoutRed),
-          child: Text(l10n.profileDeleteAccountButton),
-        ),
-        TextButton(
-          onPressed: onAccountDeletionInfo,
-          child: Text(l10n.profileAccountDeletionLink),
-        ),
-      ],
     );
   }
 }

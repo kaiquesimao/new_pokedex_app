@@ -95,8 +95,16 @@ Write-Host "Version: $oldVersion -> $newVersion"
 Write-Host "Tag:     $tag (created later on master by Release Android - not now)"
 
 if ($DryRun) {
+  Write-Host "Checking assets/changelogs/releases.json for versionCode $build..."
+  dart run scripts/sync_play_changelogs.dart --version-code $build --check
   Write-Host 'Dry run - no changes made.'
   exit 0
+}
+
+Write-Host "Syncing Play changelogs for versionCode $build from assets/changelogs/releases.json..."
+dart run scripts/sync_play_changelogs.dart --version-code $build
+if ($LASTEXITCODE -ne 0) {
+  throw "Failed to sync Play changelogs for versionCode $build."
 }
 
 # Read/write UTF-8 explicitly. Windows PowerShell Get-Content defaults to the
@@ -115,7 +123,7 @@ if ($updated -eq $pubspec) {
 }
 [System.IO.File]::WriteAllText($pubspecPath, $updated, $utf8NoBom)
 
-git add pubspec.yaml
+git add pubspec.yaml "store/google_play/en-US/changelogs/$build.txt" "store/google_play/pt-BR/changelogs/$build.txt"
 git commit -m "chore: bump version to $newVersion"
 
 Write-Host "Pushing $branch (no tag)..."

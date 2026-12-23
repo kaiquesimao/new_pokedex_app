@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -28,6 +30,22 @@ void main() {
 
   const changelog = 'Notas da versão de teste.';
 
+  String fixtureFor({required String version, required int versionCode}) {
+    return jsonEncode({
+      'releases': [
+        {
+          'version': version,
+          'versionCode': versionCode,
+          'date': '2026-12-17',
+          'notes': {
+            'pt': [changelog],
+            'en': [changelog],
+          },
+        },
+      ],
+    });
+  }
+
   Future<SharedPreferences> prefsWith(Map<String, Object> values) async {
     SharedPreferences.setMockInitialValues(values);
     return SharedPreferences.getInstance();
@@ -53,7 +71,10 @@ void main() {
         whatsNewChangelogLoaderProvider.overrideWithValue(
           WhatsNewChangelogLoader(
             bundle: MemoryAssetBundle({
-              'store/google_play/pt-BR/changelogs/27.txt': changelog,
+              whatsNewChangelogAssetPath: fixtureFor(
+                version: '1.6.12',
+                versionCode: 27,
+              ),
             }),
           ),
         ),
@@ -88,7 +109,10 @@ void main() {
         whatsNewChangelogLoaderProvider.overrideWithValue(
           WhatsNewChangelogLoader(
             bundle: MemoryAssetBundle({
-              'store/google_play/pt-BR/changelogs/27.txt': changelog,
+              whatsNewChangelogAssetPath: fixtureFor(
+                version: '1.6.12',
+                versionCode: 27,
+              ),
             }),
           ),
         ),
@@ -124,7 +148,10 @@ void main() {
         whatsNewChangelogLoaderProvider.overrideWithValue(
           WhatsNewChangelogLoader(
             bundle: MemoryAssetBundle({
-              'store/google_play/pt-BR/changelogs/29.txt': changelog,
+              whatsNewChangelogAssetPath: fixtureFor(
+                version: '1.6.14',
+                versionCode: 29,
+              ),
             }),
           ),
         ),

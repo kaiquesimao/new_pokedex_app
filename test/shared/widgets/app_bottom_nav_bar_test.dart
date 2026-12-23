@@ -51,4 +51,40 @@ void main() {
     await tester.tap(find.text('Jogo'));
     expect(tappedIndex, 2);
   });
+
+  testWidgets('settings tab is index 4 and shows Ajustes in PT', (
+    tester,
+  ) async {
+    var tappedIndex = -1;
+    await pumpLocalizedApp(
+      tester,
+      child: Scaffold(
+        bottomNavigationBar: AppBottomNavBar(
+          currentIndex: 4,
+          onTap: (index) => tappedIndex = index,
+        ),
+      ),
+    );
+
+    expect(find.text('Ajustes'), findsOneWidget);
+    await tester.tap(find.text('Ajustes'));
+    expect(tappedIndex, 4);
+  });
+
+  testWidgets('settings tab is index 4 and shows Settings in EN', (
+    tester,
+  ) async {
+    await pumpLocalizedApp(
+      tester,
+      locale: AppLocale.en,
+      child: Scaffold(
+        bottomNavigationBar: AppBottomNavBar(
+          currentIndex: 4,
+          onTap: (_) {},
+        ),
+      ),
+    );
+
+    expect(find.text('Settings'), findsOneWidget);
+  });
 }

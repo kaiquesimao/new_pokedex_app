@@ -1,0 +1,3 @@
+• Histórico completo de versões no modal de novidades: a versão mais recente abre automaticamente e as anteriores podem ser expandidas ao tocar
+• Botão de versão clicável em Ajustes e na tela Sobre para consultar todas as mudanças do app quando quiser
+• Aba "Conta" renomeada para "Ajustes" com novo ícone e uma tela dedicada "Minha conta" para gerenciar dados, senha e saída

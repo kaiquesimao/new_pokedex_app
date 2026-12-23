@@ -213,5 +213,29 @@ void main() {
         isNull,
       );
     });
+
+    test('guest navigating to /profile/account is redirected to /welcome', () {
+      expect(
+        resolveAuthRedirect(
+          auth: const AuthState(isInitialized: true),
+          onboardingCompleted: onboardingDone,
+          legalTermsAccepted: termsAccepted,
+          path: '/profile/account',
+        ),
+        '/welcome',
+      );
+    });
+
+    test('authenticated user can access /profile/account', () {
+      expect(
+        resolveAuthRedirect(
+          auth: authenticated(),
+          onboardingCompleted: onboardingDone,
+          legalTermsAccepted: termsAccepted,
+          path: '/profile/account',
+        ),
+        isNull,
+      );
+    });
   });
 }

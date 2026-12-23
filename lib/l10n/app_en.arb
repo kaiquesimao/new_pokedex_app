@@ -5,12 +5,14 @@
   "navRegions": "Regions",
   "navFavorites": "Favorites",
   "navAccount": "Account",
+  "navSettings": "Settings",
+  "@navSettings": { "description": "Bottom nav: Settings tab" },
   "navGame": "Game",
   "profileHelpLanguageQuestion": "How do I change the language?",
   "@profileHelpLanguageQuestion": {
     "description": "Help FAQ: changing app language"
   },
-  "profileHelpLanguageAnswer": "In Account → Language, tap \"App language\" to switch between Portuguese and English.",
+  "profileHelpLanguageAnswer": "In Settings → Language, tap \"App language\" to switch between Portuguese and English.",
   "@profileHelpLanguageAnswer": {
     "description": "Help FAQ: single app language toggle in profile"
   }
@@ -613,7 +615,7 @@
   "homeTutorialListCardTitle": "Open details",
   "homeTutorialListCardBody": "Tap a Pokémon card to see stats, evolutions, and more.",
   "homeTutorialBottomNavTitle": "Explore the app",
-  "homeTutorialBottomNavBody": "Switch tabs for Regions, the guessing game, Favorites, and your Profile.",
+  "homeTutorialBottomNavBody": "Switch tabs for Regions, the guessing game, Favorites, and Settings.",
 
   "profileCurrentPasswordLabel": "Current password",
   "profileSaveButton": "Save",
@@ -770,6 +772,13 @@
   "whatsNewRateSemantics": "Rate the app on the store",
   "whatsNewPlaySemantics": "Open the guessing game",
   "whatsNewDonateSemantics": "Support PokeData with a voluntary donation",
+  "whatsNewHistoryTitle": "Version history",
+  "whatsNewLatestBadge": "Latest",
+  "whatsNewCloseButton": "Close",
+  "whatsNewEmptyFallback": "No version history available.",
+  "profileAccountTitle": "My account",
+  "profileAccountManageHint": "Manage details, password, and sign out",
+  "profileVersionSemantics": "View app version history",
 
   "pokemonOfTheDayBadge": "Pokémon of the day",
   "surpriseMeButton": "Surprise me",

@@ -119,6 +119,12 @@ abstract class AppLocalizations {
   /// **'Account'**
   String get navAccount;
 
+  /// Bottom nav: Settings tab
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
   /// No description provided for @navGame.
   ///
   /// In en, this message translates to:
@@ -134,7 +140,7 @@ abstract class AppLocalizations {
   /// Help FAQ: single app language toggle in profile
   ///
   /// In en, this message translates to:
-  /// **'In Account → Language, tap \"App language\" to switch between Portuguese and English.'**
+  /// **'In Settings → Language, tap \"App language\" to switch between Portuguese and English.'**
   String get profileHelpLanguageAnswer;
 
   /// No description provided for @typeNormal.
@@ -2306,7 +2312,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeTutorialBottomNavBody.
   ///
   /// In en, this message translates to:
-  /// **'Switch tabs for Regions, the guessing game, Favorites, and your Profile.'**
+  /// **'Switch tabs for Regions, the guessing game, Favorites, and Settings.'**
   String get homeTutorialBottomNavBody;
 
   /// No description provided for @profileCurrentPasswordLabel.
@@ -2938,6 +2944,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Support PokeData with a voluntary donation'**
   String get whatsNewDonateSemantics;
+
+  /// No description provided for @whatsNewHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Version history'**
+  String get whatsNewHistoryTitle;
+
+  /// No description provided for @whatsNewLatestBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get whatsNewLatestBadge;
+
+  /// No description provided for @whatsNewCloseButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get whatsNewCloseButton;
+
+  /// No description provided for @whatsNewEmptyFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'No version history available.'**
+  String get whatsNewEmptyFallback;
+
+  /// No description provided for @profileAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My account'**
+  String get profileAccountTitle;
+
+  /// No description provided for @profileAccountManageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage details, password, and sign out'**
+  String get profileAccountManageHint;
+
+  /// No description provided for @profileVersionSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'View app version history'**
+  String get profileVersionSemantics;
 
   /// No description provided for @pokemonOfTheDayBadge.
   ///

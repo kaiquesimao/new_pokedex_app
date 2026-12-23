@@ -111,6 +111,17 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ),
 
       GoRoute(
+        path: '/profile/account',
+
+        parentNavigatorKey: appRootNavigatorKey,
+
+        builder: (_, _) => DeferredPage(
+          library: profile_extras.loadLibrary(),
+          builder: (_) => profile_extras.AccountPage(),
+        ),
+      ),
+
+      GoRoute(
         path: '/profile/change-password',
 
         parentNavigatorKey: appRootNavigatorKey,

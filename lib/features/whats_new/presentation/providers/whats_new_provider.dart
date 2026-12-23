@@ -23,15 +23,15 @@ class WhatsNewCoordinator {
     required bool homeTutorialCompleted,
   }) async {
     final lastSeen = readWhatsNewLastSeenVersionCode(_prefs);
-    final body = await _loader.loadBody(
-      locale: locale,
-      versionCode: currentVersionCode,
+    final allReleases = await _loader.loadReleases(locale: locale);
+    final hasCurrent = allReleases.any(
+      (release) => release.versionCode == currentVersionCode,
     );
     final outcome = decideWhatsNewPresentation(
       lastSeenVersionCode: lastSeen,
       currentVersionCode: currentVersionCode,
       homeTutorialCompleted: homeTutorialCompleted,
-      hasChangelog: body != null,
+      hasChangelog: hasCurrent,
     );
 
     switch (outcome) {
@@ -42,7 +42,10 @@ class WhatsNewCoordinator {
         return null;
       case WhatsNewOutcome.show:
         await writeWhatsNewLastSeenVersionCode(_prefs, currentVersionCode);
-        return WhatsNewPrompt(versionName: versionName, body: body!);
+        final visible = allReleases
+            .where((release) => release.versionCode <= currentVersionCode)
+            .toList(growable: false);
+        return WhatsNewPrompt(releases: visible);
     }
   }
 }
