@@ -776,5 +776,38 @@
   },
   "surpriseMeSemantics": "Abrir um Pokémon aleatório",
   "surpriseMeFilteredButton": "Aleatório neste filtro",
-  "surpriseMeFilteredSemantics": "Abrir um Pokémon aleatório dos filtros ativos"
+  "surpriseMeFilteredSemantics": "Abrir um Pokémon aleatório dos filtros ativos",
+
+  "notificationsDailyGameLabel": "Desafio diário e sequência",
+  "notificationsDailyGameSubtitle": "Lembrete diário quando você ainda não jogou hoje.",
+  "notificationsDiscoveryLabel": "Descoberta e novidades",
+  "notificationsDiscoverySubtitle": "Convites ocasionais para explorar a Pokédex, regiões e favoritos.",
+  "notificationsSupportLabel": "Apoio e avaliação",
+  "notificationsSupportSubtitle": "Lembretes raros para apoiar o projeto ou avaliar o app.",
+  "notificationsQuietHoursNote": "Horário silencioso: {startHour}h–{endHour}h · máx. {cap}/semana",
+  "@notificationsQuietHoursNote": {
+    "placeholders": {
+      "startHour": { "type": "String" },
+      "endHour": { "type": "String" },
+      "cap": { "type": "int" }
+    }
+  },
+  "notificationsWebUnsupportedMessage": "Notificações agendadas não estão disponíveis no navegador. Use o app Android para recebê-las.",
+  "notificationsPermissionDeniedMessage": "Permissão de notificações desativada no sistema. Ative nas configurações do aparelho para receber lembretes.",
+  "notificationsChannelDailyGameName": "Desafio diário",
+  "notificationsChannelDailyGameDesc": "Lembretes do desafio diário e sequência de jogos.",
+  "notificationsChannelDiscoveryName": "Descoberta e novidades",
+  "notificationsChannelDiscoveryDesc": "Dicas ocasionais para explorar a Pokédex e regiões.",
+  "notificationsChannelSupportName": "Apoio e avaliação",
+  "notificationsChannelSupportDesc": "Lembretes ocasionais para apoiar ou avaliar o PokeData.",
+  "notificationsDailyGameTitle": "Quem é esse Pokémon hoje?",
+  "notificationsDailyGameBody": "Seu desafio diário está pronto! Jogue agora para manter sua sequência.",
+  "notificationsReengagementTitle": "Novas descobertas esperam por você",
+  "notificationsReengagementBody": "Volte ao PokeData para explorar Pokémon, evoluções e regiões.",
+  "notificationsDiscoveryTitle": "Explore algo novo no PokeData",
+  "notificationsDiscoveryBody": "Que tal descobrir um Pokémon diferente ou revisitar uma região?",
+  "notificationsSupportTitle": "Curte o PokeData?",
+  "notificationsSupportBody": "O app é grátis e sem anúncios. Se quiser apoiar o projeto, passe na página Sobre.",
+  "notificationsReviewTitle": "Avalie o PokeData",
+  "notificationsReviewBody": "Sua avaliação ajuda mais treinadores a encontrarem o app!"
 }

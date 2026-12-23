@@ -1698,4 +1698,99 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get surpriseMeFilteredSemantics =>
       'Abrir um Pokémon aleatório dos filtros ativos';
+
+  @override
+  String get notificationsDailyGameLabel => 'Desafio diário e sequência';
+
+  @override
+  String get notificationsDailyGameSubtitle =>
+      'Lembrete diário quando você ainda não jogou hoje.';
+
+  @override
+  String get notificationsDiscoveryLabel => 'Descoberta e novidades';
+
+  @override
+  String get notificationsDiscoverySubtitle =>
+      'Convites ocasionais para explorar a Pokédex, regiões e favoritos.';
+
+  @override
+  String get notificationsSupportLabel => 'Apoio e avaliação';
+
+  @override
+  String get notificationsSupportSubtitle =>
+      'Lembretes raros para apoiar o projeto ou avaliar o app.';
+
+  @override
+  String notificationsQuietHoursNote(
+    String startHour,
+    String endHour,
+    int cap,
+  ) {
+    return 'Horário silencioso: ${startHour}h–${endHour}h · máx. $cap/semana';
+  }
+
+  @override
+  String get notificationsWebUnsupportedMessage =>
+      'Notificações agendadas não estão disponíveis no navegador. Use o app Android para recebê-las.';
+
+  @override
+  String get notificationsPermissionDeniedMessage =>
+      'Permissão de notificações desativada no sistema. Ative nas configurações do aparelho para receber lembretes.';
+
+  @override
+  String get notificationsChannelDailyGameName => 'Desafio diário';
+
+  @override
+  String get notificationsChannelDailyGameDesc =>
+      'Lembretes do desafio diário e sequência de jogos.';
+
+  @override
+  String get notificationsChannelDiscoveryName => 'Descoberta e novidades';
+
+  @override
+  String get notificationsChannelDiscoveryDesc =>
+      'Dicas ocasionais para explorar a Pokédex e regiões.';
+
+  @override
+  String get notificationsChannelSupportName => 'Apoio e avaliação';
+
+  @override
+  String get notificationsChannelSupportDesc =>
+      'Lembretes ocasionais para apoiar ou avaliar o PokeData.';
+
+  @override
+  String get notificationsDailyGameTitle => 'Quem é esse Pokémon hoje?';
+
+  @override
+  String get notificationsDailyGameBody =>
+      'Seu desafio diário está pronto! Jogue agora para manter sua sequência.';
+
+  @override
+  String get notificationsReengagementTitle =>
+      'Novas descobertas esperam por você';
+
+  @override
+  String get notificationsReengagementBody =>
+      'Volte ao PokeData para explorar Pokémon, evoluções e regiões.';
+
+  @override
+  String get notificationsDiscoveryTitle => 'Explore algo novo no PokeData';
+
+  @override
+  String get notificationsDiscoveryBody =>
+      'Que tal descobrir um Pokémon diferente ou revisitar uma região?';
+
+  @override
+  String get notificationsSupportTitle => 'Curte o PokeData?';
+
+  @override
+  String get notificationsSupportBody =>
+      'O app é grátis e sem anúncios. Se quiser apoiar o projeto, passe na página Sobre.';
+
+  @override
+  String get notificationsReviewTitle => 'Avalie o PokeData';
+
+  @override
+  String get notificationsReviewBody =>
+      'Sua avaliação ajuda mais treinadores a encontrarem o app!';
 }

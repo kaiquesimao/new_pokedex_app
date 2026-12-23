@@ -807,5 +807,38 @@
   },
   "surpriseMeSemantics": "Open a random Pokémon",
   "surpriseMeFilteredButton": "Random from filter",
-  "surpriseMeFilteredSemantics": "Open a random Pokémon from the active filters"
+  "surpriseMeFilteredSemantics": "Open a random Pokémon from the active filters",
+
+  "notificationsDailyGameLabel": "Daily challenge & streak",
+  "notificationsDailyGameSubtitle": "Daily reminder when you haven't played today.",
+  "notificationsDiscoveryLabel": "Discovery & re-engagement",
+  "notificationsDiscoverySubtitle": "Occasional prompts to explore the Pokédex, regions, and favorites.",
+  "notificationsSupportLabel": "Support & review reminders",
+  "notificationsSupportSubtitle": "Rare reminders to support the project or rate the app.",
+  "notificationsQuietHoursNote": "Quiet hours: {startHour}:00–{endHour}:00 · up to {cap}/week",
+  "@notificationsQuietHoursNote": {
+    "placeholders": {
+      "startHour": { "type": "String" },
+      "endHour": { "type": "String" },
+      "cap": { "type": "int" }
+    }
+  },
+  "notificationsWebUnsupportedMessage": "Scheduled notifications aren't available in the browser. Use the Android app to receive them.",
+  "notificationsPermissionDeniedMessage": "Notification permission is disabled in system settings. Enable it on your device to receive reminders.",
+  "notificationsChannelDailyGameName": "Daily challenge",
+  "notificationsChannelDailyGameDesc": "Reminders for the daily challenge and game streak.",
+  "notificationsChannelDiscoveryName": "Discovery & re-engagement",
+  "notificationsChannelDiscoveryDesc": "Occasional tips to explore the Pokédex and regions.",
+  "notificationsChannelSupportName": "Support & reviews",
+  "notificationsChannelSupportDesc": "Occasional reminders to support or rate PokeData.",
+  "notificationsDailyGameTitle": "Who's that Pokémon today?",
+  "notificationsDailyGameBody": "Your daily challenge is ready! Play now to keep your streak going.",
+  "notificationsReengagementTitle": "New discoveries await you",
+  "notificationsReengagementBody": "Jump back into PokeData to explore Pokémon, evolutions, and regions.",
+  "notificationsDiscoveryTitle": "Explore something new in PokeData",
+  "notificationsDiscoveryBody": "Discover a different Pokémon or revisit a favorite region today.",
+  "notificationsSupportTitle": "Enjoying PokeData?",
+  "notificationsSupportBody": "The app is free and ad-free. If you'd like to support it, visit the About page.",
+  "notificationsReviewTitle": "Rate PokeData",
+  "notificationsReviewBody": "Your review helps more trainers discover the app!"
 }
