@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/features/auth/presentation/providers/auth_provider.dart';
+import 'package:pokedex_app/features/home_tutorial/domain/home_tutorial_step.dart';
+import 'package:pokedex_app/features/home_tutorial/presentation/widgets/home_tutorial_target.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 
 /// Introductory view for starting a local or authenticated game.
@@ -42,29 +44,37 @@ class const GameStartView({
               ),
             ],
             const Spacer(),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: onStart,
-                icon: const Icon(Icons.play_arrow),
-                label: Text(
-                  errorMessage == null
-                      ? l10n.gameStartButton
-                      : l10n.gameRetryButton,
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: theme.colorScheme.surface,
-                  foregroundColor: theme.colorScheme.primary,
-                  side: BorderSide(color: theme.colorScheme.primary),
-                ),
-                onPressed: onLeaderboard,
-                child: Text(l10n.gameLeaderboardButton),
+            HomeTutorialTarget(
+              step: HomeTutorialStepId.game,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: onStart,
+                      icon: const Icon(Icons.play_arrow),
+                      label: Text(
+                        errorMessage == null
+                            ? l10n.gameStartButton
+                            : l10n.gameRetryButton,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: theme.colorScheme.surface,
+                        foregroundColor: theme.colorScheme.primary,
+                        side: BorderSide(color: theme.colorScheme.primary),
+                      ),
+                      onPressed: onLeaderboard,
+                      child: Text(l10n.gameLeaderboardButton),
+                    ),
+                  ),
+                ],
               ),
             ),
             if (errorMessage != null && onPlayOffline != null) ...[

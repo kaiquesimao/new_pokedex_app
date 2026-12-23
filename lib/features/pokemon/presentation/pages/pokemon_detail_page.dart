@@ -12,6 +12,7 @@ import 'package:pokedex_app/features/auth/presentation/providers/auth_provider.d
 import 'package:pokedex_app/features/auth/presentation/widgets/login_required_bottom_sheet.dart';
 import 'package:pokedex_app/features/favorites/presentation/favorite_toggle.dart';
 import 'package:pokedex_app/features/favorites/presentation/providers/favorites_provider.dart';
+import 'package:pokedex_app/features/home_tutorial/presentation/providers/home_tutorial_provider.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/evolution_chain.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex_app/features/pokemon/presentation/navigation/open_pokemon_detail.dart';
@@ -115,6 +116,7 @@ class _PokemonDetailContentState extends ConsumerState<_PokemonDetailContent> {
     _descriptionTts = ref.read(pokemonDescriptionTtsProvider.notifier);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      if (ref.read(homeTutorialActiveStepProvider) != null) return;
       ref
           .read(appAnalyticsProvider)
           .pokemonViewed(
@@ -137,6 +139,7 @@ class _PokemonDetailContentState extends ConsumerState<_PokemonDetailContent> {
       final pokemonId = widget.pokemon.id;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
+        if (ref.read(homeTutorialActiveStepProvider) != null) return;
         unawaited(ref.read(recentPokemonProvider.notifier).record(pokemonId));
         _recordSupportPromptDetailOpen();
       });

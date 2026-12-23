@@ -148,10 +148,7 @@ class _PokemonListPageState extends ConsumerState<PokemonListPage> {
               child: RecentPokemonStrip(),
             ),
             Expanded(
-              child: HomeTutorialTarget(
-                step: HomeTutorialStepId.listCard,
-                child: PokemonListSkeleton(),
-              ),
+              child: PokemonListSkeleton(),
             ),
           ],
         ),
@@ -228,7 +225,10 @@ class _PokemonListPageState extends ConsumerState<PokemonListPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  PokemonDiscoverySection(),
+                  HomeTutorialTarget(
+                    step: HomeTutorialStepId.discovery,
+                    child: PokemonDiscoverySection(),
+                  ),
                   RecentPokemonStrip(),
                 ],
               ),
@@ -248,7 +248,7 @@ class _PokemonListPageState extends ConsumerState<PokemonListPage> {
                 final spriteUrl = filters.showShiny
                     ? (pokemon.shinySpriteUrl ?? pokemon.spriteUrl)
                     : pokemon.spriteUrl;
-                final card = PokemonListRowCard(
+                return PokemonListRowCard(
                   number: pokemon.id,
                   name: pokemon.displayName,
                   types: pokemon.types,
@@ -266,13 +266,6 @@ class _PokemonListPageState extends ConsumerState<PokemonListPage> {
                   ),
                   onFavoriteTap: () => _toggleFavorite(context, pokemon.id),
                 );
-                if (index == 0) {
-                  return HomeTutorialTarget(
-                    step: HomeTutorialStepId.listCard,
-                    child: card,
-                  );
-                }
-                return card;
               },
             ),
           ),
@@ -302,59 +295,63 @@ class const _PokemonListHeader({
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-          child: HomeTutorialTarget(
-            step: HomeTutorialStepId.search,
-            child: PokemonSearchBar(
-              initialValue: filters.searchQuery,
-              onChanged: ref.read(pokemonFiltersProvider.notifier).setSearch,
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: HomeTutorialTarget(
-            step: HomeTutorialStepId.filters,
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              // Badges on filter pills overhang the chip top edge; avoid
-              // clipping them (default is Clip.hardEdge).
-              clipBehavior: Clip.none,
-              child: Row(
-                children: [
-                  _TypeFilterChip(
-                    typeFilter: filters.typeFilter,
-                    onTap: () => showPokemonTypeSheet(context),
-                  ),
-                  const SizedBox(width: 8),
-                  _FilterPillChip(
-                    label: l10n.filterFormsLabel,
-                    icon: Icons.auto_awesome_outlined,
-                    badgeCount: _formsFilterCount(filters),
-                    onTap: () => showPokemonFormsSheet(context),
-                  ),
-                  const SizedBox(width: 8),
-                  _SortFilterChip(
-                    sort: filters.sort,
-                    onTap: () => showPokemonSortSheet(context),
-                  ),
-                  const SizedBox(width: 8),
-                  _FilterPillChip(
-                    label: l10n.filterGenerationLabel,
-                    icon: Icons.layers_outlined,
-                    onTap: () => showPokemonGenerationSheet(context),
-                  ),
-                  const SizedBox(width: 8),
-                  _FilterPillChip(
-                    label: l10n.filterAdvancedLabel,
-                    icon: Icons.tune,
-                    badgeCount: _advancedFilterCount(filters),
-                    onTap: () => showPokemonFilterSheet(context),
-                  ),
-                ],
+        HomeTutorialTarget(
+          step: HomeTutorialStepId.searchAndFilters,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: PokemonSearchBar(
+                  initialValue: filters.searchQuery,
+                  onChanged: ref
+                      .read(pokemonFiltersProvider.notifier)
+                      .setSearch,
+                ),
               ),
-            ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  // Badges on filter pills overhang the chip top edge; avoid
+                  // clipping them (default is Clip.hardEdge).
+                  clipBehavior: Clip.none,
+                  child: Row(
+                    children: [
+                      _TypeFilterChip(
+                        typeFilter: filters.typeFilter,
+                        onTap: () => showPokemonTypeSheet(context),
+                      ),
+                      const SizedBox(width: 8),
+                      _FilterPillChip(
+                        label: l10n.filterFormsLabel,
+                        icon: Icons.auto_awesome_outlined,
+                        badgeCount: _formsFilterCount(filters),
+                        onTap: () => showPokemonFormsSheet(context),
+                      ),
+                      const SizedBox(width: 8),
+                      _SortFilterChip(
+                        sort: filters.sort,
+                        onTap: () => showPokemonSortSheet(context),
+                      ),
+                      const SizedBox(width: 8),
+                      _FilterPillChip(
+                        label: l10n.filterGenerationLabel,
+                        icon: Icons.layers_outlined,
+                        onTap: () => showPokemonGenerationSheet(context),
+                      ),
+                      const SizedBox(width: 8),
+                      _FilterPillChip(
+                        label: l10n.filterAdvancedLabel,
+                        icon: Icons.tune,
+                        badgeCount: _advancedFilterCount(filters),
+                        onTap: () => showPokemonFilterSheet(context),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
         if (filters.generationId != null)

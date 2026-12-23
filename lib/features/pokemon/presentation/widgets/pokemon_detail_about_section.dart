@@ -6,6 +6,8 @@ import 'package:pokedex_app/core/locale/app_locale.dart';
 import 'package:pokedex_app/core/locale/app_locale_provider.dart';
 import 'package:pokedex_app/core/locale/poke_api_localized_text.dart';
 import 'package:pokedex_app/core/theme/app_colors.dart';
+import 'package:pokedex_app/features/home_tutorial/domain/home_tutorial_step.dart';
+import 'package:pokedex_app/features/home_tutorial/presentation/widgets/home_tutorial_target.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex_app/features/pokemon/presentation/providers/localized_ability_provider.dart';
 import 'package:pokedex_app/features/pokemon/presentation/providers/localized_category_provider.dart';
@@ -146,7 +148,10 @@ class const PokemonDetailAboutSection({
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (description != null) ...[
-            DetailSurfaceCard(child: description),
+            HomeTutorialTarget(
+              step: HomeTutorialStepId.detailAudioAndInfo,
+              child: DetailSurfaceCard(child: description),
+            ),
             const SizedBox(height: 20),
           ],
           GridView.count(

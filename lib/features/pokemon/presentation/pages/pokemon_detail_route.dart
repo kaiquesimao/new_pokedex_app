@@ -7,15 +7,20 @@ import 'package:pokedex_app/core/network/network_errors.dart';
 import 'package:pokedex_app/core/providers/connectivity_provider.dart';
 import 'package:pokedex_app/core/theme/app_colors.dart';
 import 'package:pokedex_app/core/theme/skeleton_shimmer_colors.dart';
+import 'package:pokedex_app/core/utils/image_cache_dimensions.dart';
 import 'package:pokedex_app/features/auth/presentation/providers/auth_provider.dart';
 import 'package:pokedex_app/features/auth/presentation/widgets/login_required_bottom_sheet.dart';
 import 'package:pokedex_app/features/favorites/presentation/favorite_toggle.dart';
 import 'package:pokedex_app/features/favorites/presentation/providers/favorites_provider.dart';
+import 'package:pokedex_app/features/home_tutorial/domain/home_tutorial_step.dart';
+import 'package:pokedex_app/features/home_tutorial/presentation/widgets/home_tutorial_target.dart';
 import 'package:pokedex_app/features/pokemon/presentation/pages/pokemon_detail_page.dart'
     deferred as pokemon_detail;
 import 'package:pokedex_app/features/pokemon/presentation/pokemon_detail_preview.dart';
+import 'package:pokedex_app/features/pokemon/presentation/providers/pokemon_cry_player_provider.dart';
 import 'package:pokedex_app/features/pokemon/presentation/providers/pokemon_detail_bundle_provider.dart';
 import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_detail_header.dart';
+import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_detail_sprite_carousel.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/offline_banner.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_detail_skeleton.dart';
@@ -174,7 +179,7 @@ class _PokemonDetailRouteState extends ConsumerState<PokemonDetailRoute> {
   }
 }
 
-class _PokemonDetailPreviewPage extends StatelessWidget {
+class _PokemonDetailPreviewPage extends ConsumerWidget {
   const new({
     required this.preview,
     required this.isFavorite,
@@ -190,7 +195,7 @@ class _PokemonDetailPreviewPage extends StatelessWidget {
   final Object? error;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final primaryType = preview.types.isNotEmpty ? preview.types.first : null;
     final headerColor = primaryType != null
         ? PokemonTypeColors.forType(
@@ -215,9 +220,33 @@ class _PokemonDetailPreviewPage extends StatelessWidget {
                   isFavorite: isFavorite,
                   onBack: () => context.pop(),
                   onFavoriteTap: onFavoriteTap,
-                  sprite: PokemonDetailPreviewSprite(
-                    pokemonId: preview.id,
-                    spriteUrl: preview.spriteUrl,
+                  sprite: SizedBox(
+                    height: PokemonSpriteDisplaySizes.detail,
+                    width: double.infinity,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      clipBehavior: Clip.none,
+                      children: [
+                        PokemonDetailPreviewSprite(
+                          pokemonId: preview.id,
+                          spriteUrl: preview.spriteUrl,
+                        ),
+                        Positioned(
+                          right: 24,
+                          bottom: 4,
+                          child: HomeTutorialTarget(
+                            step: HomeTutorialStepId.detailCry,
+                            child: PokemonCryButton(
+                              onPressed: () => unawaited(
+                                ref
+                                    .read(pokemonCryPlayerProvider.notifier)
+                                    .playCry(pokemonId: preview.id),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

@@ -13,6 +13,9 @@ import 'package:pokedex_app/core/support/support_prompt_controller.dart';
 import 'package:pokedex_app/features/auth/presentation/providers/auth_provider.dart';
 import 'package:pokedex_app/features/auth/presentation/widgets/auth_hub_action_frame.dart';
 import 'package:pokedex_app/features/favorites/presentation/providers/favorites_provider.dart';
+import 'package:pokedex_app/features/home_tutorial/domain/home_tutorial_step.dart';
+import 'package:pokedex_app/features/home_tutorial/presentation/providers/home_tutorial_provider.dart';
+import 'package:pokedex_app/features/home_tutorial/presentation/widgets/home_tutorial_target.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon.dart'
     show PokemonSummary;
 import 'package:pokedex_app/features/pokemon/presentation/navigation/open_pokemon_detail.dart';
@@ -56,11 +59,14 @@ class const _GuestFavoritesBody({required final VoidCallback onAuth})
         pixelArt: true,
         title: l10n.favoritesGuestTitle,
         subtitle: l10n.favoritesGuestSubtitle,
-        action: AuthHubActionFrame(
-          child: AppButton(
-            label: l10n.favoritesGuestAction,
-            variant: AppButtonVariant.outline,
-            onPressed: onAuth,
+        action: HomeTutorialTarget(
+          step: HomeTutorialStepId.favorites,
+          child: AuthHubActionFrame(
+            child: AppButton(
+              label: l10n.favoritesGuestAction,
+              variant: AppButtonVariant.outline,
+              onPressed: onAuth,
+            ),
           ),
         ),
       ),
@@ -83,6 +89,7 @@ class _EmptyFavoritesBodyState extends ConsumerState<_EmptyFavoritesBody> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _autoPromptScheduled) return;
       _autoPromptScheduled = true;
+      if (ref.read(homeTutorialActiveStepProvider) != null) return;
       // Soft moment: auto-popup only when the shared daily cooldown allows.
       scheduleSupportPrompt(
         () => ref
@@ -101,16 +108,19 @@ class _EmptyFavoritesBodyState extends ConsumerState<_EmptyFavoritesBody> {
         imageAsset: AppAssets.patternMagikarp,
         title: l10n.favoritesEmptyTitle,
         subtitle: l10n.favoritesEmptySubtitle,
-        action: AppButton(
-          label: l10n.favoritesEmptySupportCta,
-          variant: AppButtonVariant.outline,
-          onPressed: () {
-            scheduleSupportPrompt(
-              () => ref
-                  .read(supportPromptControllerProvider)
-                  .showFromUserAction(context),
-            );
-          },
+        action: HomeTutorialTarget(
+          step: HomeTutorialStepId.favorites,
+          child: AppButton(
+            label: l10n.favoritesEmptySupportCta,
+            variant: AppButtonVariant.outline,
+            onPressed: () {
+              scheduleSupportPrompt(
+                () => ref
+                    .read(supportPromptControllerProvider)
+                    .showFromUserAction(context),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -178,7 +188,14 @@ class _FavoritesListBodyState extends ConsumerState<_FavoritesListBody> {
           separatorBuilder: (_, _) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
             final pokemon = items[index];
-            return _DismissibleFavoriteCard(pokemon: pokemon);
+            final card = _DismissibleFavoriteCard(pokemon: pokemon);
+            if (index == 0) {
+              return HomeTutorialTarget(
+                step: HomeTutorialStepId.favorites,
+                child: card,
+              );
+            }
+            return card;
           },
         );
       },

@@ -883,21 +883,36 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get helpExploreGuestAnswer =>
-      'Na tela de boas-vindas, toque em \"Explorar sem conta\" para navegar pelo Pokédex, regiões e detalhes dos Pokémon sem precisar fazer login.';
+      'Na tela de boas-vindas, toque em \"Explorar sem conta\" para navegar pela Pokédex, regiões, detalhes dos Pokémon e jogar \"Quem é esse Pokémon?\" sem fazer login. Criar conta é opcional e libera favoritos sincronizados e o ranking online do jogo.';
+
+  @override
+  String get helpDiscoveryQuestion =>
+      'Como funcionam o Pokémon do dia, Surpreenda-me e Recentes?';
+
+  @override
+  String get helpDiscoveryAnswer =>
+      'No topo da aba PokeData, o card \"Pokémon do dia\" destaca um Pokémon diferente a cada dia. Toque em \"Surpreenda-me\" (ou \"Aleatório neste filtro\" quando houver filtros ativos) para abrir um Pokémon aleatório. Os Pokémon visitados aparecem na faixa \"Vistos recentemente\" para acesso rápido.';
 
   @override
   String get helpFavoriteQuestion => 'Como favoritar Pokémon?';
 
   @override
   String get helpFavoriteAnswer =>
-      'Toque no ícone de coração na lista ou na página de detalhes. É necessário entrar na sua conta para salvar e sincronizar favoritos entre dispositivos.';
+      'Toque no ícone de coração na lista ou na tela de detalhes. Na aba Favoritos, você também pode deslizar um card para a esquerda para remover. É necessário entrar na conta para salvar e sincronizar favoritos entre dispositivos.';
+
+  @override
+  String get helpSoundQuestion => 'Como ouvir o som e a descrição do Pokémon?';
+
+  @override
+  String get helpSoundAnswer =>
+      'Na tela de detalhes, toque no botão de som ou na imagem do Pokémon para ouvir o grito dele. Deslize a imagem para ver outras formas e toque no alto-falante da descrição para ouvi-la narrada.';
 
   @override
   String get helpFilterQuestion => 'Como filtrar a lista de Pokémon?';
 
   @override
   String get helpFilterAnswer =>
-      'Na aba Pokédex, use a barra de busca, o filtro Formas (incluindo shiny) e os filtros avançados para refinar os resultados.';
+      'Na aba PokeData, use a barra de busca (nome ou número) e os filtros de Tipo, Formas (incluindo Shiny), Ordenação, Geração e Avançados (fraqueza, altura e peso). Cada região na aba Regiões também possui busca e filtros próprios.';
 
   @override
   String get helpMegaFormsQuestion =>
@@ -905,14 +920,30 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get helpMegaFormsAnswer =>
-      'Na aba Pokédex, abra o filtro Formas e selecione categorias (Mega, Gigantamax, Regionais, Outras especiais) para exibi-las na lista.';
+      'Na aba PokeData, abra o filtro Formas e selecione categorias (Mega, Gigantamax, Regionais, Outras especiais ou Mostrar Shiny) para exibi-las na lista. Na tela de detalhes, você também pode deslizar a imagem do Pokémon para alternar entre essas formas e a versão Shiny.';
+
+  @override
+  String get helpGameQuestion =>
+      'Como funciona o jogo \"Quem é esse Pokémon?\" e o ranking?';
+
+  @override
+  String get helpGameAnswer =>
+      'Na aba Jogo, identifique cada Pokémon pela silhueta antes que o tempo acabe para acumular pontos. Com uma conta conectada, sua melhor pontuação pode ser publicada no ranking global; sem conta ou sem internet, você ainda pode jogar localmente.';
+
+  @override
+  String get helpUpdatesQuestion =>
+      'Onde vejo as novidades e o histórico de versões?';
+
+  @override
+  String get helpUpdatesAnswer =>
+      'Sempre que o app é atualizado, exibimos um resumo das novidades. Você também pode consultar o histórico completo de versões a qualquer momento tocando em \"Versão\" na aba Ajustes ou na tela Sobre.';
 
   @override
   String get helpOfflineQuestion => 'O app funciona offline?';
 
   @override
   String get helpOfflineAnswer =>
-      'Dados visitados recentemente podem aparecer a partir do cache local. Para buscar novos Pokémon ou atualizar informações, é necessária conexão com a internet.';
+      'Pokémon e detalhes visitados recentemente continuam acessíveis pelo cache local, e o jogo \"Quem é esse Pokémon?\" também pode ser jogado offline. Para buscar novos Pokémon, atualizar dados ou enviar pontuações ao ranking global, é necessária conexão com a internet.';
 
   @override
   String aboutVersion(Object version, Object build) {
@@ -1204,13 +1235,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get homeTutorialSkipButton => 'Pular';
 
   @override
+  String get homeTutorialBackButton => 'Voltar';
+
+  @override
   String get homeTutorialNextButton => 'Próximo';
 
   @override
   String get homeTutorialDoneButton => 'Entendi';
 
   @override
-  String get homeTutorialReplayButton => 'Ver tutorial da tela inicial de novo';
+  String get homeTutorialReplayButton => 'Ver tutorial do app de novo';
 
   @override
   String homeTutorialStepLabel(int current, int total) {
@@ -1218,32 +1252,61 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get homeTutorialSearchTitle => 'Buscar Pokémon';
+  String get homeTutorialSearchAndFiltersTitle => 'Buscar, filtrar e formas';
 
   @override
-  String get homeTutorialSearchBody =>
-      'Digite um nome ou número para encontrar Pokémon rapidamente na lista.';
+  String get homeTutorialSearchAndFiltersBody =>
+      'Encontre qualquer Pokémon por nome ou número e filtre por tipo, geração, Mega, Gigantamax e Shiny.';
 
   @override
-  String get homeTutorialFiltersTitle => 'Filtrar e ordenar';
+  String get homeTutorialDiscoveryTitle => 'Descoberta diária';
 
   @override
-  String get homeTutorialFiltersBody =>
-      'Use tipo, formas, ordenação, geração e filtros avançados para refinar a lista.';
+  String get homeTutorialDiscoveryBody =>
+      'Conheça o Pokémon do dia ou toque em \"Surpreenda-me\" para explorar um Pokémon aleatório.';
 
   @override
-  String get homeTutorialListCardTitle => 'Abrir detalhes';
+  String get homeTutorialDetailCryTitle => 'Som e formas do Pokémon';
 
   @override
-  String get homeTutorialListCardBody =>
-      'Toque em um card de Pokémon para ver atributos, evoluções e mais.';
+  String get homeTutorialDetailCryBody =>
+      'Toque no botão de som ou no Pokémon para ouvir seu grito. Deslize a imagem para ver Shiny, Mega e outras formas.';
 
   @override
-  String get homeTutorialBottomNavTitle => 'Explore o app';
+  String get homeTutorialDetailAudioAndInfoTitle =>
+      'Descrição em áudio e detalhes';
 
   @override
-  String get homeTutorialBottomNavBody =>
-      'Troque de aba para Regiões, o jogo de adivinhar, Favoritos e Ajustes.';
+  String get homeTutorialDetailAudioAndInfoBody =>
+      'Toque no alto-falante para ouvir a descrição narrada. Role a tela para ver fraquezas, evoluções clicáveis e atributos.';
+
+  @override
+  String get homeTutorialRegionsTitle => 'Pokédex por região';
+
+  @override
+  String get homeTutorialRegionsBody =>
+      'Explore cada região e geração separadamente, de Kanto a Paldea, com busca e filtros próprios.';
+
+  @override
+  String get homeTutorialGameTitle => 'Quem é esse Pokémon?';
+
+  @override
+  String get homeTutorialGameBody =>
+      'Adivinhe silhuetas contra o tempo e dispute o ranking global.';
+
+  @override
+  String get homeTutorialFavoritesTitle => 'Favoritos';
+
+  @override
+  String get homeTutorialFavoritesBody =>
+      'Toque no coração de qualquer Pokémon para salvar aqui e sincronizar entre dispositivos com uma conta.';
+
+  @override
+  String get homeTutorialSettingsTitle => 'Ajustes e novidades';
+
+  @override
+  String get homeTutorialSettingsBody =>
+      'Alterne o idioma (PT/EN), gerencie sua conta, veja o histórico de versões e reveja este tutorial em Ajuda quando quiser.';
 
   @override
   String get profileCurrentPasswordLabel => 'Senha atual';

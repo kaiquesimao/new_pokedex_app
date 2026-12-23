@@ -10,6 +10,8 @@ import 'package:pokedex_app/core/support/play_store_platform.dart';
 import 'package:pokedex_app/core/theme/app_colors.dart';
 import 'package:pokedex_app/features/auth/presentation/providers/auth_provider.dart';
 import 'package:pokedex_app/features/auth/presentation/widgets/auth_hub_action_frame.dart';
+import 'package:pokedex_app/features/home_tutorial/domain/home_tutorial_step.dart';
+import 'package:pokedex_app/features/home_tutorial/presentation/widgets/home_tutorial_target.dart';
 import 'package:pokedex_app/features/profile/domain/entities/profile_settings.dart';
 import 'package:pokedex_app/features/profile/presentation/providers/profile_settings_provider.dart';
 import 'package:pokedex_app/features/reviews/presentation/providers/app_review_provider.dart';
@@ -352,15 +354,18 @@ class const _SettingsSections({
           ],
         ),
         const SizedBox(height: 16),
-        _SettingsGroup(
-          title: l10n.profileLanguageTitle,
-          children: [
-            _ChevronRow(
-              label: l10n.profileAppLanguageLabel,
-              value: settings.appLanguageLabel,
-              onTap: onToggleAppLanguage,
-            ),
-          ],
+        HomeTutorialTarget(
+          step: HomeTutorialStepId.settings,
+          child: _SettingsGroup(
+            title: l10n.profileLanguageTitle,
+            children: [
+              _ChevronRow(
+                label: l10n.profileAppLanguageLabel,
+                value: settings.appLanguageLabel,
+                onTap: onToggleAppLanguage,
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 16),
         _SettingsGroup(

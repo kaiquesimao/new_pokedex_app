@@ -1,13 +1,20 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex_app/core/constants/pokemon_sprite_urls.dart';
+import 'package:pokedex_app/core/constants/pokemon_types.dart';
+import 'package:pokedex_app/features/home_tutorial/domain/home_tutorial_step.dart';
 import 'package:pokedex_app/features/home_tutorial/presentation/providers/home_tutorial_provider.dart';
-import 'package:pokedex_app/features/home_tutorial/presentation/widgets/home_tutorial_overlay.dart';
+import 'package:pokedex_app/features/pokemon/presentation/pokemon_detail_preview.dart';
+import 'package:pokedex_app/features/pokemon/presentation/providers/pokemon_list_provider.dart';
 
-/// Wraps the main shell and auto-starts the home tutorial once.
+/// Wraps the main shell, auto-starts the tutorial once, and synchronizes shell
+/// branches / the detail route as the user moves through tutorial steps.
 class const HomeTutorialHost({
   required final Widget child,
+  final StatefulNavigationShell? navigationShell,
   super.key,
 }) extends ConsumerStatefulWidget {
   @override
@@ -17,11 +24,20 @@ class const HomeTutorialHost({
 class _HomeTutorialHostState extends ConsumerState<HomeTutorialHost> {
   Timer? _autoStartTimer;
   var _didScheduleAutoStart = false;
+  var _detailPushedByTutorial = false;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _scheduleAutoStart());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final current = ref.read(homeTutorialProvider);
+      if (current.isActive) {
+        _syncNavigationForStep(current.currentStep);
+      } else {
+        _scheduleAutoStart();
+      }
+    });
   }
 
   @override
@@ -41,21 +57,91 @@ class _HomeTutorialHostState extends ConsumerState<HomeTutorialHost> {
     });
   }
 
+  void _syncNavigationForStep(HomeTutorialStepId step) {
+    if (!mounted) return;
+    final shell = widget.navigationShell;
+
+    if (step.requiresDetailRoute) {
+      if (shell != null && shell.currentIndex != 0) {
+        shell.goBranch(0);
+      }
+      if (!_detailPushedByTutorial) {
+        _detailPushedByTutorial = true;
+        final first = ref.read(pokemonListProvider).items.firstOrNull;
+        final preview = first != null
+            ? PokemonDetailPreview(
+                id: first.id,
+                displayName: first.displayName,
+                spriteUrl: first.spriteUrl,
+                types: first.types,
+              )
+            : PokemonDetailPreview(
+                id: 25,
+                displayName: 'Pikachu',
+                spriteUrl: PokemonSpriteUrls.homeSpriteForId(25),
+                types: const [PokemonType.electric],
+              );
+
+        unawaited(
+          GoRouter.of(
+            context,
+          ).push('/pokemon/${preview.id}', extra: preview).whenComplete(() {
+            _detailPushedByTutorial = false;
+          }),
+        );
+      }
+      return;
+    }
+
+    if (_detailPushedByTutorial) {
+      _detailPushedByTutorial = false;
+      final router = GoRouter.of(context);
+      if (router.canPop()) {
+        router.pop();
+      }
+    }
+
+    if (shell != null && shell.currentIndex != step.shellBranchIndex) {
+      shell.goBranch(step.shellBranchIndex);
+    }
+  }
+
+  void _cleanupAfterTutorial() {
+    if (!mounted) return;
+    if (_detailPushedByTutorial) {
+      _detailPushedByTutorial = false;
+      final router = GoRouter.of(context);
+      if (router.canPop()) {
+        router.pop();
+      }
+    }
+    final shell = widget.navigationShell;
+    if (shell != null && shell.currentIndex != 0) {
+      shell.goBranch(0);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isActive = ref.watch(
-      homeTutorialProvider.select((s) => s.isActive),
-    );
-
     // Keep keys alive for the shell lifetime.
-    ref.watch(homeTutorialKeysProvider);
+    ref
+      ..watch(homeTutorialKeysProvider)
+      ..listen<HomeTutorialState>(homeTutorialProvider, (prev, next) {
+        if (next.isActive) {
+          if (prev?.isActive != true || prev?.stepIndex != next.stepIndex) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _syncNavigationForStep(next.currentStep);
+            });
+          }
+          return;
+        }
+        if (prev?.isActive == true && !next.isActive) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            _cleanupAfterTutorial();
+          });
+        }
+      });
 
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        widget.child,
-        if (isActive) const HomeTutorialOverlay(),
-      ],
-    );
+    return widget.child;
   }
 }
