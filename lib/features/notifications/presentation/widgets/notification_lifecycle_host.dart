@@ -6,6 +6,7 @@ import 'package:pokedex_app/core/router/app_deep_links.dart';
 import 'package:pokedex_app/core/router/app_router.dart';
 import 'package:pokedex_app/features/notifications/presentation/notification_providers.dart';
 import 'package:pokedex_app/features/onboarding/presentation/providers/onboarding_provider.dart';
+import 'package:pokedex_app/features/reviews/presentation/providers/app_review_provider.dart';
 
 /// Manages local notification lifecycle hooks:
 /// - records app opens and reschedules on cold start and resume,
@@ -82,8 +83,23 @@ class _NotificationLifecycleHostState
 
   void _routeFromPayload(String rawPayload) {
     if (!mounted) return;
+    final parsed = Uri.tryParse(rawPayload);
+    final triggerReview =
+        parsed?.path == '/profile' &&
+        parsed?.queryParameters['action'] == 'rate';
     final route = AppDeepLinks.normalizePath(rawPayload) ?? '/pokedex';
     ref.read(goRouterProvider).go(route);
+    if (triggerReview) {
+      unawaited(_triggerPlayReviewSafely());
+    }
+  }
+
+  Future<void> _triggerPlayReviewSafely() async {
+    try {
+      await ref.read(appReviewControllerProvider).rateFromSettings();
+    } on Object {
+      // Best-effort review prompt when tapped from notification.
+    }
   }
 
   @override

@@ -15,6 +15,7 @@ void main() {
     expect(loaded.dailyGameReminders, isTrue);
     expect(loaded.discoveryAndReengagement, isTrue);
     expect(loaded.supportAndReview, isTrue);
+    expect(loaded.dailyReminderHour, 19);
     expect(loaded.quietHoursStartHour, 22);
     expect(loaded.quietHoursEndHour, 9);
     expect(loaded.permissionPrompted, isFalse);
@@ -59,6 +60,7 @@ void main() {
     const updated = NotificationPreferences(
       dailyGameReminders: false,
       supportAndReview: false,
+      dailyReminderHour: 9,
       quietHoursStartHour: 23,
       quietHoursEndHour: 8,
       permissionPrompted: true,

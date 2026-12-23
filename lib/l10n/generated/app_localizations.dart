@@ -3059,6 +3059,30 @@ abstract class AppLocalizations {
   /// **'Done'**
   String get dailyChallengeDoneButton;
 
+  /// No description provided for @dailyChallengeShareButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Share result'**
+  String get dailyChallengeShareButton;
+
+  /// No description provided for @dailyChallengeShareWin.
+  ///
+  /// In en, this message translates to:
+  /// **'PokeData Daily Challenge ({date}) · Got it! ✅ · 🔥 {streak}d streak\n{url}'**
+  String dailyChallengeShareWin(String date, int streak, String url);
+
+  /// No description provided for @dailyChallengeShareLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'PokeData Daily Challenge ({date}) · Missed today ❌\n{url}'**
+  String dailyChallengeShareLoss(String date, String url);
+
+  /// No description provided for @dailyChallengeViewEntryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'View {name}\'s Pokédex'**
+  String dailyChallengeViewEntryButton(String name);
+
   /// No description provided for @dailyChallengeViewLeaderboardButton.
   ///
   /// In en, this message translates to:
@@ -3263,6 +3287,18 @@ abstract class AppLocalizations {
   /// **'Share link'**
   String get pokemonShareLinkAction;
 
+  /// Action to download the Pokémon visual PNG card on web
+  ///
+  /// In en, this message translates to:
+  /// **'Download card (PNG)'**
+  String get pokemonShareDownloadAction;
+
+  /// Confirmation snackbar shown after downloading the Pokémon card PNG
+  ///
+  /// In en, this message translates to:
+  /// **'Card downloaded!'**
+  String get pokemonShareCardDownloaded;
+
   /// Tertiary action to copy the Pokémon URL to the clipboard
   ///
   /// In en, this message translates to:
@@ -3386,13 +3422,13 @@ abstract class AppLocalizations {
   /// Bottom sheet subtitle explaining how to add the web app to the iOS Home Screen
   ///
   /// In en, this message translates to:
-  /// **'Follow these steps in Safari to add PokeData to your Home Screen.'**
+  /// **'Follow these steps in Safari (or your browser\'s Share menu) to add PokeData to your Home Screen.'**
   String get iosPwaInstallSheetSubtitle;
 
   /// Step 1 of iOS Add to Home Screen instructions
   ///
   /// In en, this message translates to:
-  /// **'Tap the Share button in the Safari toolbar.'**
+  /// **'Tap the Share button in Safari or your browser toolbar.'**
   String get iosPwaInstallStep1;
 
   /// Step 2 of iOS Add to Home Screen instructions
@@ -3454,6 +3490,52 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quiet hours: {startHour}:00–{endHour}:00 · up to {cap}/week'**
   String notificationsQuietHoursNote(String startHour, String endHour, int cap);
+
+  /// No description provided for @notificationsQuietHoursSplitNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet hours: {startHour}:00–{endHour}:00 · daily challenge 1/day + up to {cap}/week for other tips'**
+  String notificationsQuietHoursSplitNote(
+    String startHour,
+    String endHour,
+    int cap,
+  );
+
+  /// No description provided for @notificationsDailyReminderTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reminder time'**
+  String get notificationsDailyReminderTimeLabel;
+
+  /// No description provided for @notificationsOpenSettingsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Open system settings'**
+  String get notificationsOpenSettingsButton;
+
+  /// No description provided for @notificationsDailyOptInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your streak alive!'**
+  String get notificationsDailyOptInTitle;
+
+  /// No description provided for @notificationsDailyOptInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Would you like a daily reminder so you never miss the Who\'s That Pokémon challenge?'**
+  String get notificationsDailyOptInBody;
+
+  /// No description provided for @notificationsDailyOptInEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable reminders'**
+  String get notificationsDailyOptInEnable;
+
+  /// No description provided for @notificationsDailyOptInLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notificationsDailyOptInLater;
 
   /// No description provided for @notificationsWebUnsupportedMessage.
   ///

@@ -8,6 +8,7 @@ import 'package:pokedex_app/features/guess_the_pokemon/data/models/game_api_mode
 import 'package:pokedex_app/features/guess_the_pokemon/domain/entities/daily_challenge.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/domain/entities/game_catalog_entry.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/domain/repositories/guess_the_pokemon_repository.dart';
+import 'package:pokedex_app/features/guess_the_pokemon/presentation/pages/daily_challenge_dialog.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/presentation/pages/leaderboard_page.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/presentation/providers/daily_challenge_provider.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/presentation/widgets/daily_challenge_card.dart';
@@ -167,6 +168,55 @@ void main() {
     expect(find.text('5d'), findsOneWidget);
     expect(find.text('Recorde: 9d'), findsOneWidget);
     expect(find.byIcon(Icons.local_fire_department_rounded), findsOneWidget);
+  });
+
+  testWidgets('DailyChallengeDialog shows spoiler-free share and Pokédex entry shortcut after reveal', (
+    tester,
+  ) async {
+    String? sharedText;
+    final repo = _FakeDailyRepo(buildStatus(alreadyPlayed: true));
+    final container = ProviderContainer(
+      overrides: [
+        firebaseUnavailableOverride,
+        authProvider.overrideWithBuild(
+          (ref, notifier) => const AuthState(isInitialized: true),
+        ),
+        dailyChallengeClockProvider.overrideWithValue(
+          () => DateTime(2026, 10, 10, 14, 30),
+        ),
+        guessThePokemonRepositoryProvider.overrideWithValue(repo),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          locale: const Locale('pt'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: appLocalizationDelegates,
+          home: DailyChallengeDialog(
+            onShareResult: (text) async => sharedText = text,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byKey(const Key('daily_challenge_share_button')), findsOneWidget);
+    expect(find.text('Ver ficha de Pikachu'), findsOneWidget);
+
+    await tester.ensureVisible(
+      find.byKey(const Key('daily_challenge_share_button')),
+    );
+    await tester.tap(find.byKey(const Key('daily_challenge_share_button')));
+    await tester.pump();
+
+    expect(sharedText, isNotNull);
+    expect(sharedText!.toLowerCase(), isNot(contains('pikachu')));
+    expect(sharedText, contains('https://pokedata.kaique.site/game'));
   });
 }
 

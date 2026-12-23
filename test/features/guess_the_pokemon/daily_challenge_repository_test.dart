@@ -198,6 +198,78 @@ void main() {
       expect(result.attempt?.correct, isTrue);
       expect(result.streak.currentStreak, 1);
     });
+
+    test('auto-syncs guest attempt when authenticated user loads unplayed day', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final guestLocal = _TestLocalDataSource(prefs, sampleCatalog);
+      await guestLocal.saveDailyAttempt(
+        '2026-10-10',
+        const DailyAttemptModel(
+          selectedOptionId: 25,
+          correct: true,
+          correctPokemonId: 25,
+          correctPokemonName: 'Pikachu',
+          correctSpriteUrl: 'https://example.com/25.png',
+          answeredAt: '2026-10-10T10:00:00.000Z',
+        ),
+      );
+
+      final userLocal = _TestLocalDataSource(
+        prefs,
+        sampleCatalog,
+        scopeKey: 'user-1',
+      );
+      final puzzle = DailyChallengePuzzleModel(
+        silhouetteUrl: 'https://example.com/25.png',
+        options: const [
+          DailyChallengeOptionModel(id: 25, name: 'Pikachu'),
+          DailyChallengeOptionModel(id: 1, name: 'Bulbasaur'),
+          DailyChallengeOptionModel(id: 4, name: 'Charmander'),
+          DailyChallengeOptionModel(id: 7, name: 'Squirtle'),
+        ],
+      );
+      final unplayedRemote = DailyChallengeStatusModel(
+        dateKey: '2026-10-10',
+        puzzle: puzzle,
+        alreadyPlayed: false,
+        streak: const DailyStreakModel(),
+      );
+      final syncedRemote = DailyChallengeStatusModel(
+        dateKey: '2026-10-10',
+        puzzle: puzzle,
+        alreadyPlayed: true,
+        attempt: const DailyAttemptModel(
+          selectedOptionId: 25,
+          correct: true,
+          correctPokemonId: 25,
+          correctPokemonName: 'Pikachu',
+          correctSpriteUrl: 'https://example.com/25.png',
+          answeredAt: '2026-10-10T12:00:00.000Z',
+        ),
+        streak: const DailyStreakModel(
+          currentStreak: 1,
+          bestStreak: 1,
+          totalWins: 1,
+          lastCompletedDate: '2026-10-10',
+        ),
+      );
+      final remote = _StubRemoteDataSource(
+        getStatus: unplayedRemote,
+        submitStatus: syncedRemote,
+      );
+      final repo = GuessThePokemonRepositoryImpl(
+        local: userLocal,
+        remote: remote,
+        isAuthenticated: () => true,
+      );
+
+      final result = await repo.getDailyChallenge('2026-10-10');
+      expect(remote.submittedOptionId, 25);
+      expect(result.alreadyPlayed, isTrue);
+      expect(result.streak.currentStreak, 1);
+      expect(await userLocal.readDailyAttempt('2026-10-10'), syncedRemote.attempt);
+    });
   });
 
   group('remote leaderboard scope mapping', () {
@@ -250,12 +322,20 @@ class _TestLocalDataSource extends GuessThePokemonLocalDataSource {
 }
 
 class _StubRemoteDataSource extends GuessThePokemonRemoteDataSource {
-  new({this.cannedStatus, this.errorToThrow, this.failAll = false})
-    : super(GuessThePokemonApiClient(Dio()));
+  new({
+    this.cannedStatus,
+    this.getStatus,
+    this.submitStatus,
+    this.errorToThrow,
+    this.failAll = false,
+  }) : super(GuessThePokemonApiClient(Dio()));
 
   final DailyChallengeStatusModel? cannedStatus;
+  final DailyChallengeStatusModel? getStatus;
+  final DailyChallengeStatusModel? submitStatus;
   final GuessThePokemonException? errorToThrow;
   final bool failAll;
+  int? submittedOptionId;
 
   @override
   Future<DailyChallengeStatusModel> getDailyChallenge({
@@ -265,7 +345,7 @@ class _StubRemoteDataSource extends GuessThePokemonRemoteDataSource {
     if (failAll) {
       throw const GuessThePokemonException(GuessThePokemonErrorCode.network);
     }
-    return cannedStatus!;
+    return getStatus ?? cannedStatus!;
   }
 
   @override
@@ -273,10 +353,11 @@ class _StubRemoteDataSource extends GuessThePokemonRemoteDataSource {
     required String dateKey,
     required int optionId,
   }) async {
+    submittedOptionId = optionId;
     if (errorToThrow != null) throw errorToThrow!;
     if (failAll) {
       throw const GuessThePokemonException(GuessThePokemonErrorCode.network);
     }
-    return cannedStatus!;
+    return submitStatus ?? cannedStatus!;
   }
 }

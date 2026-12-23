@@ -1670,6 +1670,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dailyChallengeDoneButton => 'Concluir';
 
   @override
+  String get dailyChallengeShareButton => 'Compartilhar resultado';
+
+  @override
+  String dailyChallengeShareWin(String date, int streak, String url) {
+    return 'PokeData Desafio Diário ($date) · Acertei! ✅ · 🔥 ${streak}d de sequência\n$url';
+  }
+
+  @override
+  String dailyChallengeShareLoss(String date, String url) {
+    return 'PokeData Desafio Diário ($date) · Não foi dessa vez ❌\n$url';
+  }
+
+  @override
+  String dailyChallengeViewEntryButton(String name) {
+    return 'Ver ficha de $name';
+  }
+
+  @override
   String get dailyChallengeViewLeaderboardButton => 'Ver ranking de sequência';
 
   @override
@@ -1786,6 +1804,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pokemonShareLinkAction => 'Compartilhar link';
 
   @override
+  String get pokemonShareDownloadAction => 'Baixar card (PNG)';
+
+  @override
+  String get pokemonShareCardDownloaded => 'Card baixado!';
+
+  @override
   String get pokemonShareCopyLinkAction => 'Copiar link';
 
   @override
@@ -1853,11 +1877,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get iosPwaInstallSheetSubtitle =>
-      'Siga estes passos no Safari para adicionar o PokeData à Tela de Início.';
+      'Siga estes passos no Safari (ou no menu Compartilhar do navegador) para adicionar o PokeData à Tela de Início.';
 
   @override
   String get iosPwaInstallStep1 =>
-      'Toque no botão Compartilhar na barra do Safari.';
+      'Toque no botão Compartilhar na barra do Safari ou do navegador.';
 
   @override
   String get iosPwaInstallStep2 =>
@@ -1899,6 +1923,35 @@ class AppLocalizationsPt extends AppLocalizations {
   ) {
     return 'Horário silencioso: ${startHour}h–${endHour}h · máx. $cap/semana';
   }
+
+  @override
+  String notificationsQuietHoursSplitNote(
+    String startHour,
+    String endHour,
+    int cap,
+  ) {
+    return 'Horário silencioso: ${startHour}h–${endHour}h · 1/dia no desafio + até $cap/semana em outras dicas';
+  }
+
+  @override
+  String get notificationsDailyReminderTimeLabel =>
+      'Horário do lembrete diário';
+
+  @override
+  String get notificationsOpenSettingsButton => 'Abrir configurações';
+
+  @override
+  String get notificationsDailyOptInTitle => 'Não perca sua sequência!';
+
+  @override
+  String get notificationsDailyOptInBody =>
+      'Quer receber um lembrete diário para não esquecer o desafio \"Quem é esse Pokémon?\"?';
+
+  @override
+  String get notificationsDailyOptInEnable => 'Ativar lembretes';
+
+  @override
+  String get notificationsDailyOptInLater => 'Agora não';
 
   @override
   String get notificationsWebUnsupportedMessage =>

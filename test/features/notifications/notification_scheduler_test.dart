@@ -30,6 +30,7 @@ class FakeNotificationEngine implements NotificationEngine {
 
   int initializeCalls = 0;
   int requestPermissionCalls = 0;
+  int openSystemSettingsCalls = 0;
   int cancelAllCalls = 0;
   final List<ScheduledNotificationRequest> scheduled = [];
   final StreamController<String> _controller =
@@ -53,6 +54,12 @@ class FakeNotificationEngine implements NotificationEngine {
 
   @override
   Future<bool> isPermissionGranted() async => permissionGranted;
+
+  @override
+  Future<bool> openSystemSettings() async {
+    openSystemSettingsCalls++;
+    return true;
+  }
 
   @override
   Future<void> schedule(ScheduledNotificationRequest request) async {
@@ -106,12 +113,25 @@ void main() {
     expect(planned, isNotEmpty);
     expect(engine.cancelAllCalls, 1);
     expect(engine.scheduled.length, planned.length);
-    expect(
-      engine.scheduled.any((req) => req.payloadRoute == '/game'),
-      isFalse,
+    // Daily challenge is completed today, so daily reminders start tomorrow.
+    final dailyToday = engine.scheduled.where(
+      (req) =>
+          req.payloadRoute == '/game' &&
+          req.scheduledAt.year == 2026 &&
+          req.scheduledAt.month == 12 &&
+          req.scheduledAt.day == 23,
     );
+    expect(dailyToday, isEmpty);
+    final dailyTomorrow = engine.scheduled.where(
+      (req) =>
+          req.payloadRoute == '/game' &&
+          req.scheduledAt.year == 2026 &&
+          req.scheduledAt.month == 12 &&
+          req.scheduledAt.day == 24,
+    );
+    expect(dailyTomorrow, hasLength(1));
     expect(
-      engine.scheduled.any((req) => req.payloadRoute == '/profile'),
+      engine.scheduled.any((req) => req.payloadRoute.startsWith('/profile?action=rate')),
       isFalse,
     );
     expect(

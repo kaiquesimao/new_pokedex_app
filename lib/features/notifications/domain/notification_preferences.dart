@@ -4,12 +4,16 @@ import 'package:flutter/foundation.dart' show immutable;
 import 'package:pokedex_app/features/notifications/domain/notification_campaign.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Supported preset hours (local time) for the daily challenge reminder.
+const List<int> dailyReminderHourPresets = [9, 14, 19];
+
 /// User preferences for local scheduled notifications.
 @immutable
 class const NotificationPreferences({
   final bool dailyGameReminders = true,
   final bool discoveryAndReengagement = true,
   final bool supportAndReview = true,
+  final int dailyReminderHour = 19,
   final int quietHoursStartHour = 22,
   final int quietHoursEndHour = 9,
   final bool permissionPrompted = false,
@@ -26,6 +30,7 @@ class const NotificationPreferences({
     bool? dailyGameReminders,
     bool? discoveryAndReengagement,
     bool? supportAndReview,
+    int? dailyReminderHour,
     int? quietHoursStartHour,
     int? quietHoursEndHour,
     bool? permissionPrompted,
@@ -35,6 +40,7 @@ class const NotificationPreferences({
       discoveryAndReengagement:
           discoveryAndReengagement ?? this.discoveryAndReengagement,
       supportAndReview: supportAndReview ?? this.supportAndReview,
+      dailyReminderHour: dailyReminderHour ?? this.dailyReminderHour,
       quietHoursStartHour: quietHoursStartHour ?? this.quietHoursStartHour,
       quietHoursEndHour: quietHoursEndHour ?? this.quietHoursEndHour,
       permissionPrompted: permissionPrompted ?? this.permissionPrompted,
@@ -48,6 +54,7 @@ class const NotificationPreferences({
         other.dailyGameReminders == dailyGameReminders &&
         other.discoveryAndReengagement == discoveryAndReengagement &&
         other.supportAndReview == supportAndReview &&
+        other.dailyReminderHour == dailyReminderHour &&
         other.quietHoursStartHour == quietHoursStartHour &&
         other.quietHoursEndHour == quietHoursEndHour &&
         other.permissionPrompted == permissionPrompted;
@@ -58,6 +65,7 @@ class const NotificationPreferences({
     dailyGameReminders,
     discoveryAndReengagement,
     supportAndReview,
+    dailyReminderHour,
     quietHoursStartHour,
     quietHoursEndHour,
     permissionPrompted,
@@ -74,6 +82,7 @@ class NotificationPreferencesStore {
   static const dailyGameKey = 'notifications_daily_game_enabled';
   static const discoveryKey = 'notifications_discovery_enabled';
   static const supportReviewKey = 'notifications_support_review_enabled';
+  static const dailyReminderHourKey = 'notifications_daily_reminder_hour';
   static const quietHoursStartKey = 'notifications_quiet_hours_start';
   static const quietHoursEndKey = 'notifications_quiet_hours_end';
   static const permissionPromptedKey = 'notifications_permission_prompted';
@@ -93,6 +102,7 @@ class NotificationPreferencesStore {
         ? (_prefs.getBool(supportReviewKey) ?? true)
         : (_prefs.getBool(legacyNotifyAppUpdatesKey) ?? true);
 
+    final reminderHour = _prefs.getInt(dailyReminderHourKey) ?? 19;
     final startHour = _prefs.getInt(quietHoursStartKey) ?? 22;
     final endHour = _prefs.getInt(quietHoursEndKey) ?? 9;
 
@@ -100,6 +110,7 @@ class NotificationPreferencesStore {
       dailyGameReminders: _prefs.getBool(dailyGameKey) ?? true,
       discoveryAndReengagement: discovery,
       supportAndReview: supportAndReview,
+      dailyReminderHour: reminderHour.clamp(0, 23),
       quietHoursStartHour: startHour.clamp(0, 23),
       quietHoursEndHour: endHour.clamp(0, 23),
       permissionPrompted: _prefs.getBool(permissionPromptedKey) ?? false,
@@ -110,6 +121,7 @@ class NotificationPreferencesStore {
     await _prefs.setBool(dailyGameKey, preferences.dailyGameReminders);
     await _prefs.setBool(discoveryKey, preferences.discoveryAndReengagement);
     await _prefs.setBool(supportReviewKey, preferences.supportAndReview);
+    await _prefs.setInt(dailyReminderHourKey, preferences.dailyReminderHour);
     await _prefs.setInt(quietHoursStartKey, preferences.quietHoursStartHour);
     await _prefs.setInt(quietHoursEndKey, preferences.quietHoursEndHour);
     await _prefs.setBool(

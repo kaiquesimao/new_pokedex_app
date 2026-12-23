@@ -28,6 +28,8 @@ abstract interface class NotificationEngine {
 
   Future<bool> isPermissionGranted();
 
+  Future<bool> openSystemSettings();
+
   Future<void> schedule(ScheduledNotificationRequest request);
 
   Future<void> cancelAll();

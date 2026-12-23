@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:pokedex_app/features/notifications/data/notification_engine.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
@@ -9,6 +10,10 @@ import 'package:timezone/timezone.dart' as tz;
 class _MobileNotificationEngine implements NotificationEngine {
   new({FlutterLocalNotificationsPlugin? plugin})
     : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+
+  static const _settingsChannel = MethodChannel(
+    'com.kaiquesimao.pokedex/notifications',
+  );
 
   final FlutterLocalNotificationsPlugin _plugin;
   final StreamController<String> _tappedPayloadsController =
@@ -112,6 +117,19 @@ class _MobileNotificationEngine implements NotificationEngine {
     }
 
     return false;
+  }
+
+  @override
+  Future<bool> openSystemSettings() async {
+    if (!Platform.isAndroid) return false;
+    try {
+      return await _settingsChannel.invokeMethod<bool>(
+            'openNotificationSettings',
+          ) ??
+          false;
+    } on Object {
+      return false;
+    }
   }
 
   @override

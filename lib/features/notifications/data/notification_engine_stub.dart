@@ -17,6 +17,9 @@ class _StubNotificationEngine implements NotificationEngine {
   Future<bool> isPermissionGranted() async => false;
 
   @override
+  Future<bool> openSystemSettings() async => false;
+
+  @override
   Future<void> schedule(ScheduledNotificationRequest request) async {}
 
   @override

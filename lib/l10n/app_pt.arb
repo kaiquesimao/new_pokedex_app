@@ -780,6 +780,28 @@
     }
   },
   "dailyChallengeDoneButton": "Concluir",
+  "dailyChallengeShareButton": "Compartilhar resultado",
+  "dailyChallengeShareWin": "PokeData Desafio Diário ({date}) · Acertei! ✅ · 🔥 {streak}d de sequência\n{url}",
+  "@dailyChallengeShareWin": {
+    "placeholders": {
+      "date": { "type": "String" },
+      "streak": { "type": "int" },
+      "url": { "type": "String" }
+    }
+  },
+  "dailyChallengeShareLoss": "PokeData Desafio Diário ({date}) · Não foi dessa vez ❌\n{url}",
+  "@dailyChallengeShareLoss": {
+    "placeholders": {
+      "date": { "type": "String" },
+      "url": { "type": "String" }
+    }
+  },
+  "dailyChallengeViewEntryButton": "Ver ficha de {name}",
+  "@dailyChallengeViewEntryButton": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "dailyChallengeViewLeaderboardButton": "Ver ranking de sequência",
   "dailyChallengeSignInHint": "Entre para sincronizar sua sequência e entrar no ranking.",
   "dailyChallengeLoadError": "Não foi possível carregar o desafio de hoje.",
@@ -837,6 +859,8 @@
   "pokemonShareSheetTitle": "Compartilhar Pokémon",
   "pokemonShareCardAction": "Compartilhar card",
   "pokemonShareLinkAction": "Compartilhar link",
+  "pokemonShareDownloadAction": "Baixar card (PNG)",
+  "pokemonShareCardDownloaded": "Card baixado!",
   "pokemonShareCopyLinkAction": "Copiar link",
   "pokemonShareLinkCopied": "Link copiado!",
   "pokemonShareError": "Não foi possível compartilhar agora. Tente novamente.",
@@ -890,11 +914,11 @@
   "@iosPwaInstallSheetTitle": {
     "description": "Bottom sheet title explaining how to add the web app to the iOS Home Screen"
   },
-  "iosPwaInstallSheetSubtitle": "Siga estes passos no Safari para adicionar o PokeData à Tela de Início.",
+  "iosPwaInstallSheetSubtitle": "Siga estes passos no Safari (ou no menu Compartilhar do navegador) para adicionar o PokeData à Tela de Início.",
   "@iosPwaInstallSheetSubtitle": {
     "description": "Bottom sheet subtitle explaining how to add the web app to the iOS Home Screen"
   },
-  "iosPwaInstallStep1": "Toque no botão Compartilhar na barra do Safari.",
+  "iosPwaInstallStep1": "Toque no botão Compartilhar na barra do Safari ou do navegador.",
   "@iosPwaInstallStep1": {
     "description": "Step 1 of iOS Add to Home Screen instructions"
   },
@@ -925,6 +949,20 @@
       "cap": { "type": "int" }
     }
   },
+  "notificationsQuietHoursSplitNote": "Horário silencioso: {startHour}h–{endHour}h · 1/dia no desafio + até {cap}/semana em outras dicas",
+  "@notificationsQuietHoursSplitNote": {
+    "placeholders": {
+      "startHour": { "type": "String" },
+      "endHour": { "type": "String" },
+      "cap": { "type": "int" }
+    }
+  },
+  "notificationsDailyReminderTimeLabel": "Horário do lembrete diário",
+  "notificationsOpenSettingsButton": "Abrir configurações",
+  "notificationsDailyOptInTitle": "Não perca sua sequência!",
+  "notificationsDailyOptInBody": "Quer receber um lembrete diário para não esquecer o desafio \"Quem é esse Pokémon?\"?",
+  "notificationsDailyOptInEnable": "Ativar lembretes",
+  "notificationsDailyOptInLater": "Agora não",
   "notificationsWebUnsupportedMessage": "Notificações agendadas não estão disponíveis no navegador. Use o app Android para recebê-las.",
   "notificationsPermissionDeniedMessage": "Permissão de notificações desativada no sistema. Ative nas configurações do aparelho para receber lembretes.",
   "notificationsChannelDailyGameName": "Desafio diário",

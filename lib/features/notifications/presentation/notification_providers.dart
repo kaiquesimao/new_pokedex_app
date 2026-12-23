@@ -52,6 +52,10 @@ class NotificationPreferencesNotifier extends Notifier<NotificationPreferences> 
     await _update(state.copyWith(supportAndReview: value));
   }
 
+  Future<void> setDailyReminderHour(int hour) async {
+    await _update(state.copyWith(dailyReminderHour: hour.clamp(0, 23)));
+  }
+
   Future<void> markPermissionPrompted() async {
     if (state.permissionPrompted) return;
     await _update(state.copyWith(permissionPrompted: true));
@@ -146,7 +150,9 @@ class NotificationScheduler {
           channelDescription: channel.description,
         ),
       );
-      updatedScheduledMap[item.campaignId] = item.scheduledAt;
+      if (item.campaignId != NotificationCampaignId.dailyGame) {
+        updatedScheduledMap[item.campaignId] = item.scheduledAt;
+      }
     }
 
     await store.saveLastScheduledByCampaign(updatedScheduledMap);

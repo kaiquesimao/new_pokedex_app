@@ -90,6 +90,16 @@ void main() {
         find.textContaining('Permissão de notificações desativada no sistema'),
         findsOneWidget,
       );
+      expect(
+        find.byKey(const Key('notifications_open_settings_button')),
+        findsOneWidget,
+      );
+
+      await tester.tap(
+        find.byKey(const Key('notifications_open_settings_button')),
+      );
+      await tester.pump();
+      expect(engine.openSystemSettingsCalls, 1);
 
       final dailyTile = find.widgetWithText(
         SwitchListTile,
@@ -105,6 +115,16 @@ void main() {
       expect(
         prefs.getBool(NotificationPreferencesStore.dailyGameKey),
         isTrue,
+      );
+      expect(find.text('09:00'), findsOneWidget);
+      expect(find.text('14:00'), findsOneWidget);
+      expect(find.text('19:00'), findsOneWidget);
+
+      await tester.tap(find.text('14:00'));
+      await tester.pumpAndSettle();
+      expect(
+        prefs.getInt(NotificationPreferencesStore.dailyReminderHourKey),
+        14,
       );
     },
   );

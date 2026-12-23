@@ -811,6 +811,28 @@
     }
   },
   "dailyChallengeDoneButton": "Done",
+  "dailyChallengeShareButton": "Share result",
+  "dailyChallengeShareWin": "PokeData Daily Challenge ({date}) · Got it! ✅ · 🔥 {streak}d streak\n{url}",
+  "@dailyChallengeShareWin": {
+    "placeholders": {
+      "date": { "type": "String" },
+      "streak": { "type": "int" },
+      "url": { "type": "String" }
+    }
+  },
+  "dailyChallengeShareLoss": "PokeData Daily Challenge ({date}) · Missed today ❌\n{url}",
+  "@dailyChallengeShareLoss": {
+    "placeholders": {
+      "date": { "type": "String" },
+      "url": { "type": "String" }
+    }
+  },
+  "dailyChallengeViewEntryButton": "View {name}'s Pokédex",
+  "@dailyChallengeViewEntryButton": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "dailyChallengeViewLeaderboardButton": "View streak leaderboard",
   "dailyChallengeSignInHint": "Sign in to sync your streak and join the leaderboard.",
   "dailyChallengeLoadError": "Could not load today's challenge.",
@@ -880,6 +902,14 @@
   "@pokemonShareLinkAction": {
     "description": "Secondary action to share the Pokémon link and message"
   },
+  "pokemonShareDownloadAction": "Download card (PNG)",
+  "@pokemonShareDownloadAction": {
+    "description": "Action to download the Pokémon visual PNG card on web"
+  },
+  "pokemonShareCardDownloaded": "Card downloaded!",
+  "@pokemonShareCardDownloaded": {
+    "description": "Confirmation snackbar shown after downloading the Pokémon card PNG"
+  },
   "pokemonShareCopyLinkAction": "Copy link",
   "@pokemonShareCopyLinkAction": {
     "description": "Tertiary action to copy the Pokémon URL to the clipboard"
@@ -942,11 +972,11 @@
   "@iosPwaInstallSheetTitle": {
     "description": "Bottom sheet title explaining how to add the web app to the iOS Home Screen"
   },
-  "iosPwaInstallSheetSubtitle": "Follow these steps in Safari to add PokeData to your Home Screen.",
+  "iosPwaInstallSheetSubtitle": "Follow these steps in Safari (or your browser's Share menu) to add PokeData to your Home Screen.",
   "@iosPwaInstallSheetSubtitle": {
     "description": "Bottom sheet subtitle explaining how to add the web app to the iOS Home Screen"
   },
-  "iosPwaInstallStep1": "Tap the Share button in the Safari toolbar.",
+  "iosPwaInstallStep1": "Tap the Share button in Safari or your browser toolbar.",
   "@iosPwaInstallStep1": {
     "description": "Step 1 of iOS Add to Home Screen instructions"
   },
@@ -977,6 +1007,20 @@
       "cap": { "type": "int" }
     }
   },
+  "notificationsQuietHoursSplitNote": "Quiet hours: {startHour}:00–{endHour}:00 · daily challenge 1/day + up to {cap}/week for other tips",
+  "@notificationsQuietHoursSplitNote": {
+    "placeholders": {
+      "startHour": { "type": "String" },
+      "endHour": { "type": "String" },
+      "cap": { "type": "int" }
+    }
+  },
+  "notificationsDailyReminderTimeLabel": "Daily reminder time",
+  "notificationsOpenSettingsButton": "Open system settings",
+  "notificationsDailyOptInTitle": "Keep your streak alive!",
+  "notificationsDailyOptInBody": "Would you like a daily reminder so you never miss the Who's That Pokémon challenge?",
+  "notificationsDailyOptInEnable": "Enable reminders",
+  "notificationsDailyOptInLater": "Not now",
   "notificationsWebUnsupportedMessage": "Scheduled notifications aren't available in the browser. Use the Android app to receive them.",
   "notificationsPermissionDeniedMessage": "Notification permission is disabled in system settings. Enable it on your device to receive reminders.",
   "notificationsChannelDailyGameName": "Daily challenge",

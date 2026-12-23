@@ -1666,6 +1666,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyChallengeDoneButton => 'Done';
 
   @override
+  String get dailyChallengeShareButton => 'Share result';
+
+  @override
+  String dailyChallengeShareWin(String date, int streak, String url) {
+    return 'PokeData Daily Challenge ($date) · Got it! ✅ · 🔥 ${streak}d streak\n$url';
+  }
+
+  @override
+  String dailyChallengeShareLoss(String date, String url) {
+    return 'PokeData Daily Challenge ($date) · Missed today ❌\n$url';
+  }
+
+  @override
+  String dailyChallengeViewEntryButton(String name) {
+    return 'View $name\'s Pokédex';
+  }
+
+  @override
   String get dailyChallengeViewLeaderboardButton => 'View streak leaderboard';
 
   @override
@@ -1780,6 +1798,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pokemonShareLinkAction => 'Share link';
 
   @override
+  String get pokemonShareDownloadAction => 'Download card (PNG)';
+
+  @override
+  String get pokemonShareCardDownloaded => 'Card downloaded!';
+
+  @override
   String get pokemonShareCopyLinkAction => 'Copy link';
 
   @override
@@ -1845,11 +1869,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get iosPwaInstallSheetSubtitle =>
-      'Follow these steps in Safari to add PokeData to your Home Screen.';
+      'Follow these steps in Safari (or your browser\'s Share menu) to add PokeData to your Home Screen.';
 
   @override
   String get iosPwaInstallStep1 =>
-      'Tap the Share button in the Safari toolbar.';
+      'Tap the Share button in Safari or your browser toolbar.';
 
   @override
   String get iosPwaInstallStep2 =>
@@ -1890,6 +1914,34 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return 'Quiet hours: $startHour:00–$endHour:00 · up to $cap/week';
   }
+
+  @override
+  String notificationsQuietHoursSplitNote(
+    String startHour,
+    String endHour,
+    int cap,
+  ) {
+    return 'Quiet hours: $startHour:00–$endHour:00 · daily challenge 1/day + up to $cap/week for other tips';
+  }
+
+  @override
+  String get notificationsDailyReminderTimeLabel => 'Daily reminder time';
+
+  @override
+  String get notificationsOpenSettingsButton => 'Open system settings';
+
+  @override
+  String get notificationsDailyOptInTitle => 'Keep your streak alive!';
+
+  @override
+  String get notificationsDailyOptInBody =>
+      'Would you like a daily reminder so you never miss the Who\'s That Pokémon challenge?';
+
+  @override
+  String get notificationsDailyOptInEnable => 'Enable reminders';
+
+  @override
+  String get notificationsDailyOptInLater => 'Not now';
 
   @override
   String get notificationsWebUnsupportedMessage =>

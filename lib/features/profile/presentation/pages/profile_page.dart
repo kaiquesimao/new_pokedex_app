@@ -131,6 +131,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     .read(notificationPreferencesProvider.notifier)
                     .setSupportAndReview(value: value),
               ),
+              onDailyReminderHourChanged: (hour) => _updateDailyReminderHour(
+                context,
+                ref,
+                hour: hour,
+              ),
+              onOpenNotificationSettings: () => unawaited(
+                ref.read(notificationEngineProvider).openSystemSettings(),
+              ),
               onToggleAppLanguage: () => _saveSetting(
                 context,
                 ref,
@@ -217,6 +225,18 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         // Best-effort scheduling update; preference stays persisted.
       }
     }
+    if (context.mounted) showProfileSuccessSnackbar(context);
+  }
+
+  static Future<void> _updateDailyReminderHour(
+    BuildContext context,
+    WidgetRef ref, {
+    required int hour,
+  }) async {
+    await ref
+        .read(notificationPreferencesProvider.notifier)
+        .setDailyReminderHour(hour);
+    await ref.read(notificationSchedulerProvider).reschedule();
     if (context.mounted) showProfileSuccessSnackbar(context);
   }
 
@@ -378,6 +398,8 @@ class const _SettingsSections({
   required final ValueChanged<bool> onToggleDailyGame,
   required final ValueChanged<bool> onToggleDiscovery,
   required final ValueChanged<bool> onToggleSupportReview,
+  required final ValueChanged<int> onDailyReminderHourChanged,
+  required final VoidCallback onOpenNotificationSettings,
   required final VoidCallback onToggleAppLanguage,
   required final VoidCallback onVersionTap,
   required final VoidCallback onTermsTap,
@@ -401,10 +423,10 @@ class const _SettingsSections({
         ? l10n.notificationsWebUnsupportedMessage
         : notificationPermissionGranted == false
         ? l10n.notificationsPermissionDeniedMessage
-        : l10n.notificationsQuietHoursNote(
+        : l10n.notificationsQuietHoursSplitNote(
             startHour,
             endHour,
-            NotificationSchedulePolicy.defaultWeeklyCap,
+            NotificationSchedulePolicy.defaultOtherWeeklyCap,
           );
 
     return Column(
@@ -419,6 +441,47 @@ class const _SettingsSections({
               value: notificationPreferences.dailyGameReminders,
               onChanged: onToggleDailyGame,
             ),
+            if (notificationsSupported &&
+                notificationPreferences.dailyGameReminders)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.notificationsDailyReminderTimeLabel,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: theme.colorScheme.onSurface.withValues(
+                          alpha: 0.75,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SegmentedButton<int>(
+                      segments: [
+                        for (final hour in dailyReminderHourPresets)
+                          ButtonSegment<int>(
+                            value: hour,
+                            label: Text(
+                              '${hour.toString().padLeft(2, '0')}:00',
+                            ),
+                          ),
+                      ],
+                      selected: {
+                        if (dailyReminderHourPresets.contains(
+                          notificationPreferences.dailyReminderHour,
+                        ))
+                          notificationPreferences.dailyReminderHour
+                        else
+                          19,
+                      },
+                      onSelectionChanged: (selection) =>
+                          onDailyReminderHourChanged(selection.first),
+                    ),
+                  ],
+                ),
+              ),
             _ToggleRow(
               label: l10n.notificationsDiscoveryLabel,
               subtitle: l10n.notificationsDiscoverySubtitle,
@@ -433,12 +496,32 @@ class const _SettingsSections({
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-              child: Text(
-                statusNote,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
-                  height: 1.35,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    statusNote,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
+                      height: 1.35,
+                    ),
+                  ),
+                  if (notificationsSupported &&
+                      notificationPermissionGranted == false) ...[
+                    const SizedBox(height: 8),
+                    TextButton.icon(
+                      key: const Key('notifications_open_settings_button'),
+                      onPressed: onOpenNotificationSettings,
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(0, 36),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      icon: const Icon(Icons.settings_outlined, size: 18),
+                      label: Text(l10n.notificationsOpenSettingsButton),
+                    ),
+                  ],
+                ],
               ),
             ),
           ],
