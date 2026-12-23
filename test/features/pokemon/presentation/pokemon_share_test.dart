@@ -495,5 +495,45 @@ void main() {
         findsNothing,
       );
     });
+
+    testWidgets(
+      'share and favorite buttons use transparent backgrounds',
+      (tester) async {
+        await pumpLocalizedApp(
+          tester,
+          locale: AppLocale.en,
+          child: Scaffold(
+            body: PokemonDetailHeader(
+              primaryType: PokemonType.electric,
+              headerColor: const Color(0xFFE5C531),
+              isFavorite: false,
+              onBack: () {},
+              onFavoriteTap: () {},
+              onShareTap: () {},
+              sprite: const Icon(Icons.catching_pokemon, size: 64),
+            ),
+          ),
+        );
+
+        final shareButton = tester.widget<IconButton>(
+          find.byKey(const Key('pokemon_detail_share_button')),
+        );
+        final favoriteButton = tester.widget<IconButton>(
+          find.ancestor(
+            of: find.byIcon(Icons.favorite_border),
+            matching: find.byType(IconButton),
+          ),
+        );
+
+        expect(
+          shareButton.style?.backgroundColor?.resolve(<WidgetState>{}),
+          Colors.transparent,
+        );
+        expect(
+          favoriteButton.style?.backgroundColor?.resolve(<WidgetState>{}),
+          Colors.transparent,
+        );
+      },
+    );
   });
 }
