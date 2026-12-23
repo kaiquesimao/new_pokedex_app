@@ -56,7 +56,18 @@ class GuessThePokemonLocalDataSource {
   }
 
   Future<DailyAttemptModel?> readDailyAttempt(String dateKey) async {
-    final map = _readDailyAttemptsMap();
+    return _readDailyAttemptForScope(dateKey, scopeKey);
+  }
+
+  /// Reads a daily attempt stored under the `'guest'` scope so it can be
+  /// synced automatically when a guest signs in on the same day.
+  Future<DailyAttemptModel?> readGuestDailyAttempt(String dateKey) async {
+    if (scopeKey == 'guest') return null;
+    return _readDailyAttemptForScope(dateKey, 'guest');
+  }
+
+  DailyAttemptModel? _readDailyAttemptForScope(String dateKey, String scope) {
+    final map = _readDailyAttemptsMap(scope);
     final raw = map[dateKey];
     if (raw is! Map<String, dynamic>) return null;
     try {
@@ -70,7 +81,7 @@ class GuessThePokemonLocalDataSource {
     String dateKey,
     DailyAttemptModel attempt,
   ) async {
-    final map = _readDailyAttemptsMap()..[dateKey] = attempt.toJson();
+    final map = _readDailyAttemptsMap(scopeKey)..[dateKey] = attempt.toJson();
     if (map.length > _maxStoredDailyAttempts) {
       final sortedKeys = map.keys.toList()..sort();
       final dropCount = sortedKeys.length - _maxStoredDailyAttempts;
@@ -81,8 +92,8 @@ class GuessThePokemonLocalDataSource {
     await _prefs.setString(_scopedKey(dailyAttemptsKey), jsonEncode(map));
   }
 
-  Map<String, dynamic> _readDailyAttemptsMap() {
-    final raw = _prefs.getString(_scopedKey(dailyAttemptsKey));
+  Map<String, dynamic> _readDailyAttemptsMap(String scope) {
+    final raw = _prefs.getString('$dailyAttemptsKey:$scope');
     if (raw == null) return <String, dynamic>{};
     try {
       final decoded = jsonDecode(raw);

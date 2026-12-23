@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/constants/pokemon_sprite_urls.dart';
 import 'package:pokedex_app/features/auth/presentation/providers/auth_provider.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/domain/repositories/guess_the_pokemon_repository.dart';
+import 'package:pokedex_app/features/guess_the_pokemon/domain/services/daily_challenge_share_formatter.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/presentation/pages/leaderboard_page.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/presentation/providers/daily_challenge_provider.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/presentation/widgets/game_option_button.dart';
@@ -12,9 +14,13 @@ import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_sprite_image.dart';
 import 'package:pokedex_app/shared/widgets/responsive_content_frame.dart';
 import 'package:pokedex_app/shared/widgets/safe_page_body.dart';
+import 'package:share_plus/share_plus.dart';
 
 /// Full-screen route for playing or reviewing today's daily challenge.
-class const DailyChallengeDialog({super.key}) extends ConsumerWidget {
+class const DailyChallengeDialog({
+  super.key,
+  final Future<void> Function(String text)? onShareResult,
+}) extends ConsumerWidget {
   static Future<void> open(BuildContext context) {
     return Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
@@ -253,9 +259,35 @@ class const DailyChallengeDialog({super.key}) extends ConsumerWidget {
           ],
           if (showReveal) ...[
             const SizedBox(height: 24),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(l10n.dailyChallengeDoneButton),
+            FilledButton.icon(
+              key: const Key('daily_challenge_share_button'),
+              onPressed: () {
+                final text = buildDailyChallengeShareText(
+                  status: status,
+                  l10n: l10n,
+                );
+                final shareFn = onShareResult;
+                if (shareFn != null) {
+                  unawaited(shareFn(text));
+                } else {
+                  unawaited(SharePlus.instance.share(ShareParams(text: text)));
+                }
+              },
+              icon: const Icon(Icons.share_rounded),
+              label: Text(l10n.dailyChallengeShareButton),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              key: const Key('daily_challenge_view_entry_button'),
+              onPressed: () {
+                final pokemonId = attempt.correctPokemonId;
+                Navigator.of(context).pop();
+                unawaited(context.push('/pokemon/$pokemonId'));
+              },
+              icon: const Icon(Icons.catching_pokemon),
+              label: Text(
+                l10n.dailyChallengeViewEntryButton(attempt.correctPokemonName),
+              ),
             ),
             const SizedBox(height: 10),
             OutlinedButton.icon(
@@ -270,6 +302,11 @@ class const DailyChallengeDialog({super.key}) extends ConsumerWidget {
               },
               icon: const Icon(Icons.local_fire_department_rounded),
               label: Text(l10n.dailyChallengeViewLeaderboardButton),
+            ),
+            const SizedBox(height: 6),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.dailyChallengeDoneButton),
             ),
           ],
         ],

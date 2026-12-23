@@ -3059,6 +3059,30 @@ abstract class AppLocalizations {
   /// **'Done'**
   String get dailyChallengeDoneButton;
 
+  /// No description provided for @dailyChallengeShareButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Share result'**
+  String get dailyChallengeShareButton;
+
+  /// No description provided for @dailyChallengeShareWin.
+  ///
+  /// In en, this message translates to:
+  /// **'PokeData Daily Challenge ({date}) · Got it! ✅ · 🔥 {streak}d streak\n{url}'**
+  String dailyChallengeShareWin(String date, int streak, String url);
+
+  /// No description provided for @dailyChallengeShareLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'PokeData Daily Challenge ({date}) · Missed today ❌\n{url}'**
+  String dailyChallengeShareLoss(String date, String url);
+
+  /// No description provided for @dailyChallengeViewEntryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'View {name}\'s Pokédex'**
+  String dailyChallengeViewEntryButton(String name);
+
   /// No description provided for @dailyChallengeViewLeaderboardButton.
   ///
   /// In en, this message translates to:

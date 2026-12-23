@@ -44,6 +44,25 @@ class GuessThePokemonRepositoryImpl implements GuessThePokemonRepository {
     try {
       final status = await _remote.getDailyChallenge(dateKey: dateKey);
       if (_signedIn) {
+        if (!status.alreadyPlayed) {
+          final guestAttempt = await _local.readGuestDailyAttempt(dateKey);
+          if (guestAttempt != null) {
+            try {
+              final synced = await _remote.submitDailyAnswer(
+                dateKey: dateKey,
+                optionId: guestAttempt.selectedOptionId,
+              );
+              final syncedAttempt = synced.attempt;
+              if (syncedAttempt != null) {
+                await _local.saveDailyAttempt(dateKey, syncedAttempt);
+              }
+              await _local.saveDailyStreak(synced.streak);
+              return synced;
+            } on Object {
+              // Best-effort sync; keep returning remote status if sync fails.
+            }
+          }
+        }
         final remoteAttempt = status.attempt;
         if (remoteAttempt != null) {
           await _local.saveDailyAttempt(dateKey, remoteAttempt);

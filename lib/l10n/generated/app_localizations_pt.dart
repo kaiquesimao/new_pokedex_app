@@ -1670,6 +1670,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dailyChallengeDoneButton => 'Concluir';
 
   @override
+  String get dailyChallengeShareButton => 'Compartilhar resultado';
+
+  @override
+  String dailyChallengeShareWin(String date, int streak, String url) {
+    return 'PokeData Desafio Diário ($date) · Acertei! ✅ · 🔥 ${streak}d de sequência\n$url';
+  }
+
+  @override
+  String dailyChallengeShareLoss(String date, String url) {
+    return 'PokeData Desafio Diário ($date) · Não foi dessa vez ❌\n$url';
+  }
+
+  @override
+  String dailyChallengeViewEntryButton(String name) {
+    return 'Ver ficha de $name';
+  }
+
+  @override
   String get dailyChallengeViewLeaderboardButton => 'Ver ranking de sequência';
 
   @override

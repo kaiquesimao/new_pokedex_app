@@ -780,6 +780,28 @@
     }
   },
   "dailyChallengeDoneButton": "Concluir",
+  "dailyChallengeShareButton": "Compartilhar resultado",
+  "dailyChallengeShareWin": "PokeData Desafio Diário ({date}) · Acertei! ✅ · 🔥 {streak}d de sequência\n{url}",
+  "@dailyChallengeShareWin": {
+    "placeholders": {
+      "date": { "type": "String" },
+      "streak": { "type": "int" },
+      "url": { "type": "String" }
+    }
+  },
+  "dailyChallengeShareLoss": "PokeData Desafio Diário ({date}) · Não foi dessa vez ❌\n{url}",
+  "@dailyChallengeShareLoss": {
+    "placeholders": {
+      "date": { "type": "String" },
+      "url": { "type": "String" }
+    }
+  },
+  "dailyChallengeViewEntryButton": "Ver ficha de {name}",
+  "@dailyChallengeViewEntryButton": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "dailyChallengeViewLeaderboardButton": "Ver ranking de sequência",
   "dailyChallengeSignInHint": "Entre para sincronizar sua sequência e entrar no ranking.",
   "dailyChallengeLoadError": "Não foi possível carregar o desafio de hoje.",

@@ -811,6 +811,28 @@
     }
   },
   "dailyChallengeDoneButton": "Done",
+  "dailyChallengeShareButton": "Share result",
+  "dailyChallengeShareWin": "PokeData Daily Challenge ({date}) · Got it! ✅ · 🔥 {streak}d streak\n{url}",
+  "@dailyChallengeShareWin": {
+    "placeholders": {
+      "date": { "type": "String" },
+      "streak": { "type": "int" },
+      "url": { "type": "String" }
+    }
+  },
+  "dailyChallengeShareLoss": "PokeData Daily Challenge ({date}) · Missed today ❌\n{url}",
+  "@dailyChallengeShareLoss": {
+    "placeholders": {
+      "date": { "type": "String" },
+      "url": { "type": "String" }
+    }
+  },
+  "dailyChallengeViewEntryButton": "View {name}'s Pokédex",
+  "@dailyChallengeViewEntryButton": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "dailyChallengeViewLeaderboardButton": "View streak leaderboard",
   "dailyChallengeSignInHint": "Sign in to sync your streak and join the leaderboard.",
   "dailyChallengeLoadError": "Could not load today's challenge.",
