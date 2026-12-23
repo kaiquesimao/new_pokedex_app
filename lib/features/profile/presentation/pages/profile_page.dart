@@ -12,6 +12,9 @@ import 'package:pokedex_app/features/auth/presentation/providers/auth_provider.d
 import 'package:pokedex_app/features/auth/presentation/widgets/auth_hub_action_frame.dart';
 import 'package:pokedex_app/features/home_tutorial/domain/home_tutorial_step.dart';
 import 'package:pokedex_app/features/home_tutorial/presentation/widgets/home_tutorial_target.dart';
+import 'package:pokedex_app/features/notifications/domain/notification_preferences.dart';
+import 'package:pokedex_app/features/notifications/domain/notification_schedule_policy.dart';
+import 'package:pokedex_app/features/notifications/presentation/notification_providers.dart';
 import 'package:pokedex_app/features/profile/domain/entities/profile_settings.dart';
 import 'package:pokedex_app/features/profile/presentation/providers/profile_settings_provider.dart';
 import 'package:pokedex_app/features/reviews/presentation/providers/app_review_provider.dart';
@@ -48,6 +51,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
     final settings = ref.watch(profileSettingsProvider);
+    final notificationPrefs = ref.watch(notificationPreferencesProvider);
+    final notificationsSupported = ref
+        .watch(notificationEngineProvider)
+        .isSupported;
+    final permissionAsync = ref.watch(notificationPermissionGrantedProvider);
     final packageInfo = ref.watch(packageInfoProvider);
     final showPlayStore = ref.watch(canOfferPlayStoreProvider);
     final l10n = AppLocalizations.of(context);
@@ -92,21 +100,36 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             const SizedBox(height: 24),
             _SettingsSections(
               settings: settings,
+              notificationPreferences: notificationPrefs,
+              notificationsSupported: notificationsSupported,
+              notificationPermissionGranted: notificationsSupported
+                  ? permissionAsync.value
+                  : null,
               versionLabel: versionLabel,
               showPlayStore: showPlayStore,
-              onToggleNotifyNew: (value) => _saveSetting(
+              onToggleDailyGame: (value) => _toggleNotificationCategory(
                 context,
                 ref,
-                () => ref
-                    .read(profileSettingsProvider.notifier)
-                    .setNotifyNewPokemon(value: value),
+                enable: value,
+                save: () => ref
+                    .read(notificationPreferencesProvider.notifier)
+                    .setDailyGameReminders(value: value),
               ),
-              onToggleNotifyUpdates: (value) => _saveSetting(
+              onToggleDiscovery: (value) => _toggleNotificationCategory(
                 context,
                 ref,
-                () => ref
-                    .read(profileSettingsProvider.notifier)
-                    .setNotifyAppUpdates(value: value),
+                enable: value,
+                save: () => ref
+                    .read(notificationPreferencesProvider.notifier)
+                    .setDiscoveryAndReengagement(value: value),
+              ),
+              onToggleSupportReview: (value) => _toggleNotificationCategory(
+                context,
+                ref,
+                enable: value,
+                save: () => ref
+                    .read(notificationPreferencesProvider.notifier)
+                    .setSupportAndReview(value: value),
               ),
               onToggleAppLanguage: () => _saveSetting(
                 context,
@@ -167,6 +190,34 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         ),
       );
     }
+  }
+
+  static Future<void> _toggleNotificationCategory(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool enable,
+    required Future<void> Function() save,
+  }) async {
+    await save();
+    final engine = ref.read(notificationEngineProvider);
+    if (engine.isSupported) {
+      try {
+        final scheduler = ref.read(notificationSchedulerProvider);
+        if (enable) {
+          final granted = await engine.isPermissionGranted();
+          if (!granted) {
+            await scheduler.requestPermissionAndReschedule();
+          } else {
+            await scheduler.reschedule();
+          }
+        } else {
+          await scheduler.reschedule();
+        }
+      } on Object {
+        // Best-effort scheduling update; preference stays persisted.
+      }
+    }
+    if (context.mounted) showProfileSuccessSnackbar(context);
   }
 
   static Future<void> _saveSetting(
@@ -319,10 +370,14 @@ class const _SupportProjectSection({
 
 class const _SettingsSections({
   required final ProfileSettings settings,
+  required final NotificationPreferences notificationPreferences,
+  required final bool notificationsSupported,
+  required final bool? notificationPermissionGranted,
   required final String versionLabel,
   required final bool showPlayStore,
-  required final ValueChanged<bool> onToggleNotifyNew,
-  required final ValueChanged<bool> onToggleNotifyUpdates,
+  required final ValueChanged<bool> onToggleDailyGame,
+  required final ValueChanged<bool> onToggleDiscovery,
+  required final ValueChanged<bool> onToggleSupportReview,
   required final VoidCallback onToggleAppLanguage,
   required final VoidCallback onVersionTap,
   required final VoidCallback onTermsTap,
@@ -334,6 +389,23 @@ class const _SettingsSections({
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final startHour = notificationPreferences.quietHoursStartHour
+        .toString()
+        .padLeft(2, '0');
+    final endHour = notificationPreferences.quietHoursEndHour
+        .toString()
+        .padLeft(2, '0');
+
+    final statusNote = !notificationsSupported
+        ? l10n.notificationsWebUnsupportedMessage
+        : notificationPermissionGranted == false
+        ? l10n.notificationsPermissionDeniedMessage
+        : l10n.notificationsQuietHoursNote(
+            startHour,
+            endHour,
+            NotificationSchedulePolicy.defaultWeeklyCap,
+          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -342,14 +414,32 @@ class const _SettingsSections({
           title: l10n.profileNotificationsTitle,
           children: [
             _ToggleRow(
-              label: l10n.profileNotifyNewPokemon,
-              value: settings.notifyNewPokemon,
-              onChanged: onToggleNotifyNew,
+              label: l10n.notificationsDailyGameLabel,
+              subtitle: l10n.notificationsDailyGameSubtitle,
+              value: notificationPreferences.dailyGameReminders,
+              onChanged: onToggleDailyGame,
             ),
             _ToggleRow(
-              label: l10n.profileNotifyAppUpdates,
-              value: settings.notifyAppUpdates,
-              onChanged: onToggleNotifyUpdates,
+              label: l10n.notificationsDiscoveryLabel,
+              subtitle: l10n.notificationsDiscoverySubtitle,
+              value: notificationPreferences.discoveryAndReengagement,
+              onChanged: onToggleDiscovery,
+            ),
+            _ToggleRow(
+              label: l10n.notificationsSupportLabel,
+              subtitle: l10n.notificationsSupportSubtitle,
+              value: notificationPreferences.supportAndReview,
+              onChanged: onToggleSupportReview,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              child: Text(
+                statusNote,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
+                  height: 1.35,
+                ),
+              ),
             ),
           ],
         ),
@@ -457,11 +547,13 @@ class const _ToggleRow({
   required final String label,
   required final bool value,
   required final ValueChanged<bool> onChanged,
+  final String? subtitle,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SwitchListTile(
       title: Text(label),
+      subtitle: subtitle == null ? null : Text(subtitle!),
       value: value,
       onChanged: onChanged,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),

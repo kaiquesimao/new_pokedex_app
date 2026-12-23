@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/locale/app_locale.dart';
+import 'package:pokedex_app/features/notifications/domain/notification_preferences.dart';
+import 'package:pokedex_app/features/notifications/presentation/notification_providers.dart';
 import 'package:pokedex_app/features/profile/domain/entities/profile_settings.dart';
 import 'package:pokedex_app/features/profile/presentation/providers/profile_settings_provider.dart';
 import 'package:pokedex_app/l10n/app_localization_delegates.dart';
@@ -13,6 +15,7 @@ Future<void> pumpLocalizedApp(
   required Widget child,
   AppLocale locale = AppLocale.pt,
   List<Override> overrides = const [],
+  bool overrideNotificationPreferences = true,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -20,6 +23,10 @@ Future<void> pumpLocalizedApp(
         profileSettingsProvider.overrideWithBuild(
           (ref, notifier) => ProfileSettings(appLanguage: locale.tag),
         ),
+        if (overrideNotificationPreferences)
+          notificationPreferencesProvider.overrideWithBuild(
+            (ref, notifier) => const NotificationPreferences(),
+          ),
         ...overrides,
       ],
       child: MaterialApp(
