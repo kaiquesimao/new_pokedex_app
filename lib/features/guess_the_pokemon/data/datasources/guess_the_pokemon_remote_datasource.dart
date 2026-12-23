@@ -1,5 +1,6 @@
 import 'package:pokedex_app/core/network/guess_the_pokemon_api_client.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/data/models/game_api_models.dart';
+import 'package:pokedex_app/features/guess_the_pokemon/domain/entities/daily_challenge.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/domain/repositories/guess_the_pokemon_repository.dart';
 
 class GuessThePokemonRemoteDataSource {
@@ -31,11 +32,38 @@ class GuessThePokemonRemoteDataSource {
     String? cursor,
   }) async {
     return _guard(() async {
+      final scopeValue = switch (scope) {
+        LeaderboardScope.general => 'global',
+        LeaderboardScope.weekly => 'weekly',
+        LeaderboardScope.dailyStreak => 'daily_streak',
+      };
       final json = await _client.getLeaderboard(
-        scope: scope == LeaderboardScope.general ? 'global' : 'weekly',
+        scope: scopeValue,
         cursor: cursor,
       );
       return LeaderboardPageModel.fromJson(json);
+    });
+  }
+
+  Future<DailyChallengeStatusModel> getDailyChallenge({
+    required String dateKey,
+  }) async {
+    return _guard(() async {
+      final json = await _client.getDailyChallenge(dateKey: dateKey);
+      return DailyChallengeStatusModel.fromJson(json);
+    });
+  }
+
+  Future<DailyChallengeStatusModel> submitDailyAnswer({
+    required String dateKey,
+    required int optionId,
+  }) async {
+    return _guard(() async {
+      final json = await _client.submitDailyAnswer(
+        dateKey: dateKey,
+        optionId: optionId,
+      );
+      return DailyChallengeStatusModel.fromJson(json);
     });
   }
 

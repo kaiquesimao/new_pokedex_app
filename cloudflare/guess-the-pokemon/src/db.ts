@@ -73,12 +73,13 @@ export interface LeaderboardEntry extends PublicProfile {
   rank: number;
   score: number;
   achievedAt: string;
+  bestStreak?: number;
   userId?: string;
   isCurrentUser?: boolean;
 }
 
 export interface LeaderboardInput {
-  scope: 'weekly' | 'global';
+  scope: 'weekly' | 'global' | 'daily_streak';
   weekKey?: string;
   limit?: number;
   cursor?: LeaderboardCursor;
@@ -90,6 +91,7 @@ export interface LeaderboardCursor {
   score: number;
   achievedAt: string;
   userId: string;
+  bestStreak?: number;
 }
 
 interface SessionRow {
@@ -109,6 +111,7 @@ interface LeaderboardRow {
   user_id: string;
   score: number;
   achieved_at: string;
+  best_streak?: number;
   display_name: string | null;
   avatar_url: string | null;
   is_anonymous: number;
@@ -356,10 +359,13 @@ export async function getLeaderboard(
   db: D1Binding,
   input: LeaderboardInput,
 ): Promise<LeaderboardEntry[]> {
-  if (input.scope !== 'weekly' && input.scope !== 'global') {
+  if (input.scope !== 'weekly' && input.scope !== 'global' && input.scope !== 'daily_streak') {
     throw new Error('Invalid leaderboard scope');
   }
   const limit = Math.max(1, Math.min(input.limit ?? 50, 100));
+  if (input.scope === 'daily_streak') {
+    return getDailyStreakLeaderboard(db, input, limit);
+  }
   const table = input.scope === 'weekly' ? 'weekly_records' : 'global_records';
   const baseConditions = ['1 = 1'];
   const baseValues: unknown[] = [];
@@ -405,6 +411,80 @@ export async function getLeaderboard(
   return rows.results.map((row, index) => ({
     rank: rankOffset + index + 1,
     score: row.score,
+    achievedAt: row.achieved_at,
+    displayName: row.is_anonymous ? 'Treinador anonimo' : row.display_name ?? 'Treinador',
+    avatarUrl: row.is_anonymous ? null : row.avatar_url,
+    anonymous: Boolean(row.is_anonymous),
+    ...(input.currentUserId || input.includeCursorUserId ? {
+      userId: row.user_id,
+      ...(input.currentUserId ? { isCurrentUser: row.user_id === input.currentUserId } : {}),
+    } : {}),
+  }));
+}
+
+async function getDailyStreakLeaderboard(
+  db: D1Binding,
+  input: LeaderboardInput,
+  limit: number,
+): Promise<LeaderboardEntry[]> {
+  const baseConditions = ['records.current_streak > 0'];
+  const baseValues: unknown[] = [];
+  let rankOffset = 0;
+
+  if (input.cursor) {
+    const cursorTimestamp = canonicalUtcTimestamp(input.cursor.achievedAt);
+    const cursorBestStreak = input.cursor.bestStreak ?? 0;
+    const before = await db.prepare(`
+      SELECT COUNT(*) AS count
+      FROM daily_streaks AS records
+      WHERE ${baseConditions.join(' AND ')}
+        AND (records.current_streak > ?1
+          OR (records.current_streak = ?1
+            AND (records.best_streak > ?2
+              OR (records.best_streak = ?2
+                AND (records.updated_at < ?3
+                  OR (records.updated_at = ?3
+                    AND records.user_id <= ?4))))))
+    `).bind(input.cursor.score, cursorBestStreak, cursorTimestamp, input.cursor.userId).first<{ count: number }>();
+    rankOffset = before?.count ?? 0;
+  }
+
+  const conditions = [...baseConditions];
+  const values = [...baseValues];
+  if (input.cursor) {
+    const cursorTimestamp = canonicalUtcTimestamp(input.cursor.achievedAt);
+    const cursorBestStreak = input.cursor.bestStreak ?? 0;
+    conditions.push(`(records.current_streak < ?${values.length + 1}
+      OR (records.current_streak = ?${values.length + 1}
+        AND (records.best_streak < ?${values.length + 2}
+          OR (records.best_streak = ?${values.length + 2}
+            AND (records.updated_at > ?${values.length + 3}
+              OR (records.updated_at = ?${values.length + 3}
+                AND records.user_id > ?${values.length + 4}))))))`);
+    values.push(input.cursor.score, cursorBestStreak, cursorTimestamp, input.cursor.userId);
+  }
+  values.push(limit);
+  const limitParameter = `?${values.length}`;
+
+  const rows = await db.prepare(`
+    SELECT records.user_id,
+      records.current_streak AS score,
+      records.best_streak,
+      records.updated_at AS achieved_at,
+      profile.display_name,
+      profile.avatar_url,
+      profile.is_anonymous
+    FROM daily_streaks AS records
+    JOIN public_players AS profile ON profile.user_id = records.user_id
+    WHERE ${conditions.join(' AND ')}
+    ORDER BY records.current_streak DESC, records.best_streak DESC, records.updated_at ASC, records.user_id ASC
+    LIMIT ${limitParameter}
+  `).bind(...values).all<LeaderboardRow>();
+
+  return rows.results.map((row, index) => ({
+    rank: rankOffset + index + 1,
+    score: row.score,
+    bestStreak: row.best_streak ?? 0,
     achievedAt: row.achieved_at,
     displayName: row.is_anonymous ? 'Treinador anonimo' : row.display_name ?? 'Treinador',
     avatarUrl: row.is_anonymous ? null : row.avatar_url,

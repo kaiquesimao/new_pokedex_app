@@ -65,6 +65,60 @@ export function chooseRound(
   };
 }
 
+/**
+ * Deterministically selects the daily challenge puzzle for `dateKey` across
+ * the FULL catalog sorted by ascending `id` (not filtered by difficulty).
+ *
+ * Uses seed `pokedata:daily-quiz:${dateKey}` — intentionally distinct from
+ * Home's `pokedata:potd:${dateKey}` so the daily quiz never spoils Pokémon of
+ * the Day.
+ *
+ * Algorithm (must match Dart's `daily_challenge_picker.dart` 100%):
+ * 1. Hash seed string with FNV-1a 32-bit over UTF-16 code units (`charCodeAt`),
+ *    offset basis `2166136261` (`0x811c9dc5`), prime `16777619` (`0x01000193`).
+ *    Unsigned 32-bit result; if `0`, replace with `0x9e3779b9`.
+ * 2. Mulberry32 PRNG:
+ *    - `state = (state + 0x6d2b79f5) | 0` (32-bit wrapping)
+ *    - `t = Math.imul(state ^ (state >>> 15), 1 | state)`
+ *    - `t = (t ^ (t + Math.imul(t ^ (t >>> 7), 61 | t))) | 0`
+ *    - output `((t ^ (t >>> 14)) >>> 0) / 4294967296`
+ * 3. Sort catalog entries by `id` ascending.
+ * 4. Fisher-Yates shuffle the sorted list with `random` (`i = len-1 .. 1`,
+ *    `j = Math.floor(random() * (i + 1))`, swap `i` and `j`).
+ * 5. Take the first 4 entries (`selected = shuffled.slice(0, 4)`).
+ * 6. Pick target index `Math.floor(random() * 4)`.
+ * 7. Map selected entries with `isTarget = (entry.id === target.id)` and
+ *    Fisher-Yates shuffle them with the same `random` instance.
+ */
+export function chooseDailyChallenge(
+  dateKey: string,
+  catalog: readonly CatalogEntry[] = CATALOG,
+): RoundSelection {
+  if (!dateKey || dateKey.trim() !== dateKey) {
+    throw new Error('Daily challenge dateKey must be non-empty');
+  }
+
+  const candidates = [...catalog].sort((left, right) => left.id - right.id);
+  if (candidates.length < 4) {
+    throw new Error('Catalog must contain at least four entries for daily challenge');
+  }
+
+  const random = seededRandom(`pokedata:daily-quiz:${dateKey}`);
+  const shuffled = shuffle(candidates, random);
+  const selected = shuffled.slice(0, 4);
+  const targetIndex = Math.floor(random() * selected.length);
+  const target = selected[targetIndex];
+
+  return {
+    difficulty: target.difficulty,
+    target,
+    options: shuffle(
+      selected.map((entry) => ({ ...entry, isTarget: entry.id === target.id })),
+      random,
+    ),
+  };
+}
+
 function difficultyForRound(round: number): Difficulty {
   return DIFFICULTY_BANDS[Math.min(Math.floor(round / 5), 2)].id;
 }

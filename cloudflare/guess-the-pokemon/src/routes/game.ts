@@ -33,7 +33,8 @@ export function createGameApp(options: GameRouteOptions = {}) {
 
   app.onError(handleError);
   app.notFound(handleNotFound);
-  app.use('*', requireAuth(verifyToken));
+  app.use('/sessions', requireAuth(verifyToken));
+  app.use('/sessions/*', requireAuth(verifyToken));
 
   app.post('/sessions', requireEmptyBody(), async (c) => {
     const userId = c.get('userId');

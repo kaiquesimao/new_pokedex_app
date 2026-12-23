@@ -1599,6 +1599,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get leaderboardWeeklyTab => 'Esta semana';
 
   @override
+  String get leaderboardDailyStreakTab => 'Sequência';
+
+  @override
+  String leaderboardStreakDays(int count) {
+    return '${count}d';
+  }
+
+  @override
+  String leaderboardBestStreakSubtitle(int count) {
+    return 'Recorde: ${count}d';
+  }
+
+  @override
   String get leaderboardCurrentUser => 'Você';
 
   @override
@@ -1619,6 +1632,88 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get leaderboardSignInGuidance =>
       'Entre para publicar sua pontuação e aparecer com seu nome de treinador.';
+
+  @override
+  String get dailyChallengeTitle => 'Desafio diário';
+
+  @override
+  String get dailyChallengeSubtitle => 'Um Pokémon por dia para todos';
+
+  @override
+  String get dailyChallengePlayButton => 'Jogar desafio diário';
+
+  @override
+  String get dailyChallengePlayedBadge => 'Concluído hoje';
+
+  @override
+  String get dailyChallengeWinBadge => 'Acertou!';
+
+  @override
+  String get dailyChallengeLossBadge => 'Não foi hoje';
+
+  @override
+  String dailyChallengeStreakShort(int count) {
+    return '${count}d';
+  }
+
+  @override
+  String dailyChallengeBestStreak(int count) {
+    return 'Recorde: ${count}d';
+  }
+
+  @override
+  String dailyChallengeNextIn(String time) {
+    return 'Próximo em $time';
+  }
+
+  @override
+  String get dailyChallengeDoneButton => 'Concluir';
+
+  @override
+  String get dailyChallengeShareButton => 'Compartilhar resultado';
+
+  @override
+  String get dailyChallengeShareCopied => 'Resultado copiado!';
+
+  @override
+  String dailyChallengeShareWin(String date, int streak, String url) {
+    return 'PokeData Desafio Diário ($date) · Acertei! ✅ · 🔥 ${streak}d de sequência\n$url';
+  }
+
+  @override
+  String dailyChallengeShareLoss(String date, String url) {
+    return 'PokeData Desafio Diário ($date) · Não foi dessa vez ❌\n$url';
+  }
+
+  @override
+  String dailyChallengeViewEntryButton(String name) {
+    return 'Ver ficha de $name';
+  }
+
+  @override
+  String get dailyChallengeViewLeaderboardButton => 'Ver ranking de sequência';
+
+  @override
+  String get dailyChallengeSignInHint =>
+      'Entre para sincronizar sua sequência e entrar no ranking.';
+
+  @override
+  String get dailyChallengeLoadError =>
+      'Não foi possível carregar o desafio de hoje.';
+
+  @override
+  String get dailyChallengeSubmitError =>
+      'Não foi possível enviar sua resposta.';
+
+  @override
+  String dailyChallengeCurrentStreakResult(int count) {
+    return 'Sequência atual: ${count}d';
+  }
+
+  @override
+  String dailyChallengeTotalWins(int count) {
+    return 'Vitórias totais: $count';
+  }
 
   @override
   String get whatsNewTitle => 'O que há de novo';

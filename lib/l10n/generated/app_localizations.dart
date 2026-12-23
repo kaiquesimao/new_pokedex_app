@@ -2939,6 +2939,24 @@ abstract class AppLocalizations {
   /// **'This week'**
   String get leaderboardWeeklyTab;
 
+  /// No description provided for @leaderboardDailyStreakTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak'**
+  String get leaderboardDailyStreakTab;
+
+  /// No description provided for @leaderboardStreakDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}d'**
+  String leaderboardStreakDays(int count);
+
+  /// No description provided for @leaderboardBestStreakSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Best: {count}d'**
+  String leaderboardBestStreakSubtitle(int count);
+
   /// No description provided for @leaderboardCurrentUser.
   ///
   /// In en, this message translates to:
@@ -2980,6 +2998,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in to publish your score and appear with your trainer name.'**
   String get leaderboardSignInGuidance;
+
+  /// No description provided for @dailyChallengeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Challenge'**
+  String get dailyChallengeTitle;
+
+  /// No description provided for @dailyChallengeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One Pokémon per day for everyone'**
+  String get dailyChallengeSubtitle;
+
+  /// No description provided for @dailyChallengePlayButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Play daily challenge'**
+  String get dailyChallengePlayButton;
+
+  /// No description provided for @dailyChallengePlayedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Done today'**
+  String get dailyChallengePlayedBadge;
+
+  /// No description provided for @dailyChallengeWinBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'You got it!'**
+  String get dailyChallengeWinBadge;
+
+  /// No description provided for @dailyChallengeLossBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed today'**
+  String get dailyChallengeLossBadge;
+
+  /// No description provided for @dailyChallengeStreakShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}d'**
+  String dailyChallengeStreakShort(int count);
+
+  /// No description provided for @dailyChallengeBestStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Best: {count}d'**
+  String dailyChallengeBestStreak(int count);
+
+  /// No description provided for @dailyChallengeNextIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Next in {time}'**
+  String dailyChallengeNextIn(String time);
+
+  /// No description provided for @dailyChallengeDoneButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get dailyChallengeDoneButton;
+
+  /// No description provided for @dailyChallengeShareButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Share result'**
+  String get dailyChallengeShareButton;
+
+  /// No description provided for @dailyChallengeShareCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Result copied!'**
+  String get dailyChallengeShareCopied;
+
+  /// No description provided for @dailyChallengeShareWin.
+  ///
+  /// In en, this message translates to:
+  /// **'PokeData Daily Challenge ({date}) · Got it! ✅ · 🔥 {streak}d streak\n{url}'**
+  String dailyChallengeShareWin(String date, int streak, String url);
+
+  /// No description provided for @dailyChallengeShareLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'PokeData Daily Challenge ({date}) · Missed today ❌\n{url}'**
+  String dailyChallengeShareLoss(String date, String url);
+
+  /// No description provided for @dailyChallengeViewEntryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'View {name}\'s Pokédex'**
+  String dailyChallengeViewEntryButton(String name);
+
+  /// No description provided for @dailyChallengeViewLeaderboardButton.
+  ///
+  /// In en, this message translates to:
+  /// **'View streak leaderboard'**
+  String get dailyChallengeViewLeaderboardButton;
+
+  /// No description provided for @dailyChallengeSignInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to sync your streak and join the leaderboard.'**
+  String get dailyChallengeSignInHint;
+
+  /// No description provided for @dailyChallengeLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load today\'s challenge.'**
+  String get dailyChallengeLoadError;
+
+  /// No description provided for @dailyChallengeSubmitError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not submit your answer.'**
+  String get dailyChallengeSubmitError;
+
+  /// No description provided for @dailyChallengeCurrentStreakResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Current streak: {count}d'**
+  String dailyChallengeCurrentStreakResult(int count);
+
+  /// No description provided for @dailyChallengeTotalWins.
+  ///
+  /// In en, this message translates to:
+  /// **'Total wins: {count}'**
+  String dailyChallengeTotalWins(int count);
 
   /// No description provided for @whatsNewTitle.
   ///

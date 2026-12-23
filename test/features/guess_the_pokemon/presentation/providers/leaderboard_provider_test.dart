@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pokedex_app/core/providers/core_providers.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/data/models/game_api_models.dart';
+import 'package:pokedex_app/features/guess_the_pokemon/domain/entities/daily_challenge.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/domain/entities/game_catalog_entry.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/domain/repositories/guess_the_pokemon_repository.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/presentation/providers/leaderboard_provider.dart';
@@ -143,6 +144,16 @@ class _FakeLeaderboardRepository implements GuessThePokemonRepository {
     cursors.add(cursor);
     return requests[index++]();
   }
+
+  @override
+  Future<DailyChallengeStatusModel> getDailyChallenge(String dateKey) =>
+      throw UnimplementedError();
+
+  @override
+  Future<DailyChallengeStatusModel> submitDailyAnswer({
+    required String dateKey,
+    required int optionId,
+  }) => throw UnimplementedError();
 
   @override
   Future<GameSessionModel> startSession() => throw UnimplementedError();

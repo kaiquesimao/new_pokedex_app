@@ -7,6 +7,8 @@ class const LeaderboardEntryTile({
   required final int score,
   required final bool isCurrentUser,
   super.key,
+  final bool isStreakScope = false,
+  final int? bestStreak,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -16,13 +18,18 @@ class const LeaderboardEntryTile({
     final name = playerName.trim().isEmpty
         ? l10n.leaderboardAnonymousTrainer
         : playerName;
-    final scoreLabel = l10n.gameScore(score);
+    final scoreLabel = isStreakScope
+        ? l10n.leaderboardStreakDays(score)
+        : l10n.gameScore(score);
     // Current user uses brand blue fill → white ink; others sit on dark surface → blue accents.
     final nameColor = isCurrentUser ? colors.onPrimary : colors.onSurface;
     final scoreColor = isCurrentUser ? colors.onPrimary : colors.primary;
     final badgeColor = isCurrentUser
         ? colors.onPrimary.withValues(alpha: 0.85)
         : colors.primary;
+    final subtitleColor = isCurrentUser
+        ? colors.onPrimary.withValues(alpha: 0.8)
+        : colors.onSurfaceVariant;
 
     return Semantics(
       label: '$rank. $name, $scoreLabel',
@@ -46,43 +53,79 @@ class const LeaderboardEntryTile({
               ),
             ),
             Expanded(
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Flexible(
-                    child: Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: isCurrentUser
-                            ? FontWeight.w800
-                            : FontWeight.w600,
-                        color: nameColor,
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: isCurrentUser
+                                ? FontWeight.w800
+                                : FontWeight.w600,
+                            color: nameColor,
+                          ),
+                        ),
                       ),
-                    ),
+                      if (isCurrentUser) ...[
+                        const SizedBox(width: 8),
+                        Text(
+                          l10n.leaderboardCurrentUser,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: badgeColor,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                  if (isCurrentUser) ...[
-                    const SizedBox(width: 8),
+                  if (isStreakScope && (bestStreak ?? 0) > 0)
                     Text(
-                      l10n.leaderboardCurrentUser,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: badgeColor,
-                        fontWeight: FontWeight.w700,
+                      l10n.leaderboardBestStreakSubtitle(bestStreak!),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: subtitleColor,
                       ),
                     ),
-                  ],
                 ],
               ),
             ),
             const SizedBox(width: 12),
-            Text(
-              scoreLabel,
-              softWrap: false,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: scoreColor,
+            if (isStreakScope)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.local_fire_department_rounded,
+                    size: 16,
+                    color: isCurrentUser
+                        ? colors.onPrimary
+                        : const Color(0xFFEF6C00),
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    scoreLabel,
+                    softWrap: false,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: scoreColor,
+                    ),
+                  ),
+                ],
+              )
+            else
+              Text(
+                scoreLabel,
+                softWrap: false,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: scoreColor,
+                ),
               ),
-            ),
           ],
         ),
       ),

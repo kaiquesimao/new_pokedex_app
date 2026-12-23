@@ -4,6 +4,7 @@ import { chooseRound } from './catalog';
 import { HttpError } from './http';
 import { corsMiddleware } from './middleware/cors';
 import { handleError, handleNotFound } from './middleware/errors';
+import { createDailyApp } from './routes/daily';
 import { createGameApp, createGameRouter } from './routes/game';
 import { createLeaderboardApp, createLeaderboardRouter } from './routes/leaderboards';
 import { createProfileApp, createProfileRouter } from './routes/profile';
@@ -28,6 +29,7 @@ export function createWorker(options: WorkerOptions = {}) {
   app.notFound(handleNotFound);
 
   // Mount by exclusive prefixes so auth middleware stays scoped per feature.
+  app.route('/v1/game/daily', createDailyApp());
   app.route('/v1/game', createGameApp());
   app.route('/v1/leaderboards', createLeaderboardApp());
   app.route('/v1/me', createProfileApp());

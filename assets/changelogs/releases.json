@@ -1,6 +1,23 @@
 {
   "releases": [
     {
+      "version": "1.8.2",
+      "versionCode": 43,
+      "date": "2026-12-23",
+      "notes": {
+        "pt": [
+          "Novo desafio diário no \"Quem é esse Pokémon?\": uma silhueta especial por dia para todo mundo",
+          "Contador de sequência (streak) e recorde pessoal salvos e sincronizados com a sua conta",
+          "Nova aba de Sequência no ranking para comparar quem mantém mais dias seguidos acertando"
+        ],
+        "en": [
+          "New daily challenge in \"Who's That Pokémon?\": one special silhouette each day for everyone",
+          "Streak counter and personal best saved and synced with your account",
+          "New Streak tab on the leaderboard to see who keeps the longest daily winning streak"
+        ]
+      }
+    },
+    {
       "version": "1.8.1",
       "versionCode": 42,
       "date": "2026-12-23",
