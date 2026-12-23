@@ -1,0 +1,3 @@
+• Full version history in the What's New sheet: the latest release opens automatically and older versions expand on tap
+• Tappable version button in Settings and on the About screen to browse every update anytime
+• Renamed the "Account" tab to "Settings" with a new icon and a dedicated "My account" page for credentials and sign-out
