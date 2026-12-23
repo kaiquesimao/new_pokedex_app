@@ -1694,4 +1694,48 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get surpriseMeFilteredSemantics =>
       'Open a random Pokémon from the active filters';
+
+  @override
+  String get webInstallBannerAndroidTitle => 'Get PokeData on Google Play';
+
+  @override
+  String get webInstallBannerAndroidSubtitle =>
+      'Install the official app for quick access and the full experience.';
+
+  @override
+  String get webInstallBannerAndroidCta => 'Install';
+
+  @override
+  String get webInstallBannerIosTitle => 'Add PokeData to Home Screen';
+
+  @override
+  String get webInstallBannerIosSubtitle =>
+      'Launch it like an app right from your iPhone or iPad home screen.';
+
+  @override
+  String get webInstallBannerIosCta => 'How to install';
+
+  @override
+  String get webInstallBannerDismissSemantics => 'Dismiss install banner';
+
+  @override
+  String get iosPwaInstallSheetTitle => 'Install on iPhone or iPad';
+
+  @override
+  String get iosPwaInstallSheetSubtitle =>
+      'Follow these steps in Safari to add PokeData to your Home Screen.';
+
+  @override
+  String get iosPwaInstallStep1 =>
+      'Tap the Share button in the Safari toolbar.';
+
+  @override
+  String get iosPwaInstallStep2 =>
+      'Scroll down and tap \"Add to Home Screen\".';
+
+  @override
+  String get iosPwaInstallStep3 => 'Tap \"Add\" in the top-right corner.';
+
+  @override
+  String get iosPwaInstallDoneButton => 'Got it';
 }

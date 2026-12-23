@@ -3124,6 +3124,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open a random Pokémon from the active filters'**
   String get surpriseMeFilteredSemantics;
+
+  /// Floating install banner title on Android mobile web
+  ///
+  /// In en, this message translates to:
+  /// **'Get PokeData on Google Play'**
+  String get webInstallBannerAndroidTitle;
+
+  /// Floating install banner subtitle on Android mobile web
+  ///
+  /// In en, this message translates to:
+  /// **'Install the official app for quick access and the full experience.'**
+  String get webInstallBannerAndroidSubtitle;
+
+  /// Floating install banner CTA button on Android mobile web
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get webInstallBannerAndroidCta;
+
+  /// Floating install banner title on iOS mobile web
+  ///
+  /// In en, this message translates to:
+  /// **'Add PokeData to Home Screen'**
+  String get webInstallBannerIosTitle;
+
+  /// Floating install banner subtitle on iOS mobile web
+  ///
+  /// In en, this message translates to:
+  /// **'Launch it like an app right from your iPhone or iPad home screen.'**
+  String get webInstallBannerIosSubtitle;
+
+  /// Floating install banner CTA button on iOS mobile web
+  ///
+  /// In en, this message translates to:
+  /// **'How to install'**
+  String get webInstallBannerIosCta;
+
+  /// Tooltip and semantics label for dismissing the web install banner
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss install banner'**
+  String get webInstallBannerDismissSemantics;
+
+  /// Bottom sheet title explaining how to add the web app to the iOS Home Screen
+  ///
+  /// In en, this message translates to:
+  /// **'Install on iPhone or iPad'**
+  String get iosPwaInstallSheetTitle;
+
+  /// Bottom sheet subtitle explaining how to add the web app to the iOS Home Screen
+  ///
+  /// In en, this message translates to:
+  /// **'Follow these steps in Safari to add PokeData to your Home Screen.'**
+  String get iosPwaInstallSheetSubtitle;
+
+  /// Step 1 of iOS Add to Home Screen instructions
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the Share button in the Safari toolbar.'**
+  String get iosPwaInstallStep1;
+
+  /// Step 2 of iOS Add to Home Screen instructions
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll down and tap \"Add to Home Screen\".'**
+  String get iosPwaInstallStep2;
+
+  /// Step 3 of iOS Add to Home Screen instructions
+  ///
+  /// In en, this message translates to:
+  /// **'Tap \"Add\" in the top-right corner.'**
+  String get iosPwaInstallStep3;
+
+  /// Primary dismiss button on the iOS Add to Home Screen instructions sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get iosPwaInstallDoneButton;
 }
 
 class _AppLocalizationsDelegate

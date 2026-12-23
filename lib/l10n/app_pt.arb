@@ -776,5 +776,58 @@
   },
   "surpriseMeSemantics": "Abrir um Pokémon aleatório",
   "surpriseMeFilteredButton": "Aleatório neste filtro",
-  "surpriseMeFilteredSemantics": "Abrir um Pokémon aleatório dos filtros ativos"
+  "surpriseMeFilteredSemantics": "Abrir um Pokémon aleatório dos filtros ativos",
+
+  "webInstallBannerAndroidTitle": "PokeData no Google Play",
+  "@webInstallBannerAndroidTitle": {
+    "description": "Floating install banner title on Android mobile web"
+  },
+  "webInstallBannerAndroidSubtitle": "Instale o app oficial para acesso rápido e experiência completa.",
+  "@webInstallBannerAndroidSubtitle": {
+    "description": "Floating install banner subtitle on Android mobile web"
+  },
+  "webInstallBannerAndroidCta": "Instalar",
+  "@webInstallBannerAndroidCta": {
+    "description": "Floating install banner CTA button on Android mobile web"
+  },
+  "webInstallBannerIosTitle": "Adicione o PokeData à Tela de Início",
+  "@webInstallBannerIosTitle": {
+    "description": "Floating install banner title on iOS mobile web"
+  },
+  "webInstallBannerIosSubtitle": "Abra como app direto da sua tela inicial no iPhone ou iPad.",
+  "@webInstallBannerIosSubtitle": {
+    "description": "Floating install banner subtitle on iOS mobile web"
+  },
+  "webInstallBannerIosCta": "Como instalar",
+  "@webInstallBannerIosCta": {
+    "description": "Floating install banner CTA button on iOS mobile web"
+  },
+  "webInstallBannerDismissSemantics": "Dispensar aviso de instalação",
+  "@webInstallBannerDismissSemantics": {
+    "description": "Tooltip and semantics label for dismissing the web install banner"
+  },
+  "iosPwaInstallSheetTitle": "Instalar no iPhone ou iPad",
+  "@iosPwaInstallSheetTitle": {
+    "description": "Bottom sheet title explaining how to add the web app to the iOS Home Screen"
+  },
+  "iosPwaInstallSheetSubtitle": "Siga estes passos no Safari para adicionar o PokeData à Tela de Início.",
+  "@iosPwaInstallSheetSubtitle": {
+    "description": "Bottom sheet subtitle explaining how to add the web app to the iOS Home Screen"
+  },
+  "iosPwaInstallStep1": "Toque no botão Compartilhar na barra do Safari.",
+  "@iosPwaInstallStep1": {
+    "description": "Step 1 of iOS Add to Home Screen instructions"
+  },
+  "iosPwaInstallStep2": "Role a lista e toque em \"Adicionar à Tela de Início\".",
+  "@iosPwaInstallStep2": {
+    "description": "Step 2 of iOS Add to Home Screen instructions"
+  },
+  "iosPwaInstallStep3": "Toque em \"Adicionar\" no canto superior direito.",
+  "@iosPwaInstallStep3": {
+    "description": "Step 3 of iOS Add to Home Screen instructions"
+  },
+  "iosPwaInstallDoneButton": "Entendi",
+  "@iosPwaInstallDoneButton": {
+    "description": "Primary dismiss button on the iOS Add to Home Screen instructions sheet"
+  }
 }
