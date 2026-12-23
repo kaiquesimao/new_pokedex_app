@@ -1703,6 +1703,18 @@ abstract class AppLocalizations {
   /// **'Tap the heart icon in the list or on the detail page. You must sign in to save and sync favorites across devices.'**
   String get helpFavoriteAnswer;
 
+  /// No description provided for @helpSoundQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I hear a Pokémon\'s cry and description?'**
+  String get helpSoundQuestion;
+
+  /// No description provided for @helpSoundAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'On a Pokémon\'s detail page, tap the sound button or the artwork to hear its cry. Swipe the artwork for other forms, and tap the speaker icon on the description to hear it read aloud.'**
+  String get helpSoundAnswer;
+
   /// No description provided for @helpFilterQuestion.
   ///
   /// In en, this message translates to:
@@ -2243,6 +2255,12 @@ abstract class AppLocalizations {
   /// **'Skip'**
   String get homeTutorialSkipButton;
 
+  /// No description provided for @homeTutorialBackButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get homeTutorialBackButton;
+
   /// No description provided for @homeTutorialNextButton.
   ///
   /// In en, this message translates to:
@@ -2258,7 +2276,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeTutorialReplayButton.
   ///
   /// In en, this message translates to:
-  /// **'View home tutorial again'**
+  /// **'View app tutorial again'**
   String get homeTutorialReplayButton;
 
   /// No description provided for @homeTutorialStepLabel.
@@ -2267,53 +2285,101 @@ abstract class AppLocalizations {
   /// **'Step {current} of {total}'**
   String homeTutorialStepLabel(int current, int total);
 
-  /// No description provided for @homeTutorialSearchTitle.
+  /// No description provided for @homeTutorialSearchAndFiltersTitle.
   ///
   /// In en, this message translates to:
-  /// **'Search Pokémon'**
-  String get homeTutorialSearchTitle;
+  /// **'Search, filter & forms'**
+  String get homeTutorialSearchAndFiltersTitle;
 
-  /// No description provided for @homeTutorialSearchBody.
+  /// No description provided for @homeTutorialSearchAndFiltersBody.
   ///
   /// In en, this message translates to:
-  /// **'Type a name or number to find Pokémon quickly in the list.'**
-  String get homeTutorialSearchBody;
+  /// **'Find any Pokémon by name or number and filter by type, generation, Mega, Gigantamax, and Shiny.'**
+  String get homeTutorialSearchAndFiltersBody;
 
-  /// No description provided for @homeTutorialFiltersTitle.
+  /// No description provided for @homeTutorialDiscoveryTitle.
   ///
   /// In en, this message translates to:
-  /// **'Filter and sort'**
-  String get homeTutorialFiltersTitle;
+  /// **'Daily discovery'**
+  String get homeTutorialDiscoveryTitle;
 
-  /// No description provided for @homeTutorialFiltersBody.
+  /// No description provided for @homeTutorialDiscoveryBody.
   ///
   /// In en, this message translates to:
-  /// **'Use type, forms, sort, generation, and advanced filters to narrow the list.'**
-  String get homeTutorialFiltersBody;
+  /// **'Check out today\'s Pokémon of the Day or tap \"Surprise me\" to explore a random Pokémon.'**
+  String get homeTutorialDiscoveryBody;
 
-  /// No description provided for @homeTutorialListCardTitle.
+  /// No description provided for @homeTutorialDetailCryTitle.
   ///
   /// In en, this message translates to:
-  /// **'Open details'**
-  String get homeTutorialListCardTitle;
+  /// **'Pokémon cry & forms'**
+  String get homeTutorialDetailCryTitle;
 
-  /// No description provided for @homeTutorialListCardBody.
+  /// No description provided for @homeTutorialDetailCryBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap a Pokémon card to see stats, evolutions, and more.'**
-  String get homeTutorialListCardBody;
+  /// **'Tap the sound button or the Pokémon to hear its cry. Swipe the artwork to browse Shiny, Mega, and other forms.'**
+  String get homeTutorialDetailCryBody;
 
-  /// No description provided for @homeTutorialBottomNavTitle.
+  /// No description provided for @homeTutorialDetailAudioAndInfoTitle.
   ///
   /// In en, this message translates to:
-  /// **'Explore the app'**
-  String get homeTutorialBottomNavTitle;
+  /// **'Audio description & details'**
+  String get homeTutorialDetailAudioAndInfoTitle;
 
-  /// No description provided for @homeTutorialBottomNavBody.
+  /// No description provided for @homeTutorialDetailAudioAndInfoBody.
   ///
   /// In en, this message translates to:
-  /// **'Switch tabs for Regions, the guessing game, Favorites, and Settings.'**
-  String get homeTutorialBottomNavBody;
+  /// **'Tap the speaker icon to hear the Pokédex description read aloud. Scroll down for weaknesses, tappable evolutions, and stats.'**
+  String get homeTutorialDetailAudioAndInfoBody;
+
+  /// No description provided for @homeTutorialRegionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Regional Pokédex'**
+  String get homeTutorialRegionsTitle;
+
+  /// No description provided for @homeTutorialRegionsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore each region and generation separately, from Kanto to Paldea, with dedicated search and filters.'**
+  String get homeTutorialRegionsBody;
+
+  /// No description provided for @homeTutorialGameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who\'s That Pokémon?'**
+  String get homeTutorialGameTitle;
+
+  /// No description provided for @homeTutorialGameBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Guess silhouettes against the clock and climb the global leaderboard.'**
+  String get homeTutorialGameBody;
+
+  /// No description provided for @homeTutorialFavoritesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get homeTutorialFavoritesTitle;
+
+  /// No description provided for @homeTutorialFavoritesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the heart on any Pokémon to save it here and sync your favorites across devices with an account.'**
+  String get homeTutorialFavoritesBody;
+
+  /// No description provided for @homeTutorialSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings & updates'**
+  String get homeTutorialSettingsTitle;
+
+  /// No description provided for @homeTutorialSettingsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch language (PT/EN), manage your account, check release history, and replay this tutorial anytime in Help.'**
+  String get homeTutorialSettingsBody;
 
   /// No description provided for @profileCurrentPasswordLabel.
   ///

@@ -893,6 +893,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Toque no ícone de coração na lista ou na página de detalhes. É necessário entrar na sua conta para salvar e sincronizar favoritos entre dispositivos.';
 
   @override
+  String get helpSoundQuestion => 'Como ouvir o som e a descrição do Pokémon?';
+
+  @override
+  String get helpSoundAnswer =>
+      'Na tela de detalhes, toque no botão de som ou na imagem do Pokémon para ouvir o grito dele. Deslize a imagem para ver outras formas e toque no alto-falante da descrição para ouvi-la narrada.';
+
+  @override
   String get helpFilterQuestion => 'Como filtrar a lista de Pokémon?';
 
   @override
@@ -1204,13 +1211,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get homeTutorialSkipButton => 'Pular';
 
   @override
+  String get homeTutorialBackButton => 'Voltar';
+
+  @override
   String get homeTutorialNextButton => 'Próximo';
 
   @override
   String get homeTutorialDoneButton => 'Entendi';
 
   @override
-  String get homeTutorialReplayButton => 'Ver tutorial da tela inicial de novo';
+  String get homeTutorialReplayButton => 'Ver tutorial do app de novo';
 
   @override
   String homeTutorialStepLabel(int current, int total) {
@@ -1218,32 +1228,61 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get homeTutorialSearchTitle => 'Buscar Pokémon';
+  String get homeTutorialSearchAndFiltersTitle => 'Buscar, filtrar e formas';
 
   @override
-  String get homeTutorialSearchBody =>
-      'Digite um nome ou número para encontrar Pokémon rapidamente na lista.';
+  String get homeTutorialSearchAndFiltersBody =>
+      'Encontre qualquer Pokémon por nome ou número e filtre por tipo, geração, Mega, Gigantamax e Shiny.';
 
   @override
-  String get homeTutorialFiltersTitle => 'Filtrar e ordenar';
+  String get homeTutorialDiscoveryTitle => 'Descoberta diária';
 
   @override
-  String get homeTutorialFiltersBody =>
-      'Use tipo, formas, ordenação, geração e filtros avançados para refinar a lista.';
+  String get homeTutorialDiscoveryBody =>
+      'Conheça o Pokémon do dia ou toque em \"Surpreenda-me\" para explorar um Pokémon aleatório.';
 
   @override
-  String get homeTutorialListCardTitle => 'Abrir detalhes';
+  String get homeTutorialDetailCryTitle => 'Som e formas do Pokémon';
 
   @override
-  String get homeTutorialListCardBody =>
-      'Toque em um card de Pokémon para ver atributos, evoluções e mais.';
+  String get homeTutorialDetailCryBody =>
+      'Toque no botão de som ou no Pokémon para ouvir seu grito. Deslize a imagem para ver Shiny, Mega e outras formas.';
 
   @override
-  String get homeTutorialBottomNavTitle => 'Explore o app';
+  String get homeTutorialDetailAudioAndInfoTitle =>
+      'Descrição em áudio e detalhes';
 
   @override
-  String get homeTutorialBottomNavBody =>
-      'Troque de aba para Regiões, o jogo de adivinhar, Favoritos e Ajustes.';
+  String get homeTutorialDetailAudioAndInfoBody =>
+      'Toque no alto-falante para ouvir a descrição narrada. Role a tela para ver fraquezas, evoluções clicáveis e atributos.';
+
+  @override
+  String get homeTutorialRegionsTitle => 'Pokédex por região';
+
+  @override
+  String get homeTutorialRegionsBody =>
+      'Explore cada região e geração separadamente, de Kanto a Paldea, com busca e filtros próprios.';
+
+  @override
+  String get homeTutorialGameTitle => 'Quem é esse Pokémon?';
+
+  @override
+  String get homeTutorialGameBody =>
+      'Adivinhe silhuetas contra o tempo e dispute o ranking global.';
+
+  @override
+  String get homeTutorialFavoritesTitle => 'Favoritos';
+
+  @override
+  String get homeTutorialFavoritesBody =>
+      'Toque no coração de qualquer Pokémon para salvar aqui e sincronizar entre dispositivos com uma conta.';
+
+  @override
+  String get homeTutorialSettingsTitle => 'Ajustes e novidades';
+
+  @override
+  String get homeTutorialSettingsBody =>
+      'Alterne o idioma (PT/EN), gerencie sua conta, veja o histórico de versões e reveja este tutorial em Ajuda quando quiser.';
 
   @override
   String get profileCurrentPasswordLabel => 'Senha atual';

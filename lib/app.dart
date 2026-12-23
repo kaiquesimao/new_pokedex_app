@@ -11,6 +11,7 @@ import 'package:pokedex_app/core/theme/app_scroll_behavior.dart';
 import 'package:pokedex_app/core/theme/app_theme.dart';
 import 'package:pokedex_app/features/app_update/presentation/widgets/app_update_host.dart';
 import 'package:pokedex_app/features/auth/presentation/providers/auth_session_effects_provider.dart';
+import 'package:pokedex_app/features/home_tutorial/presentation/widgets/home_tutorial_overlay.dart';
 import 'package:pokedex_app/l10n/app_localization_delegates.dart';
 import 'package:pokedex_app/shared/widgets/offline_banner.dart';
 import 'package:pokedex_app/shared/widgets/wide_viewport_backdrop.dart';
@@ -39,7 +40,15 @@ class const PokedexApp({super.key}) extends ConsumerWidget {
         fit: StackFit.expand,
         children: [
           const WideViewportBackdrop(),
-          WideViewportTheme(child: AppOfflineShell(child: child)),
+          WideViewportTheme(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                AppOfflineShell(child: child),
+                const HomeTutorialOverlayHost(),
+              ],
+            ),
+          ),
           const AppUpdateHost(),
           AndroidWebInstallPromptHost(navigatorKey: appRootNavigatorKey),
         ],

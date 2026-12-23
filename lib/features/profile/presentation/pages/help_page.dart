@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/crash_reporting/crash_reporting_enabled.dart';
-import 'package:pokedex_app/core/theme/app_colors.dart';
 import 'package:pokedex_app/features/home_tutorial/presentation/providers/home_tutorial_provider.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/safe_page_body.dart';
@@ -18,6 +17,7 @@ class const HelpPage({super.key}) extends ConsumerWidget {
       answer: l10n.helpExploreGuestAnswer,
     ),
     (question: l10n.helpFavoriteQuestion, answer: l10n.helpFavoriteAnswer),
+    (question: l10n.helpSoundQuestion, answer: l10n.helpSoundAnswer),
     (question: l10n.helpFilterQuestion, answer: l10n.helpFilterAnswer),
     (
       question: l10n.profileHelpLanguageQuestion,
@@ -77,8 +77,9 @@ class const HelpPage({super.key}) extends ConsumerWidget {
                 },
                 icon: const Icon(Icons.school_outlined, size: 20),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColorsLight.primary,
-                  side: const BorderSide(color: AppColorsLight.primary),
+                  backgroundColor: theme.colorScheme.surface,
+                  foregroundColor: theme.colorScheme.primary,
+                  side: BorderSide(color: theme.colorScheme.primary),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 14,

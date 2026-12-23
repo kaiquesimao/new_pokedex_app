@@ -15,6 +15,10 @@ void main() {
     expect(find.text('pokedata.app@gmail.com'), findsNothing);
     expect(find.text('Como explorar sem criar conta?'), findsOneWidget);
     expect(find.text('Como favoritar Pokémon?'), findsOneWidget);
+    expect(
+      find.text('Como ouvir o som e a descrição do Pokémon?'),
+      findsOneWidget,
+    );
     expect(find.text('Como filtrar a lista de Pokémon?'), findsOneWidget);
     expect(find.text('Como alterar o idioma?'), findsOneWidget);
     expect(
@@ -22,5 +26,6 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('O app funciona offline?'), findsOneWidget);
+    expect(find.text('Ver tutorial do app de novo'), findsOneWidget);
   });
 }

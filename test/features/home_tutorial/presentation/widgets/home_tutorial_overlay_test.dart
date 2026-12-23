@@ -24,16 +24,15 @@ void main() {
       child: Consumer(
         builder: (context, ref, _) {
           container = ProviderScope.containerOf(context);
-          final active = ref.watch(homeTutorialProvider.select((s) => s.isActive));
-          return Stack(
+          return const Stack(
             children: [
-              const Scaffold(
+              Scaffold(
                 body: HomeTutorialTarget(
-                  step: HomeTutorialStepId.search,
+                  step: HomeTutorialStepId.searchAndFilters,
                   child: SizedBox(width: 200, height: 48),
                 ),
               ),
-              if (active) const HomeTutorialOverlay(),
+              HomeTutorialOverlayHost(),
             ],
           );
         },
@@ -44,17 +43,21 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('Buscar Pokémon'), findsOneWidget);
+    expect(find.text('Buscar, filtrar e formas'), findsOneWidget);
     expect(find.text('Pular'), findsOneWidget);
+    expect(find.text('Voltar'), findsNothing);
 
     await tester.tap(find.text('Pular'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Buscar Pokémon'), findsNothing);
+    expect(find.text('Buscar, filtrar e formas'), findsNothing);
     expect(container.read(homeTutorialProvider).completed, isTrue);
+    expect(container.read(homeTutorialActiveStepProvider), isNull);
   });
 
-  testWidgets('next advances to filters step', (tester) async {
+  testWidgets('next advances to discovery and back returns to first step', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
 
@@ -65,24 +68,23 @@ void main() {
       child: Consumer(
         builder: (context, ref, _) {
           container = ProviderScope.containerOf(context);
-          final active = ref.watch(homeTutorialProvider.select((s) => s.isActive));
-          return Stack(
+          return const Stack(
             children: [
-              const Scaffold(
+              Scaffold(
                 body: Column(
                   children: [
                     HomeTutorialTarget(
-                      step: HomeTutorialStepId.search,
+                      step: HomeTutorialStepId.searchAndFilters,
                       child: SizedBox(width: 200, height: 48),
                     ),
                     HomeTutorialTarget(
-                      step: HomeTutorialStepId.filters,
-                      child: SizedBox(width: 200, height: 40),
+                      step: HomeTutorialStepId.discovery,
+                      child: SizedBox(width: 200, height: 100),
                     ),
                   ],
                 ),
               ),
-              if (active) const HomeTutorialOverlay(),
+              HomeTutorialOverlayHost(),
             ],
           );
         },
@@ -96,7 +98,89 @@ void main() {
     await tester.tap(find.text('Próximo'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Filtrar e ordenar'), findsOneWidget);
+    expect(find.text('Descoberta diária'), findsOneWidget);
+    expect(find.text('Voltar'), findsOneWidget);
     expect(container.read(homeTutorialProvider).stepIndex, 1);
+
+    await tester.tap(find.text('Voltar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Buscar, filtrar e formas'), findsOneWidget);
+    expect(find.text('Voltar'), findsNothing);
+    expect(container.read(homeTutorialProvider).stepIndex, 0);
+  });
+
+  testWidgets('advances through all steps and finishes with Entendi', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    late ProviderContainer container;
+    await pumpLocalizedApp(
+      tester,
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      child: Consumer(
+        builder: (context, ref, _) {
+          container = ProviderScope.containerOf(context);
+          return const Stack(
+            children: [
+              Scaffold(body: SizedBox.expand()),
+              HomeTutorialOverlayHost(),
+            ],
+          );
+        },
+      ),
+    );
+
+    container.read(homeTutorialProvider.notifier).tryAutoStart();
+    await tester.pumpAndSettle();
+
+    for (var i = 0; i < HomeTutorialStepId.values.length - 1; i++) {
+      expect(find.text('Próximo'), findsOneWidget);
+      await tester.tap(find.text('Próximo'));
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('Ajustes e novidades'), findsOneWidget);
+    expect(find.text('Entendi'), findsOneWidget);
+
+    await tester.tap(find.text('Entendi'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ajustes e novidades'), findsNothing);
+    expect(container.read(homeTutorialProvider).completed, isTrue);
+    expect(container.read(homeTutorialProvider).isActive, isFalse);
+  });
+
+  testWidgets('renders tooltip cleanly when target is not mounted', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    late ProviderContainer container;
+    await pumpLocalizedApp(
+      tester,
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      child: Consumer(
+        builder: (context, ref, _) {
+          container = ProviderScope.containerOf(context);
+          return const Stack(
+            children: [
+              Scaffold(body: SizedBox.shrink()),
+              HomeTutorialOverlayHost(),
+            ],
+          );
+        },
+      ),
+    );
+
+    container.read(homeTutorialProvider.notifier).tryAutoStart();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Buscar, filtrar e formas'), findsOneWidget);
+    expect(find.text('Passo 1 de 8'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

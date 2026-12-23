@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/constants/pokemon_hero_tags.dart';
 import 'package:pokedex_app/core/utils/image_cache_dimensions.dart';
+import 'package:pokedex_app/features/home_tutorial/domain/home_tutorial_step.dart';
+import 'package:pokedex_app/features/home_tutorial/presentation/widgets/home_tutorial_target.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_sprite_variant.dart';
 import 'package:pokedex_app/features/pokemon/domain/utils/pokemon_sprite_variant_labels.dart';
@@ -12,6 +14,47 @@ import 'package:pokedex_app/features/pokemon/presentation/providers/pokemon_deta
 import 'package:pokedex_app/features/pokemon/presentation/utils/pokemon_sprite_variant_label_localizer.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_sprite_image.dart';
+
+/// Elevated circular sound button placed beside the detail hero sprite.
+class const PokemonCryButton({
+  required final VoidCallback onPressed,
+  super.key,
+}) extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final isPlaying = ref.watch(
+      pokemonCryPlayerProvider.select(
+        (s) => s.status == PokemonCryPlayerStatus.playing,
+      ),
+    );
+
+    return Material(
+      shape: const CircleBorder(),
+      elevation: 3,
+      color: theme.colorScheme.surface.withValues(alpha: 0.94),
+      shadowColor: Colors.black.withValues(alpha: 0.25),
+      child: SizedBox(
+        width: 40,
+        height: 40,
+        child: IconButton(
+          key: const Key('pokemon_cry_play_button'),
+          tooltip: l10n.pokemonCryPlaySemantics,
+          padding: EdgeInsets.zero,
+          iconSize: 22,
+          onPressed: onPressed,
+          icon: Icon(
+            isPlaying ? Icons.graphic_eq_rounded : Icons.volume_up_rounded,
+            color: isPlaying
+                ? theme.colorScheme.primary
+                : theme.colorScheme.onSurface,
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 /// Horizontal form/shiny carousel for the detail hero sprite.
 class const PokemonDetailSpriteCarousel({
@@ -87,72 +130,85 @@ class _PokemonDetailSpriteCarouselState
       _current.labelKey,
     );
 
-    return Semantics(
-      label: showControls
-          ? l10n.pokemonFormCarouselSemantics(formLabel)
-          : l10n.pokemonCryPlaySemantics,
-      button: true,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            height: PokemonSpriteDisplaySizes.detail,
-            width: double.infinity,
-            child: PageView.builder(
-              controller: _pageController,
-              itemCount: widget.variants.length,
-              onPageChanged: (index) => setState(() => _pageIndex = index),
-              itemBuilder: (context, index) {
-                final variant = widget.variants[index];
-                final heroTag =
-                    !variant.isShiny &&
-                        variant.pokemonId == widget.routePokemonId
-                    ? PokemonHeroTags.sprite(widget.routePokemonId)
-                    : null;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          height: PokemonSpriteDisplaySizes.detail,
+          width: double.infinity,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Semantics(
+                label: showControls
+                    ? l10n.pokemonFormCarouselSemantics(formLabel)
+                    : l10n.pokemonCryPlaySemantics,
+                button: true,
+                child: PageView.builder(
+                  controller: _pageController,
+                  itemCount: widget.variants.length,
+                  onPageChanged: (index) => setState(() => _pageIndex = index),
+                  itemBuilder: (context, index) {
+                    final variant = widget.variants[index];
+                    final heroTag =
+                        !variant.isShiny &&
+                            variant.pokemonId == widget.routePokemonId
+                        ? PokemonHeroTags.sprite(widget.routePokemonId)
+                        : null;
 
-                return GestureDetector(
-                  onTap: _onTap,
-                  behavior: HitTestBehavior.opaque,
-                  child: ScaleTransition(
-                    scale: _tapScale,
-                    child: PokemonSpriteImage(
-                      imageUrl: variant.imageUrl,
-                      height: PokemonSpriteDisplaySizes.detail,
-                      maxCachePixels: PokemonSpriteCachePresets.detail,
-                      heroTag: heroTag,
-                      errorIconColor: Colors.white,
-                      errorIconSize: 96,
-                    ),
-                  ),
-                );
-              },
-            ),
+                    return GestureDetector(
+                      onTap: _onTap,
+                      behavior: HitTestBehavior.opaque,
+                      child: ScaleTransition(
+                        scale: _tapScale,
+                        child: PokemonSpriteImage(
+                          imageUrl: variant.imageUrl,
+                          height: PokemonSpriteDisplaySizes.detail,
+                          maxCachePixels: PokemonSpriteCachePresets.detail,
+                          heroTag: heroTag,
+                          errorIconColor: Colors.white,
+                          errorIconSize: 96,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              Positioned(
+                right: 24,
+                bottom: 4,
+                child: HomeTutorialTarget(
+                  step: HomeTutorialStepId.detailCry,
+                  child: PokemonCryButton(onPressed: _onTap),
+                ),
+              ),
+            ],
           ),
-          if (showControls) ...[
-            const SizedBox(height: 8),
-            _SpriteVariantLabelChip(label: formLabel),
-            const SizedBox(height: 6),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (var i = 0; i < widget.variants.length; i++)
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    margin: const EdgeInsets.symmetric(horizontal: 3),
-                    width: i == _pageIndex ? 8 : 6,
-                    height: i == _pageIndex ? 8 : 6,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: i == _pageIndex
-                          ? Colors.white
-                          : Colors.white.withValues(alpha: 0.45),
-                    ),
+        ),
+        if (showControls) ...[
+          const SizedBox(height: 8),
+          _SpriteVariantLabelChip(label: formLabel),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < widget.variants.length; i++)
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  width: i == _pageIndex ? 8 : 6,
+                  height: i == _pageIndex ? 8 : 6,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: i == _pageIndex
+                        ? Colors.white
+                        : Colors.white.withValues(alpha: 0.45),
                   ),
-              ],
-            ),
-          ],
+                ),
+            ],
+          ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -218,22 +274,40 @@ class _PokemonDetailTappableSpriteState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return Semantics(
-      button: true,
-      label: l10n.pokemonCryPlaySemantics,
-      child: GestureDetector(
-        onTap: _onTap,
-        child: ScaleTransition(
-          scale: _tapScale,
-          child: PokemonSpriteImage(
-            imageUrl: widget.imageUrl,
-            height: PokemonSpriteDisplaySizes.detail,
-            maxCachePixels: PokemonSpriteCachePresets.detail,
-            heroTag: PokemonHeroTags.sprite(widget.pokemonId),
-            errorIconColor: Colors.white,
-            errorIconSize: 96,
+    return SizedBox(
+      height: PokemonSpriteDisplaySizes.detail,
+      width: double.infinity,
+      child: Stack(
+        alignment: Alignment.center,
+        clipBehavior: Clip.none,
+        children: [
+          Semantics(
+            button: true,
+            label: l10n.pokemonCryPlaySemantics,
+            child: GestureDetector(
+              onTap: _onTap,
+              child: ScaleTransition(
+                scale: _tapScale,
+                child: PokemonSpriteImage(
+                  imageUrl: widget.imageUrl,
+                  height: PokemonSpriteDisplaySizes.detail,
+                  maxCachePixels: PokemonSpriteCachePresets.detail,
+                  heroTag: PokemonHeroTags.sprite(widget.pokemonId),
+                  errorIconColor: Colors.white,
+                  errorIconSize: 96,
+                ),
+              ),
+            ),
           ),
-        ),
+          Positioned(
+            right: 24,
+            bottom: 4,
+            child: HomeTutorialTarget(
+              step: HomeTutorialStepId.detailCry,
+              child: PokemonCryButton(onPressed: _onTap),
+            ),
+          ),
+        ],
       ),
     );
   }
