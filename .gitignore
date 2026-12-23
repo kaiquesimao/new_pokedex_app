@@ -86,5 +86,6 @@ sentry.properties
 cloudflare/guess-the-pokemon/.smoke-*.tmp
 cloudflare/guess-the-pokemon/.cursor-encryption-key.tmp
 
-# Node (seed scripts)
+# Node (seed scripts & Cloudflare Pages Functions)
 scripts/node_modules/
+functions/node_modules/
