@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "1.8.4",
+      "versionCode": 45,
+      "date": "2026-12-23",
+      "notes": {
+        "pt": [
+          "Removido o fundo circular dos botões de compartilhar e favoritar na tela de detalhes do Pokémon para melhorar a visualização"
+        ],
+        "en": [
+          "Removed the circular background behind the share and favorite buttons on the Pokémon detail header for a cleaner view"
+        ]
+      }
+    },
+    {
       "version": "1.8.3",
       "versionCode": 44,
       "date": "2026-12-23",

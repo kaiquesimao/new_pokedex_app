@@ -125,9 +125,7 @@ class PokemonDetailHeader extends StatelessWidget {
                             context,
                           ).pokemonShareButtonSemantics,
                           style: IconButton.styleFrom(
-                            backgroundColor: Theme.of(
-                              context,
-                            ).colorScheme.surface,
+                            backgroundColor: Colors.transparent,
                             sizeVariant: ButtonSizeVariant.medium,
                             shapeVariant: ButtonShapeVariant.round,
                           ),
@@ -139,11 +137,11 @@ class PokemonDetailHeader extends StatelessWidget {
                           onPressed: onShareTap,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 4),
                     ],
                     IconButton(
                       style: IconButton.styleFrom(
-                        backgroundColor: Theme.of(context).colorScheme.surface,
+                        backgroundColor: Colors.transparent,
                         sizeVariant: ButtonSizeVariant.medium,
                         shapeVariant: ButtonShapeVariant.round,
                       ),
