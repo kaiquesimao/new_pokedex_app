@@ -1,6 +1,25 @@
 {
   "releases": [
     {
+      "version": "1.9.0",
+      "versionCode": 46,
+      "date": "2026-12-23",
+      "notes": {
+        "pt": [
+          "Novo desafio diário no \"Quem é esse Pokémon?\" com sequência (streak) sincronizada, compartilhamento sem spoiler e aba de Sequência no ranking",
+          "Compartilhe qualquer Pokémon com card visual pronto ou link direto que abre direto no app",
+          "Lembretes opcionais em Ajustes para o desafio diário, descobertas e novidades, com horário silencioso e escolha do horário",
+          "Melhorias de contraste no modo escuro e cabeçalho mais limpo na tela de detalhes do Pokémon"
+        ],
+        "en": [
+          "New daily challenge in \"Who's That Pokémon?\" with synced streaks, spoiler-free sharing, and a Streak leaderboard tab",
+          "Share any Pokémon as a visual card or direct link that opens straight inside the app",
+          "Optional reminders in Settings for the daily challenge and discoveries, with quiet hours and custom reminder times",
+          "Improved dark-mode readability and a cleaner Pokémon detail header without button backgrounds"
+        ]
+      }
+    },
+    {
       "version": "1.8.4",
       "versionCode": 45,
       "date": "2026-12-23",
