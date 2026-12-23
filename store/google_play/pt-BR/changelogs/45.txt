@@ -1,0 +1,1 @@
+• Removido o fundo circular dos botões de compartilhar e favoritar na tela de detalhes do Pokémon para melhorar a visualização

@@ -1,0 +1,1 @@
+• Removed the circular background behind the share and favorite buttons on the Pokémon detail header for a cleaner view
