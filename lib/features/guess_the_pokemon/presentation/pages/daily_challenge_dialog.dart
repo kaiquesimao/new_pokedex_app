@@ -11,6 +11,7 @@ import 'package:pokedex_app/features/guess_the_pokemon/domain/services/daily_cha
 import 'package:pokedex_app/features/guess_the_pokemon/presentation/pages/leaderboard_page.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/presentation/providers/daily_challenge_provider.dart';
 import 'package:pokedex_app/features/guess_the_pokemon/presentation/widgets/game_option_button.dart';
+import 'package:pokedex_app/features/notifications/presentation/widgets/daily_notification_opt_in_dialog.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_sprite_image.dart';
 import 'package:pokedex_app/shared/widgets/responsive_content_frame.dart';
@@ -58,6 +59,17 @@ class const DailyChallengeDialog({
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen<DailyChallengeState>(dailyChallengeProvider, (previous, next) {
+      final justCompleted =
+          previous != null &&
+          previous.status != null &&
+          !previous.alreadyPlayed &&
+          next.alreadyPlayed;
+      if (justCompleted) {
+        scheduleDailyNotificationOptIn(context, ref);
+      }
+    });
+
     final state = ref.watch(dailyChallengeProvider);
     final isAuthenticated = ref.watch(authProvider).isAuthenticated;
     final l10n = AppLocalizations.of(context);

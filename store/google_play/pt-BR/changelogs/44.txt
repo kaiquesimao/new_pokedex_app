@@ -1,0 +1,3 @@
+• Lembretes opcionais no celular para o desafio diário, descobertas, apoio ao projeto e avaliação
+• Novas opções reais de notificação em Ajustes, com horário silencioso automático e limite semanal para evitar excessos
+• Tocar em uma notificação abre direto a tela correspondente do app

@@ -3454,6 +3454,202 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Got it'**
   String get iosPwaInstallDoneButton;
+
+  /// No description provided for @notificationsDailyGameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily challenge & streak'**
+  String get notificationsDailyGameLabel;
+
+  /// No description provided for @notificationsDailyGameSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reminder when you haven\'t played today.'**
+  String get notificationsDailyGameSubtitle;
+
+  /// No description provided for @notificationsDiscoveryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Discovery & re-engagement'**
+  String get notificationsDiscoveryLabel;
+
+  /// No description provided for @notificationsDiscoverySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Occasional prompts to explore the Pokédex, regions, and favorites.'**
+  String get notificationsDiscoverySubtitle;
+
+  /// No description provided for @notificationsSupportLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Support & review reminders'**
+  String get notificationsSupportLabel;
+
+  /// No description provided for @notificationsSupportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rare reminders to support the project or rate the app.'**
+  String get notificationsSupportSubtitle;
+
+  /// No description provided for @notificationsQuietHoursNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet hours: {startHour}:00–{endHour}:00 · up to {cap}/week'**
+  String notificationsQuietHoursNote(String startHour, String endHour, int cap);
+
+  /// No description provided for @notificationsQuietHoursSplitNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet hours: {startHour}:00–{endHour}:00 · daily challenge 1/day + up to {cap}/week for other tips'**
+  String notificationsQuietHoursSplitNote(
+    String startHour,
+    String endHour,
+    int cap,
+  );
+
+  /// No description provided for @notificationsDailyReminderTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reminder time'**
+  String get notificationsDailyReminderTimeLabel;
+
+  /// No description provided for @notificationsOpenSettingsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Open system settings'**
+  String get notificationsOpenSettingsButton;
+
+  /// No description provided for @notificationsDailyOptInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your streak alive!'**
+  String get notificationsDailyOptInTitle;
+
+  /// No description provided for @notificationsDailyOptInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Would you like a daily reminder so you never miss the Who\'s That Pokémon challenge?'**
+  String get notificationsDailyOptInBody;
+
+  /// No description provided for @notificationsDailyOptInEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable reminders'**
+  String get notificationsDailyOptInEnable;
+
+  /// No description provided for @notificationsDailyOptInLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notificationsDailyOptInLater;
+
+  /// No description provided for @notificationsWebUnsupportedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled notifications aren\'t available in the browser. Use the Android app to receive them.'**
+  String get notificationsWebUnsupportedMessage;
+
+  /// No description provided for @notificationsPermissionDeniedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification permission is disabled in system settings. Enable it on your device to receive reminders.'**
+  String get notificationsPermissionDeniedMessage;
+
+  /// No description provided for @notificationsChannelDailyGameName.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily challenge'**
+  String get notificationsChannelDailyGameName;
+
+  /// No description provided for @notificationsChannelDailyGameDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders for the daily challenge and game streak.'**
+  String get notificationsChannelDailyGameDesc;
+
+  /// No description provided for @notificationsChannelDiscoveryName.
+  ///
+  /// In en, this message translates to:
+  /// **'Discovery & re-engagement'**
+  String get notificationsChannelDiscoveryName;
+
+  /// No description provided for @notificationsChannelDiscoveryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Occasional tips to explore the Pokédex and regions.'**
+  String get notificationsChannelDiscoveryDesc;
+
+  /// No description provided for @notificationsChannelSupportName.
+  ///
+  /// In en, this message translates to:
+  /// **'Support & reviews'**
+  String get notificationsChannelSupportName;
+
+  /// No description provided for @notificationsChannelSupportDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Occasional reminders to support or rate PokeData.'**
+  String get notificationsChannelSupportDesc;
+
+  /// No description provided for @notificationsDailyGameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who\'s that Pokémon today?'**
+  String get notificationsDailyGameTitle;
+
+  /// No description provided for @notificationsDailyGameBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your daily challenge is ready! Play now to keep your streak going.'**
+  String get notificationsDailyGameBody;
+
+  /// No description provided for @notificationsReengagementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New discoveries await you'**
+  String get notificationsReengagementTitle;
+
+  /// No description provided for @notificationsReengagementBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump back into PokeData to explore Pokémon, evolutions, and regions.'**
+  String get notificationsReengagementBody;
+
+  /// No description provided for @notificationsDiscoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore something new in PokeData'**
+  String get notificationsDiscoveryTitle;
+
+  /// No description provided for @notificationsDiscoveryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover a different Pokémon or revisit a favorite region today.'**
+  String get notificationsDiscoveryBody;
+
+  /// No description provided for @notificationsSupportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enjoying PokeData?'**
+  String get notificationsSupportTitle;
+
+  /// No description provided for @notificationsSupportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app is free and ad-free. If you\'d like to support it, visit the About page.'**
+  String get notificationsSupportBody;
+
+  /// No description provided for @notificationsReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate PokeData'**
+  String get notificationsReviewTitle;
+
+  /// No description provided for @notificationsReviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your review helps more trainers discover the app!'**
+  String get notificationsReviewBody;
 }
 
 class _AppLocalizationsDelegate

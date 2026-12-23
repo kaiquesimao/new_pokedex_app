@@ -1,0 +1,3 @@
+• Optional mobile reminders for the daily challenge, discoveries, project support, and app reviews
+• New real notification toggles in Settings with automatic quiet hours and a weekly cap to avoid spam
+• Tapping a notification opens the matching screen directly inside the app

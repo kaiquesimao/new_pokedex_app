@@ -1887,4 +1887,126 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get iosPwaInstallDoneButton => 'Got it';
+
+  @override
+  String get notificationsDailyGameLabel => 'Daily challenge & streak';
+
+  @override
+  String get notificationsDailyGameSubtitle =>
+      'Daily reminder when you haven\'t played today.';
+
+  @override
+  String get notificationsDiscoveryLabel => 'Discovery & re-engagement';
+
+  @override
+  String get notificationsDiscoverySubtitle =>
+      'Occasional prompts to explore the Pokédex, regions, and favorites.';
+
+  @override
+  String get notificationsSupportLabel => 'Support & review reminders';
+
+  @override
+  String get notificationsSupportSubtitle =>
+      'Rare reminders to support the project or rate the app.';
+
+  @override
+  String notificationsQuietHoursNote(
+    String startHour,
+    String endHour,
+    int cap,
+  ) {
+    return 'Quiet hours: $startHour:00–$endHour:00 · up to $cap/week';
+  }
+
+  @override
+  String notificationsQuietHoursSplitNote(
+    String startHour,
+    String endHour,
+    int cap,
+  ) {
+    return 'Quiet hours: $startHour:00–$endHour:00 · daily challenge 1/day + up to $cap/week for other tips';
+  }
+
+  @override
+  String get notificationsDailyReminderTimeLabel => 'Daily reminder time';
+
+  @override
+  String get notificationsOpenSettingsButton => 'Open system settings';
+
+  @override
+  String get notificationsDailyOptInTitle => 'Keep your streak alive!';
+
+  @override
+  String get notificationsDailyOptInBody =>
+      'Would you like a daily reminder so you never miss the Who\'s That Pokémon challenge?';
+
+  @override
+  String get notificationsDailyOptInEnable => 'Enable reminders';
+
+  @override
+  String get notificationsDailyOptInLater => 'Not now';
+
+  @override
+  String get notificationsWebUnsupportedMessage =>
+      'Scheduled notifications aren\'t available in the browser. Use the Android app to receive them.';
+
+  @override
+  String get notificationsPermissionDeniedMessage =>
+      'Notification permission is disabled in system settings. Enable it on your device to receive reminders.';
+
+  @override
+  String get notificationsChannelDailyGameName => 'Daily challenge';
+
+  @override
+  String get notificationsChannelDailyGameDesc =>
+      'Reminders for the daily challenge and game streak.';
+
+  @override
+  String get notificationsChannelDiscoveryName => 'Discovery & re-engagement';
+
+  @override
+  String get notificationsChannelDiscoveryDesc =>
+      'Occasional tips to explore the Pokédex and regions.';
+
+  @override
+  String get notificationsChannelSupportName => 'Support & reviews';
+
+  @override
+  String get notificationsChannelSupportDesc =>
+      'Occasional reminders to support or rate PokeData.';
+
+  @override
+  String get notificationsDailyGameTitle => 'Who\'s that Pokémon today?';
+
+  @override
+  String get notificationsDailyGameBody =>
+      'Your daily challenge is ready! Play now to keep your streak going.';
+
+  @override
+  String get notificationsReengagementTitle => 'New discoveries await you';
+
+  @override
+  String get notificationsReengagementBody =>
+      'Jump back into PokeData to explore Pokémon, evolutions, and regions.';
+
+  @override
+  String get notificationsDiscoveryTitle => 'Explore something new in PokeData';
+
+  @override
+  String get notificationsDiscoveryBody =>
+      'Discover a different Pokémon or revisit a favorite region today.';
+
+  @override
+  String get notificationsSupportTitle => 'Enjoying PokeData?';
+
+  @override
+  String get notificationsSupportBody =>
+      'The app is free and ad-free. If you\'d like to support it, visit the About page.';
+
+  @override
+  String get notificationsReviewTitle => 'Rate PokeData';
+
+  @override
+  String get notificationsReviewBody =>
+      'Your review helps more trainers discover the app!';
 }
