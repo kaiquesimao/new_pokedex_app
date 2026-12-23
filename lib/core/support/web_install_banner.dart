@@ -164,29 +164,29 @@ class _WebInstallBannerHostState extends ConsumerState<WebInstallBannerHost> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
-    return SafeArea(
-      bottom: false,
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: Material(
-              elevation: 6,
-              shadowColor: colors.shadow.withValues(alpha: 0.24),
-              color: colors.surfaceContainerHigh,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(
-                  color: colors.outlineVariant.withValues(alpha: 0.6),
-                ),
-              ),
+    return Material(
+      color: colors.surfaceContainerHigh,
+      elevation: 1,
+      shadowColor: colors.shadow.withValues(alpha: 0.14),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: colors.outlineVariant.withValues(alpha: 0.6),
+            ),
+          ),
+        ),
+        child: SafeArea(
+          bottom: false,
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
+                padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
                 child: Row(
                   children: [
-                    const _AppIconThumbnail(size: 40),
+                    const _AppIconThumbnail(size: 38),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -203,7 +203,7 @@ class _WebInstallBannerHostState extends ConsumerState<WebInstallBannerHost> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: 1),
                           Text(
                             isAndroid
                                 ? l10n.webInstallBannerAndroidSubtitle

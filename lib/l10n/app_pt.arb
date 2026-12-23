@@ -782,6 +782,8 @@
   "pokemonShareSheetTitle": "Compartilhar Pokémon",
   "pokemonShareCardAction": "Compartilhar card",
   "pokemonShareLinkAction": "Compartilhar link",
+  "pokemonShareDownloadAction": "Baixar card (PNG)",
+  "pokemonShareCardDownloaded": "Card baixado!",
   "pokemonShareCopyLinkAction": "Copiar link",
   "pokemonShareLinkCopied": "Link copiado!",
   "pokemonShareError": "Não foi possível compartilhar agora. Tente novamente.",
@@ -835,11 +837,11 @@
   "@iosPwaInstallSheetTitle": {
     "description": "Bottom sheet title explaining how to add the web app to the iOS Home Screen"
   },
-  "iosPwaInstallSheetSubtitle": "Siga estes passos no Safari para adicionar o PokeData à Tela de Início.",
+  "iosPwaInstallSheetSubtitle": "Siga estes passos no Safari (ou no menu Compartilhar do navegador) para adicionar o PokeData à Tela de Início.",
   "@iosPwaInstallSheetSubtitle": {
     "description": "Bottom sheet subtitle explaining how to add the web app to the iOS Home Screen"
   },
-  "iosPwaInstallStep1": "Toque no botão Compartilhar na barra do Safari.",
+  "iosPwaInstallStep1": "Toque no botão Compartilhar na barra do Safari ou do navegador.",
   "@iosPwaInstallStep1": {
     "description": "Step 1 of iOS Add to Home Screen instructions"
   },

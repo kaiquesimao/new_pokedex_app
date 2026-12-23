@@ -40,7 +40,79 @@ function formatFallbackName(raw) {
     .join(' ');
 }
 
-function main() {
+const POKEAPI_TYPES = [
+  'normal',
+  'fighting',
+  'flying',
+  'poison',
+  'ground',
+  'rock',
+  'bug',
+  'ghost',
+  'steel',
+  'fire',
+  'water',
+  'grass',
+  'electric',
+  'psychic',
+  'ice',
+  'dragon',
+  'dark',
+  'fairy',
+];
+
+async function fetchTypesByPokemonId() {
+  const typesMap = new Map();
+  const results = await Promise.allSettled(
+    POKEAPI_TYPES.map(async (typeName) => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      try {
+        const res = await fetch(`https://pokeapi.co/api/v2/type/${typeName}`, {
+          headers: { Accept: 'application/json', 'User-Agent': 'PokeData-SEO-Gen/1.0' },
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status} for type ${typeName}`);
+        const json = await res.json();
+        return { typeName, pokemon: Array.isArray(json?.pokemon) ? json.pokemon : [] };
+      } finally {
+        clearTimeout(timer);
+      }
+    }),
+  );
+
+  let okCount = 0;
+  for (const result of results) {
+    if (result.status !== 'fulfilled') continue;
+    okCount++;
+    const { typeName, pokemon } = result.value;
+    for (const item of pokemon) {
+      const rawUrl = String(item?.pokemon?.url ?? '');
+      const match = rawUrl.match(/\/pokemon\/(\d+)\/?$/);
+      if (!match) continue;
+      const id = Number(match[1]);
+      if (!Number.isInteger(id) || id <= 0) continue;
+      const slot = Number(item?.slot ?? 99);
+      const existing = typesMap.get(id) ?? [];
+      existing.push({ slot, typeName });
+      typesMap.set(id, existing);
+    }
+  }
+
+  if (okCount === 0) {
+    console.warn('Could not fetch PokéAPI types (offline?); preserving existing types if present.');
+    return null;
+  }
+
+  const ordered = new Map();
+  for (const [id, list] of typesMap.entries()) {
+    list.sort((a, b) => a.slot - b.slot || a.typeName.localeCompare(b.typeName));
+    ordered.set(id, list.map((x) => x.typeName));
+  }
+  return ordered;
+}
+
+async function main() {
   const catalogRaw = readFileSync(CATALOG_PATH, 'utf8');
   const catalog = JSON.parse(catalogRaw);
 
@@ -48,6 +120,14 @@ function main() {
     throw new Error(`Invalid catalog format in ${CATALOG_PATH}`);
   }
 
+  let existingMeta = {};
+  try {
+    existingMeta = JSON.parse(readFileSync(META_OUT_PATH, 'utf8'));
+  } catch {
+    existingMeta = {};
+  }
+
+  const fetchedTypes = await fetchTypesByPokemonId();
   const entries = [...catalog.entries].sort((a, b) => Number(a.id) - Number(b.id));
   const pokemonMeta = {};
   const seenIds = new Set();
@@ -70,7 +150,8 @@ function main() {
     const label = String(entry.label ?? '').trim();
     const name = label || formatFallbackName(entry.name ?? slug);
 
-    pokemonMeta[String(id)] = { name, slug };
+    const types = fetchedTypes?.get(id) ?? existingMeta?.[String(id)]?.types;
+    pokemonMeta[String(id)] = types && types.length > 0 ? { name, slug, types } : { name, slug };
   }
 
   // 1. Compact metadata map for Cloudflare Pages Functions.
@@ -122,4 +203,7 @@ function main() {
   );
 }
 
-main();
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

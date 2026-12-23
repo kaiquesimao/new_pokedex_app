@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pokedex_app/core/router/app_deep_links.dart';
 import 'package:pokedex_app/core/utils/pokemon_formatters.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon.dart';
+import 'package:pokedex_app/features/pokemon/presentation/services/share_card_downloader.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -15,22 +17,31 @@ typedef ShareSender = Future<ShareResult> Function(ShareParams params);
 typedef ShareCardCapturer =
     Future<Uint8List?> Function(GlobalKey boundaryKey, {double pixelRatio});
 
+typedef ShareCardDownloader =
+    Future<bool> Function({
+      required Uint8List bytes,
+      required String fileName,
+    });
+
 typedef ClipboardWriter = Future<void> Function(String text);
 
-enum PokemonShareMode { card, link, copy }
+enum PokemonShareMode { card, link, copy, download }
 
-/// Captures, formats, shares, and copies Pokémon detail links and cards.
+/// Captures, formats, shares, downloads, and copies Pokémon detail links and cards.
 class PokemonShareService {
   new({
     ShareSender? shareSender,
     ShareCardCapturer? cardCapturer,
+    ShareCardDownloader? cardDownloader,
     ClipboardWriter? clipboardWriter,
   }) : _shareSender = shareSender ?? SharePlus.instance.share,
        _cardCapturer = cardCapturer ?? captureShareCardPng,
+       _cardDownloader = cardDownloader ?? downloadShareCardPng,
        _clipboardWriter = clipboardWriter ?? _defaultClipboardWriter;
 
   final ShareSender _shareSender;
   final ShareCardCapturer _cardCapturer;
+  final ShareCardDownloader _cardDownloader;
   final ClipboardWriter _clipboardWriter;
 
   static Future<void> _defaultClipboardWriter(String text) {
@@ -126,8 +137,34 @@ class PokemonShareService {
         ),
       );
     } on Object {
+      if (kIsWeb) {
+        final downloaded = await _cardDownloader(
+          bytes: bytes,
+          fileName: fileName,
+        );
+        if (downloaded) {
+          return const ShareResult(
+            'downloaded',
+            ShareResultStatus.success,
+          );
+        }
+      }
       return sharePokemonLink(pokemon: pokemon, l10n: l10n);
     }
+  }
+
+  /// Captures the share card as a PNG and triggers a download on supported platforms.
+  Future<bool> downloadPokemonCard({
+    required PokemonDetail pokemon,
+    required GlobalKey boundaryKey,
+    double pixelRatio = 3.0,
+  }) async {
+    final bytes = await _cardCapturer(boundaryKey, pixelRatio: pixelRatio);
+    if (bytes == null || bytes.isEmpty) return false;
+    return _cardDownloader(
+      bytes: bytes,
+      fileName: 'pokedata-${pokemon.id}.png',
+    );
   }
 
   Future<void> copyPokemonLink({required PokemonDetail pokemon}) {

@@ -86,6 +86,7 @@ describe('functions/pokemon/[id]', () => {
     const expectedCanonical = `${SITE_ORIGIN}/pokemon/25`;
 
     expect(html).toContain('<title>Pikachu (#0025) — PokeData</title>');
+    expect(html).toContain('Tipo Elétrico');
     expect(html).toContain(`<link rel="canonical" href="${expectedCanonical}">`);
     expect(html).toContain('<meta property="og:type" content="website">');
     expect(html).toContain('<meta property="og:site_name" content="PokeData">');
@@ -125,12 +126,28 @@ describe('functions/pokemon/[id]', () => {
     expect(html).toContain(`href="${PLAY_STORE_URL}"`);
   });
 
-  it('fetches alternate form metadata from PokéAPI when ID is outside base catalog', async () => {
+  it('formats dual-type descriptions for Bulbasaur (#1)', async () => {
+    const response = await handlePokemonRequest(createMockContext('1'));
+    const html = await response.text();
+    expect(html).toContain('Tipos Grama / Veneno');
+  });
+
+  it('fetches alternate form metadata and types from PokéAPI when ID is outside base catalog', async () => {
     const fetchMock = vi.fn(async () =>
-      new Response(JSON.stringify({ id: 10034, name: 'charizard-mega-x' }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      }),
+      new Response(
+        JSON.stringify({
+          id: 10034,
+          name: 'charizard-mega-x',
+          types: [
+            { slot: 2, type: { name: 'dragon' } },
+            { slot: 1, type: { name: 'fire' } },
+          ],
+        }),
+        {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      ),
     );
 
     const meta = await resolvePokemonMeta(10034, fetchMock, 1500);
@@ -138,10 +155,12 @@ describe('functions/pokemon/[id]', () => {
     expect(meta).toEqual({
       name: 'Charizard Mega X',
       slug: 'charizard-mega-x',
+      types: ['fire', 'dragon'],
     });
 
     const seo = buildPokemonSeoData(10034, meta);
     expect(seo.title).toBe('Charizard Mega X (#10034) — PokeData');
+    expect(seo.description).toContain('Tipos Fogo / Dragão');
     expect(seo.imageUrl).toContain('/official-artwork/10034.png');
   });
 
@@ -337,5 +356,13 @@ describe('generated SEO assets', () => {
     expect(robots).toContain('User-agent: *');
     expect(robots).toContain('Allow: /');
     expect(robots).toContain(`Sitemap: ${SITE_ORIGIN}/sitemap.xml`);
+  });
+
+  it('web/icons/og-banner.png is a valid 1200x630 PNG image', () => {
+    const buf = readFileSync(resolve(REPO_ROOT, 'web/icons/og-banner.png'));
+    expect(buf.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    expect(buf.readUInt32BE(16)).toBe(1200);
+    expect(buf.readUInt32BE(20)).toBe(630);
+    expect(BASE_INDEX_HTML).toContain('https://pokedata.kaique.site/icons/og-banner.png');
   });
 });

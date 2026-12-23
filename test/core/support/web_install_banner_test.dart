@@ -306,18 +306,26 @@ void main() {
               locale: AppLocale.pt.materialLocale,
               supportedLocales: AppLocalizations.supportedLocales,
               localizationsDelegates: appLocalizationDelegates,
-              builder: (context, child) => Stack(
-                fit: StackFit.expand,
+              builder: (context, child) => Column(
                 children: [
-                  child ?? const SizedBox.shrink(),
                   WebInstallBannerHost(navigatorKey: navigatorKey),
+                  Expanded(child: child ?? const SizedBox.shrink()),
                 ],
               ),
-              home: const Scaffold(body: SizedBox.expand()),
+              home: Scaffold(
+                appBar: AppBar(title: const Text('Header')),
+                body: const SizedBox.expand(),
+              ),
             ),
           ),
         );
         await tester.pumpAndSettle();
+
+        final bannerRect = tester.getRect(
+          find.byType(WebInstallBannerHost),
+        );
+        final appBarRect = tester.getRect(find.byType(AppBar));
+        expect(bannerRect.bottom, lessThanOrEqualTo(appBarRect.top));
 
         expect(find.text('Adicione o PokeData à Tela de Início'), findsOneWidget);
         expect(find.text('Como instalar'), findsOneWidget);
@@ -328,7 +336,7 @@ void main() {
 
         expect(find.text('Instalar no iPhone ou iPad'), findsOneWidget);
         expect(find.byIcon(Icons.ios_share), findsOneWidget);
-        expect(find.textContaining('Compartilhar'), findsOneWidget);
+        expect(find.textContaining('botão Compartilhar'), findsOneWidget);
         expect(
           find.textContaining('Adicionar à Tela de Início'),
           findsOneWidget,
