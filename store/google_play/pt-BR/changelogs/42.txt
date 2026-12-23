@@ -1,0 +1,4 @@
+• Links diretos para abrir Pokémon e telas do app direto do navegador ou de links compartilhados
+• Novo menu de compartilhamento na ficha do Pokémon com card visual, link e botão de copiar
+• Páginas web com prévia rica ao compartilhar links e URLs mais limpas
+• Aviso no navegador móvel para instalar o app no Android ou adicionar à Tela de Início no iOS
