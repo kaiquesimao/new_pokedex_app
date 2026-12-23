@@ -1,0 +1,4 @@
+• Novo desafio diário no "Quem é esse Pokémon?" com sequência (streak) sincronizada, compartilhamento sem spoiler e aba de Sequência no ranking
+• Compartilhe qualquer Pokémon com card visual pronto ou link direto que abre direto no app
+• Lembretes opcionais em Ajustes para o desafio diário, descobertas e novidades, com horário silencioso e escolha do horário
+• Melhorias de contraste no modo escuro e cabeçalho mais limpo na tela de detalhes do Pokémon

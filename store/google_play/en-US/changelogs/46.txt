@@ -1,0 +1,4 @@
+• New daily challenge in "Who's That Pokémon?" with synced streaks, spoiler-free sharing, and a Streak leaderboard tab
+• Share any Pokémon as a visual card or direct link that opens straight inside the app
+• Optional reminders in Settings for the daily challenge and discoveries, with quiet hours and custom reminder times
+• Improved dark-mode readability and a cleaner Pokémon detail header without button backgrounds
