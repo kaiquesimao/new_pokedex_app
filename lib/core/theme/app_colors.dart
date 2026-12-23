@@ -18,7 +18,12 @@ abstract final class AppColorsDark {
   static const Color surface = Color(0xFF1E1E1E);
   static const Color textPrimary = Color(0xFFF5F5F5);
   static const Color textSecondary = Color(0xFFB0B0B0);
-  static const Color primary = Color(0xFF173EA5);
+  // High-contrast lightened brand blue for dark surfaces (~7.0:1 on #1E1E1E).
+  static const Color primary = Color(0xFF7AA7FF);
+  // Deep brand navy ink on dark primary fill (~6.6:1 on #7AA7FF).
+  static const Color onPrimary = Color(0xFF0A1F5C);
+  // Brand royal blue retained for filled containers with white text (~9.9:1).
+  static const Color primaryContainer = Color(0xFF173EA5);
 }
 
 abstract final class PokemonTypeColors {
