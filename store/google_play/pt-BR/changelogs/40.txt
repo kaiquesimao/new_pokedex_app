@@ -1,0 +1,1 @@
+• Corrigida falha inesperada ao concluir o login por e-mail e melhorada a estabilidade das telas de conta e recuperação de senha
