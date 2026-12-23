@@ -90,6 +90,7 @@ class ForgotPasswordFlowNotifier extends Notifier<ForgotPasswordFlowState> {
       final valid = await ref
           .read(authProvider.notifier)
           .verifyOtp(email: state.email, code: code);
+      if (!ref.mounted) return;
 
       if (!valid) {
         final l10n = lookupAppLocalizations(
@@ -117,6 +118,7 @@ class ForgotPasswordFlowNotifier extends Notifier<ForgotPasswordFlowState> {
 
   Future<void> resendOtp() async {
     await ref.read(authProvider.notifier).sendOtp(email: state.email);
+    if (!ref.mounted) return;
     state = state.copyWith(resent: true, clearError: true);
   }
 

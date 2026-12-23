@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pokedex_app/core/locale/app_locale_provider.dart';
@@ -9,6 +11,34 @@ import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../helpers/firebase_test_overrides.dart';
+
+class _ControlledVerifyEmailAuthNotifier extends AuthNotifier {
+  new({
+    this.verifyOtpCompleter,
+    this.sendOtpCompleter,
+  });
+
+  final Completer<bool>? verifyOtpCompleter;
+  final Completer<void>? sendOtpCompleter;
+  bool signUpCalled = false;
+
+  @override
+  Future<bool> verifyOtp({required String email, required String code}) =>
+      verifyOtpCompleter?.future ?? Future.syncValue(true);
+
+  @override
+  Future<void> sendOtp({required String email}) =>
+      sendOtpCompleter?.future ?? Future.value();
+
+  @override
+  Future<void> signUp({
+    required String email,
+    required String password,
+    required String name,
+  }) async {
+    signUpCalled = true;
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -82,6 +112,135 @@ void main() {
         expect(auth.emailVerified, isTrue);
         expect(auth.displayName, 'Ash');
         expect(container.read(registerFlowProvider).isComplete, isTrue);
+      },
+    );
+
+    Future<ProviderContainer> createControlledContainer({
+      required _ControlledVerifyEmailAuthNotifier authNotifier,
+    }) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final localContainer = ProviderContainer.test(
+        overrides: [
+          firebaseUnavailableOverride,
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          authProvider.overrideWith(() => authNotifier),
+        ],
+      );
+      addTearDown(localContainer.dispose);
+      return localContainer;
+    }
+
+    test(
+      'completeRegistration exits early when disposed during verifyOtp',
+      () async {
+        final completer = Completer<bool>();
+        final authNotifier = _ControlledVerifyEmailAuthNotifier(
+          verifyOtpCompleter: completer,
+        );
+        final localContainer = await createControlledContainer(
+          authNotifier: authNotifier,
+        );
+
+        final sub = localContainer.listen(
+          verifyEmailUiProvider,
+          (_, _) {},
+          fireImmediately: true,
+        );
+
+        final future = localContainer
+            .read(verifyEmailUiProvider.notifier)
+            .completeRegistration(otpCode: '123456');
+
+        sub.close();
+        await Future<void>.delayed(Duration.zero);
+        expect(
+          localContainer.allProviders().any(
+            (p) => p.provider == verifyEmailUiProvider,
+          ),
+          isFalse,
+        );
+
+        completer.complete(true);
+        expect(await future, isFalse);
+        expect(authNotifier.signUpCalled, isFalse);
+      },
+    );
+
+    test('resend ignores completion and error after disposal', () async {
+      for (final shouldFail in [false, true]) {
+        final completer = Completer<void>();
+        final authNotifier = _ControlledVerifyEmailAuthNotifier(
+          sendOtpCompleter: completer,
+        );
+        final localContainer = await createControlledContainer(
+          authNotifier: authNotifier,
+        );
+
+        final sub = localContainer.listen(
+          verifyEmailUiProvider,
+          (_, _) {},
+          fireImmediately: true,
+        );
+
+        final future = localContainer
+            .read(verifyEmailUiProvider.notifier)
+            .resend();
+
+        sub.close();
+        await Future<void>.delayed(Duration.zero);
+        expect(
+          localContainer.allProviders().any(
+            (p) => p.provider == verifyEmailUiProvider,
+          ),
+          isFalse,
+        );
+
+        if (shouldFail) {
+          completer.completeError(Exception('boom'));
+        } else {
+          completer.complete();
+        }
+        await expectLater(future, completes);
+      }
+    });
+
+    test(
+      'sendInitialOtpIfNeeded ignores error after disposal',
+      () async {
+        final completer = Completer<void>();
+        final authNotifier = _ControlledVerifyEmailAuthNotifier(
+          sendOtpCompleter: completer,
+        );
+        final localContainer = await createControlledContainer(
+          authNotifier: authNotifier,
+        );
+        final register = localContainer.read(registerFlowProvider.notifier)
+          ..submitEmail('ash@pokemon.com');
+        await register.submitPassword('senha123');
+        await register.submitName('Ash');
+
+        final sub = localContainer.listen(
+          verifyEmailUiProvider,
+          (_, _) {},
+          fireImmediately: true,
+        );
+
+        final future = localContainer
+            .read(verifyEmailUiProvider.notifier)
+            .sendInitialOtpIfNeeded();
+
+        sub.close();
+        await Future<void>.delayed(Duration.zero);
+        expect(
+          localContainer.allProviders().any(
+            (p) => p.provider == verifyEmailUiProvider,
+          ),
+          isFalse,
+        );
+
+        completer.completeError(Exception('boom'));
+        await expectLater(future, completes);
       },
     );
   });

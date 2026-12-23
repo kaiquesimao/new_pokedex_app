@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "1.7.7",
+      "versionCode": 40,
+      "date": "2026-12-23",
+      "notes": {
+        "pt": [
+          "Corrigida falha inesperada ao concluir o login por e-mail e melhorada a estabilidade das telas de conta e recuperação de senha"
+        ],
+        "en": [
+          "Fixed an unexpected error after completing email sign-in and improved stability across account and password recovery flows"
+        ]
+      }
+    },
+    {
       "version": "1.7.6",
       "versionCode": 39,
       "date": "2026-12-23",
