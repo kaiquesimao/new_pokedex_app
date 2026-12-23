@@ -11,6 +11,7 @@ import 'package:pokedex_app/core/bootstrap/firebase_config_error_app.dart';
 import 'package:pokedex_app/core/crash_reporting/crash_reporting_enabled.dart';
 import 'package:pokedex_app/core/crash_reporting/install_crash_reporting.dart';
 import 'package:pokedex_app/core/logging/browser_console_bridge.dart';
+import 'package:pokedex_app/core/router/url_strategy.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 Future<void> main() async {
@@ -21,6 +22,7 @@ Future<void> main() async {
     // be created here so they share that zone with runApp.
     appRunner: () async {
       final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+      configureAppUrlStrategy();
       FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
       if (kDebugMode && kIsWeb) {

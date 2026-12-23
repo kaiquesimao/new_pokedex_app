@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/analytics/app_analytics.dart';
 import 'package:pokedex_app/core/network/network_errors.dart';
 import 'package:pokedex_app/core/providers/connectivity_provider.dart';
+import 'package:pokedex_app/core/router/navigation_helpers.dart';
 import 'package:pokedex_app/core/support/support_prompt_controller.dart';
 import 'package:pokedex_app/core/theme/app_colors.dart';
 import 'package:pokedex_app/features/auth/presentation/providers/auth_provider.dart';
@@ -65,7 +65,9 @@ class const PokemonDetailPage({required final int pokemonId, super.key})
         ),
       ),
       error: (error, _) => Scaffold(
-        appBar: AppBar(),
+        appBar: AppBar(
+          leading: BackButton(onPressed: () => popOrGoHome(context)),
+        ),
         body: SafePageBody.belowAppBar(
           child: OfflineEmptyState(
             message: friendlyErrorMessage(AppLocalizations.of(context), error),
@@ -190,7 +192,7 @@ class _PokemonDetailContentState extends ConsumerState<_PokemonDetailContent> {
                   primaryType: primaryType,
                   headerColor: headerColor,
                   isFavorite: isFavorite,
-                  onBack: () => context.pop(),
+                  onBack: () => popOrGoHome(context),
                   onFavoriteTap: () => _toggleFavorite(context),
                   sprite: PokemonDetailHeroSprite(
                     pokemonId: widget.pokemonId,

@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex_app/core/router/app_deep_links.dart';
 import 'package:pokedex_app/core/router/app_initial_location_provider.dart';
 import 'package:pokedex_app/core/router/app_navigator_key.dart';
 import 'package:pokedex_app/core/router/auth_redirect.dart';
 import 'package:pokedex_app/core/router/deferred_page.dart';
 import 'package:pokedex_app/core/router/page_transitions.dart';
+import 'package:pokedex_app/core/router/pending_deep_link_provider.dart';
 import 'package:pokedex_app/features/auth/domain/auth_state.dart';
 import 'package:pokedex_app/features/auth/presentation/pages/auth_welcome_page.dart';
 import 'package:pokedex_app/features/auth/presentation/pages/forgot_password_page.dart';
@@ -62,14 +66,82 @@ final goRouterProvider = Provider<GoRouter>((ref) {
     initialLocation: ref.watch(appInitialLocationProvider),
     refreshListenable: refreshListenable,
     redirect: (context, state) {
-      return resolveAuthRedirect(
+      final uri = state.uri;
+      final isCustomScheme = uri.scheme == AppDeepLinks.customScheme;
+      final isExternalHttp =
+          uri.hasScheme && (uri.scheme == 'https' || uri.scheme == 'http');
+      final normalizedExternal = (isCustomScheme || isExternalHttp)
+          ? AppDeepLinks.normalizeExternalUri(uri)
+          : null;
+
+      final effectivePath = isCustomScheme
+          ? (normalizedExternal ?? '/pokedex')
+          : (normalizedExternal ?? uri.path);
+
+      final pendingDeepLink = ref.read(pendingDeepLinkProvider);
+      final target = resolveAuthRedirect(
         auth: ref.read(authProvider),
         onboardingCompleted: ref.read(onboardingProvider),
         legalTermsAccepted: ref.read(legalAcceptanceProvider),
-        path: state.uri.path,
+        path: effectivePath,
+        pendingDeepLink: pendingDeepLink,
       );
+
+      final notifier = ref.read(pendingDeepLinkProvider.notifier);
+
+      if ((target == '/onboarding' || target == '/welcome') &&
+          effectivePath != '/' &&
+          isDeepLinkableRoute(effectivePath)) {
+        final normalizedToSave =
+            AppDeepLinks.normalizePath(effectivePath) ?? effectivePath;
+        if (pendingDeepLink != normalizedToSave) {
+          unawaited(
+            Future.microtask(() {
+              if (!ref.mounted) return;
+              notifier.capture(normalizedToSave);
+            }),
+          );
+        }
+        return target;
+      }
+
+      if (target != null) {
+        return target;
+      }
+
+      if (pendingDeepLink != null &&
+          (effectivePath == pendingDeepLink ||
+              AppDeepLinks.normalizePath(effectivePath) == pendingDeepLink)) {
+        unawaited(
+          Future.microtask(() {
+            if (!ref.mounted) return;
+            notifier.consume();
+          }),
+        );
+      }
+
+      if (isCustomScheme) {
+        return effectivePath;
+      }
+
+      return null;
     },
+    onException: (context, state, router) => router.go('/pokedex'),
     routes: [
+      GoRoute(path: '/', redirect: (_, _) => '/pokedex'),
+
+      GoRoute(
+        path: '/support',
+        parentNavigatorKey: appRootNavigatorKey,
+        redirect: (_, _) => '/profile/about',
+      ),
+
+      GoRoute(
+        path: '/donate',
+        parentNavigatorKey: appRootNavigatorKey,
+        redirect: (_, _) => '/profile/about',
+      ),
+
       GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingPage()),
 
       GoRoute(path: '/welcome', builder: (_, _) => const AuthWelcomePage()),
@@ -247,8 +319,13 @@ final goRouterProvider = Provider<GoRouter>((ref) {
 
         parentNavigatorKey: appRootNavigatorKey,
 
+        redirect: (_, state) {
+          final id = AppDeepLinks.parsePokemonId(state.pathParameters['id']);
+          return id == null ? '/pokedex' : null;
+        },
+
         pageBuilder: (context, state) {
-          final id = int.parse(state.pathParameters['id']!);
+          final id = AppDeepLinks.parsePokemonId(state.pathParameters['id'])!;
           final preview = PokemonDetailPreview.fromExtra(state.extra, id);
 
           return CustomTransitionPage<void>(
