@@ -878,14 +878,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpExploreGuestAnswer =>
-      'On the welcome screen, tap \"Explore without account\" to browse the Pokédex, regions, and Pokémon details without signing in.';
+      'On the welcome screen, tap \"Explore without account\" to browse the Pokédex, regions, Pokémon details, and play \"Who\'s That Pokémon?\" without signing in. An account is optional and unlocks synced favorites and the online leaderboard.';
+
+  @override
+  String get helpDiscoveryQuestion =>
+      'How do Pokémon of the Day, Surprise me, and Recent Pokémon work?';
+
+  @override
+  String get helpDiscoveryAnswer =>
+      'At the top of the PokeData tab, the \"Pokémon of the day\" card highlights a different Pokémon each day. Tap \"Surprise me\" (or \"Random from filter\" when filters are active) to open a random Pokémon. Pokémon you view appear in the \"Recently viewed\" strip for quick access.';
 
   @override
   String get helpFavoriteQuestion => 'How do I favorite Pokémon?';
 
   @override
   String get helpFavoriteAnswer =>
-      'Tap the heart icon in the list or on the detail page. You must sign in to save and sync favorites across devices.';
+      'Tap the heart icon in the list or on the detail page. On the Favorites tab, you can also swipe a card left to remove it. Sign in to save and sync favorites across devices.';
 
   @override
   String get helpSoundQuestion =>
@@ -900,7 +908,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpFilterAnswer =>
-      'On the Pokédex tab, use the search bar, the Forms filter (including shiny), and advanced filters to refine the results.';
+      'On the PokeData tab, use the search bar (name or number) along with Type, Forms (including Shiny), Sort, Generation, and Advanced filters (weakness, height, and weight). Each region on the Regions tab also has its own search and filters.';
 
   @override
   String get helpMegaFormsQuestion =>
@@ -908,14 +916,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpMegaFormsAnswer =>
-      'On the Pokédex tab, open the Forms filter and select categories (Mega, Gigantamax, Regional, Other specials) to show those forms in the list.';
+      'On the PokeData tab, open the Forms filter and select categories (Mega, Gigantamax, Regional, Other specials, or Show Shiny) to display them in the list. On a Pokémon\'s detail page, you can also swipe the artwork to switch between those forms and Shiny.';
+
+  @override
+  String get helpGameQuestion =>
+      'How do \"Who\'s That Pokémon?\" and the leaderboard work?';
+
+  @override
+  String get helpGameAnswer =>
+      'On the Game tab, identify each Pokémon from its silhouette before time runs out to build your score. When signed in, your best score can be published to the global leaderboard; without an account or internet connection, you can still play locally.';
+
+  @override
+  String get helpUpdatesQuestion =>
+      'Where can I see what\'s new and version history?';
+
+  @override
+  String get helpUpdatesAnswer =>
+      'Whenever the app updates, a summary of what\'s new appears automatically. You can also browse the full version history anytime by tapping \"Version\" in Settings or on the About screen.';
 
   @override
   String get helpOfflineQuestion => 'Does the app work offline?';
 
   @override
   String get helpOfflineAnswer =>
-      'Recently visited data may appear from local cache. An internet connection is required to search new Pokémon or refresh information.';
+      'Recently visited Pokémon and details remain accessible from local cache, and \"Who\'s That Pokémon?\" can also be played offline. An internet connection is needed to search new Pokémon, refresh data, or publish scores to the global leaderboard.';
 
   @override
   String aboutVersion(Object version, Object build) {

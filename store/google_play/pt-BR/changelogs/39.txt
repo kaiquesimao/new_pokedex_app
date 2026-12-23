@@ -1,3 +1,3 @@
 • Botão de som visível ao lado do Pokémon na tela de detalhes para ouvir o grito facilmente (tocar no Pokémon também continua funcionando)
 • Tutorial guiado reformulado passando pelas principais telas e novidades do app: filtros e formas, Pokémon do dia, som e descrição em áudio, Regiões, jogo, Favoritos e Ajustes
-• Nova pergunta na Ajuda explicando como ouvir o som e a descrição narrada dos Pokémon
+• Tela de Ajuda e perguntas frequentes atualizada com som, descoberta diária, jogo, histórico de versões e demais recursos do app

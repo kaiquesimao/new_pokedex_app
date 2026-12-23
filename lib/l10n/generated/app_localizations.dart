@@ -1688,8 +1688,20 @@ abstract class AppLocalizations {
   /// No description provided for @helpExploreGuestAnswer.
   ///
   /// In en, this message translates to:
-  /// **'On the welcome screen, tap \"Explore without account\" to browse the Pokédex, regions, and Pokémon details without signing in.'**
+  /// **'On the welcome screen, tap \"Explore without account\" to browse the Pokédex, regions, Pokémon details, and play \"Who\'s That Pokémon?\" without signing in. An account is optional and unlocks synced favorites and the online leaderboard.'**
   String get helpExploreGuestAnswer;
+
+  /// No description provided for @helpDiscoveryQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How do Pokémon of the Day, Surprise me, and Recent Pokémon work?'**
+  String get helpDiscoveryQuestion;
+
+  /// No description provided for @helpDiscoveryAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'At the top of the PokeData tab, the \"Pokémon of the day\" card highlights a different Pokémon each day. Tap \"Surprise me\" (or \"Random from filter\" when filters are active) to open a random Pokémon. Pokémon you view appear in the \"Recently viewed\" strip for quick access.'**
+  String get helpDiscoveryAnswer;
 
   /// No description provided for @helpFavoriteQuestion.
   ///
@@ -1700,7 +1712,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpFavoriteAnswer.
   ///
   /// In en, this message translates to:
-  /// **'Tap the heart icon in the list or on the detail page. You must sign in to save and sync favorites across devices.'**
+  /// **'Tap the heart icon in the list or on the detail page. On the Favorites tab, you can also swipe a card left to remove it. Sign in to save and sync favorites across devices.'**
   String get helpFavoriteAnswer;
 
   /// No description provided for @helpSoundQuestion.
@@ -1724,7 +1736,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpFilterAnswer.
   ///
   /// In en, this message translates to:
-  /// **'On the Pokédex tab, use the search bar, the Forms filter (including shiny), and advanced filters to refine the results.'**
+  /// **'On the PokeData tab, use the search bar (name or number) along with Type, Forms (including Shiny), Sort, Generation, and Advanced filters (weakness, height, and weight). Each region on the Regions tab also has its own search and filters.'**
   String get helpFilterAnswer;
 
   /// No description provided for @helpMegaFormsQuestion.
@@ -1736,8 +1748,32 @@ abstract class AppLocalizations {
   /// No description provided for @helpMegaFormsAnswer.
   ///
   /// In en, this message translates to:
-  /// **'On the Pokédex tab, open the Forms filter and select categories (Mega, Gigantamax, Regional, Other specials) to show those forms in the list.'**
+  /// **'On the PokeData tab, open the Forms filter and select categories (Mega, Gigantamax, Regional, Other specials, or Show Shiny) to display them in the list. On a Pokémon\'s detail page, you can also swipe the artwork to switch between those forms and Shiny.'**
   String get helpMegaFormsAnswer;
+
+  /// No description provided for @helpGameQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How do \"Who\'s That Pokémon?\" and the leaderboard work?'**
+  String get helpGameQuestion;
+
+  /// No description provided for @helpGameAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'On the Game tab, identify each Pokémon from its silhouette before time runs out to build your score. When signed in, your best score can be published to the global leaderboard; without an account or internet connection, you can still play locally.'**
+  String get helpGameAnswer;
+
+  /// No description provided for @helpUpdatesQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Where can I see what\'s new and version history?'**
+  String get helpUpdatesQuestion;
+
+  /// No description provided for @helpUpdatesAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Whenever the app updates, a summary of what\'s new appears automatically. You can also browse the full version history anytime by tapping \"Version\" in Settings or on the About screen.'**
+  String get helpUpdatesAnswer;
 
   /// No description provided for @helpOfflineQuestion.
   ///
@@ -1748,7 +1784,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpOfflineAnswer.
   ///
   /// In en, this message translates to:
-  /// **'Recently visited data may appear from local cache. An internet connection is required to search new Pokémon or refresh information.'**
+  /// **'Recently visited Pokémon and details remain accessible from local cache, and \"Who\'s That Pokémon?\" can also be played offline. An internet connection is needed to search new Pokémon, refresh data, or publish scores to the global leaderboard.'**
   String get helpOfflineAnswer;
 
   /// No description provided for @aboutVersion.

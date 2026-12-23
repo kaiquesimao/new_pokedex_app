@@ -1,3 +1,3 @@
 • Added a visible sound button next to the Pokémon on the detail screen to play its cry easily (tapping the Pokémon still works too)
 • Revamped guided tutorial walking through key screens and features: search & forms, Pokémon of the Day, cry & audio description, Regions, guessing game, Favorites, and Settings
-• Added a new Help FAQ explaining how to play Pokémon cries and listen to descriptions
+• Updated Help and FAQ to cover all current features, including cries, daily discovery, the guessing game, and version history

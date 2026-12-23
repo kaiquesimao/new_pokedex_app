@@ -883,14 +883,22 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get helpExploreGuestAnswer =>
-      'Na tela de boas-vindas, toque em \"Explorar sem conta\" para navegar pelo Pokédex, regiões e detalhes dos Pokémon sem precisar fazer login.';
+      'Na tela de boas-vindas, toque em \"Explorar sem conta\" para navegar pela Pokédex, regiões, detalhes dos Pokémon e jogar \"Quem é esse Pokémon?\" sem fazer login. Criar conta é opcional e libera favoritos sincronizados e o ranking online do jogo.';
+
+  @override
+  String get helpDiscoveryQuestion =>
+      'Como funcionam o Pokémon do dia, Surpreenda-me e Recentes?';
+
+  @override
+  String get helpDiscoveryAnswer =>
+      'No topo da aba PokeData, o card \"Pokémon do dia\" destaca um Pokémon diferente a cada dia. Toque em \"Surpreenda-me\" (ou \"Aleatório neste filtro\" quando houver filtros ativos) para abrir um Pokémon aleatório. Os Pokémon visitados aparecem na faixa \"Vistos recentemente\" para acesso rápido.';
 
   @override
   String get helpFavoriteQuestion => 'Como favoritar Pokémon?';
 
   @override
   String get helpFavoriteAnswer =>
-      'Toque no ícone de coração na lista ou na página de detalhes. É necessário entrar na sua conta para salvar e sincronizar favoritos entre dispositivos.';
+      'Toque no ícone de coração na lista ou na tela de detalhes. Na aba Favoritos, você também pode deslizar um card para a esquerda para remover. É necessário entrar na conta para salvar e sincronizar favoritos entre dispositivos.';
 
   @override
   String get helpSoundQuestion => 'Como ouvir o som e a descrição do Pokémon?';
@@ -904,7 +912,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get helpFilterAnswer =>
-      'Na aba Pokédex, use a barra de busca, o filtro Formas (incluindo shiny) e os filtros avançados para refinar os resultados.';
+      'Na aba PokeData, use a barra de busca (nome ou número) e os filtros de Tipo, Formas (incluindo Shiny), Ordenação, Geração e Avançados (fraqueza, altura e peso). Cada região na aba Regiões também possui busca e filtros próprios.';
 
   @override
   String get helpMegaFormsQuestion =>
@@ -912,14 +920,30 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get helpMegaFormsAnswer =>
-      'Na aba Pokédex, abra o filtro Formas e selecione categorias (Mega, Gigantamax, Regionais, Outras especiais) para exibi-las na lista.';
+      'Na aba PokeData, abra o filtro Formas e selecione categorias (Mega, Gigantamax, Regionais, Outras especiais ou Mostrar Shiny) para exibi-las na lista. Na tela de detalhes, você também pode deslizar a imagem do Pokémon para alternar entre essas formas e a versão Shiny.';
+
+  @override
+  String get helpGameQuestion =>
+      'Como funciona o jogo \"Quem é esse Pokémon?\" e o ranking?';
+
+  @override
+  String get helpGameAnswer =>
+      'Na aba Jogo, identifique cada Pokémon pela silhueta antes que o tempo acabe para acumular pontos. Com uma conta conectada, sua melhor pontuação pode ser publicada no ranking global; sem conta ou sem internet, você ainda pode jogar localmente.';
+
+  @override
+  String get helpUpdatesQuestion =>
+      'Onde vejo as novidades e o histórico de versões?';
+
+  @override
+  String get helpUpdatesAnswer =>
+      'Sempre que o app é atualizado, exibimos um resumo das novidades. Você também pode consultar o histórico completo de versões a qualquer momento tocando em \"Versão\" na aba Ajustes ou na tela Sobre.';
 
   @override
   String get helpOfflineQuestion => 'O app funciona offline?';
 
   @override
   String get helpOfflineAnswer =>
-      'Dados visitados recentemente podem aparecer a partir do cache local. Para buscar novos Pokémon ou atualizar informações, é necessária conexão com a internet.';
+      'Pokémon e detalhes visitados recentemente continuam acessíveis pelo cache local, e o jogo \"Quem é esse Pokémon?\" também pode ser jogado offline. Para buscar novos Pokémon, atualizar dados ou enviar pontuações ao ranking global, é necessária conexão com a internet.';
 
   @override
   String aboutVersion(Object version, Object build) {

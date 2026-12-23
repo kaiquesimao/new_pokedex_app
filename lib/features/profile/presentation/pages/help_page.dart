@@ -16,14 +16,17 @@ class const HelpPage({super.key}) extends ConsumerWidget {
       question: l10n.helpExploreGuestQuestion,
       answer: l10n.helpExploreGuestAnswer,
     ),
-    (question: l10n.helpFavoriteQuestion, answer: l10n.helpFavoriteAnswer),
+    (question: l10n.helpDiscoveryQuestion, answer: l10n.helpDiscoveryAnswer),
     (question: l10n.helpSoundQuestion, answer: l10n.helpSoundAnswer),
     (question: l10n.helpFilterQuestion, answer: l10n.helpFilterAnswer),
+    (question: l10n.helpMegaFormsQuestion, answer: l10n.helpMegaFormsAnswer),
+    (question: l10n.helpGameQuestion, answer: l10n.helpGameAnswer),
+    (question: l10n.helpFavoriteQuestion, answer: l10n.helpFavoriteAnswer),
     (
       question: l10n.profileHelpLanguageQuestion,
       answer: l10n.profileHelpLanguageAnswer,
     ),
-    (question: l10n.helpMegaFormsQuestion, answer: l10n.helpMegaFormsAnswer),
+    (question: l10n.helpUpdatesQuestion, answer: l10n.helpUpdatesAnswer),
     (question: l10n.helpOfflineQuestion, answer: l10n.helpOfflineAnswer),
   ];
 
