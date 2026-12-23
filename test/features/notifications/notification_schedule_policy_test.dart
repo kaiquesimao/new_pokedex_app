@@ -75,8 +75,9 @@ void main() {
           .where((item) => item.campaignId == NotificationCampaignId.dailyGame)
           .toList();
 
-      expect(daily, hasLength(7));
+      expect(daily, hasLength(6));
       expect(daily.first.scheduledAt, DateTime(2026, 12, 24, 19));
+      expect(daily.last.scheduledAt, DateTime(2026, 12, 29, 19));
       expect(
         daily.any(
           (item) =>
