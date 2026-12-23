@@ -55,6 +55,10 @@ prototype/
 .agents/*
 !.agents/rules/
 !.agents/rules/**
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/release-pokedex-pr/
+!.agents/skills/release-pokedex-pr/**
 skills-lock.json
 docs/design
 docs/superpowers

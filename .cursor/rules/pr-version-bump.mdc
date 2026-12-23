@@ -16,3 +16,5 @@ Whenever you **create or open a pull request** that ships user-facing or product
 4. Skip only for pure docs/chore PRs that must not ship a store build (ask if unclear).
 
 Do not leave a shipping PR without a version bump + changelog for that build number. Never tag/release before merge/approval.
+
+For the full step-by-step runbook (JSON schema, copy guidelines, `scripts/sync_play_changelogs.dart`, Windows `ExecutionPolicy` fallback, and English PR creation), read `.agents/skills/release-pokedex-pr/SKILL.md`.
