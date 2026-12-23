@@ -1,7 +1,7 @@
 name: pokedex_app
 description: "PokeData - Pokédex para fãs"
 publish_to: 'none'
-version: 1.7.7+40
+version: 1.8.0+41
 environment:
   sdk: ^3.14.0
   flutter: '>=3.50.0'

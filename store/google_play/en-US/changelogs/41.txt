@@ -1,0 +1,5 @@
+• Full version history in the What's New sheet with a tappable version button in Settings and About
+• Renamed the "Account" tab to "Settings" with a dedicated "My account" screen
+• Visible sound button next to the Pokémon on the detail screen to play its cry easily
+• Revamped multi-screen guided tutorial and updated Help & FAQ covering all features
+• Fixed an unexpected error after email sign-in and improved account screen stability
