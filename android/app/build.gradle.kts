@@ -17,7 +17,8 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.kaiquesimao.pokedex"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications / androidx.core 1.19+ require Android SDK 37+.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
