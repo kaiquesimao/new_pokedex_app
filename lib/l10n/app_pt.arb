@@ -781,6 +781,7 @@
   },
   "dailyChallengeDoneButton": "Concluir",
   "dailyChallengeShareButton": "Compartilhar resultado",
+  "dailyChallengeShareCopied": "Resultado copiado!",
   "dailyChallengeShareWin": "PokeData Desafio Diário ({date}) · Acertei! ✅ · 🔥 {streak}d de sequência\n{url}",
   "@dailyChallengeShareWin": {
     "placeholders": {

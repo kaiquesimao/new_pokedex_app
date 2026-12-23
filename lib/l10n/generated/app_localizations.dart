@@ -3065,6 +3065,12 @@ abstract class AppLocalizations {
   /// **'Share result'**
   String get dailyChallengeShareButton;
 
+  /// No description provided for @dailyChallengeShareCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Result copied!'**
+  String get dailyChallengeShareCopied;
+
   /// No description provided for @dailyChallengeShareWin.
   ///
   /// In en, this message translates to:

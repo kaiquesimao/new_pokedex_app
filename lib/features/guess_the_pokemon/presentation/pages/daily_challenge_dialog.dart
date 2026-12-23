@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,11 +24,36 @@ class const DailyChallengeDialog({
   final Future<void> Function(String text)? onShareResult,
 }) extends ConsumerWidget {
   static Future<void> open(BuildContext context) {
-    return Navigator.of(context).push<void>(
+    return Navigator.of(context, rootNavigator: true).push<void>(
       MaterialPageRoute<void>(
         fullscreenDialog: true,
         builder: (_) => const DailyChallengeDialog(),
       ),
+    );
+  }
+
+  Future<void> _shareResult(
+    BuildContext context,
+    AppLocalizations l10n,
+    String text,
+  ) async {
+    final shareFn = onShareResult;
+    if (shareFn != null) {
+      await shareFn(text);
+      return;
+    }
+
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    try {
+      final result = await SharePlus.instance.share(ShareParams(text: text));
+      if (result.status != ShareResultStatus.unavailable) return;
+    } on Object {
+      // Fall back to clipboard when Web Share or native share sheet fails.
+    }
+
+    await Clipboard.setData(ClipboardData(text: text));
+    messenger?.showSnackBar(
+      SnackBar(content: Text(l10n.dailyChallengeShareCopied)),
     );
   }
 
@@ -278,12 +304,7 @@ class const DailyChallengeDialog({
                   status: status,
                   l10n: l10n,
                 );
-                final shareFn = onShareResult;
-                if (shareFn != null) {
-                  unawaited(shareFn(text));
-                } else {
-                  unawaited(SharePlus.instance.share(ShareParams(text: text)));
-                }
+                unawaited(_shareResult(context, l10n, text));
               },
               icon: const Icon(Icons.share_rounded),
               label: Text(l10n.dailyChallengeShareButton),
@@ -293,8 +314,9 @@ class const DailyChallengeDialog({
               key: const Key('daily_challenge_view_entry_button'),
               onPressed: () {
                 final pokemonId = attempt.correctPokemonId;
+                final router = GoRouter.of(context);
                 Navigator.of(context).pop();
-                unawaited(context.push('/pokemon/$pokemonId'));
+                router.go('/pokemon/$pokemonId');
               },
               icon: const Icon(Icons.catching_pokemon),
               label: Text(
