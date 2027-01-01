@@ -1,4 +1,5 @@
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_filters.dart';
+import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_special_category.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 
 String generationRomanNumeral(int id) => switch (id) {
@@ -20,6 +21,22 @@ extension PokemonSortOptionL10n on PokemonSortOption {
     PokemonSortOption.numberDesc => l10n.sortNumberDesc,
     PokemonSortOption.nameAsc => l10n.sortNameAsc,
     PokemonSortOption.nameDesc => l10n.sortNameDesc,
+    PokemonSortOption.bstDesc => l10n.sortBstDesc,
+    PokemonSortOption.bstAsc => l10n.sortBstAsc,
+    PokemonSortOption.hpDesc => l10n.sortHpDesc,
+    PokemonSortOption.attackDesc => l10n.sortAttackDesc,
+    PokemonSortOption.defenseDesc => l10n.sortDefenseDesc,
+    PokemonSortOption.spAtkDesc => l10n.sortSpAtkDesc,
+    PokemonSortOption.spDefDesc => l10n.sortSpDefDesc,
+    PokemonSortOption.speedDesc => l10n.sortSpeedDesc,
+  };
+}
+
+extension PokemonSpecialCategoryL10n on PokemonSpecialCategory {
+  String label(AppLocalizations l10n) => switch (this) {
+    PokemonSpecialCategory.legendary => l10n.filterCategoryLegendary,
+    PokemonSpecialCategory.mythical => l10n.filterCategoryMythical,
+    PokemonSpecialCategory.ultraBeast => l10n.filterCategoryUltraBeast,
   };
 }
 

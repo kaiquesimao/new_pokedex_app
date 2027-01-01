@@ -1190,5 +1190,23 @@
   "@abilityShowLess": {
     "description": "Collapses full ability effect text"
   },
-  "errorLoadMove": "Could not load move details."
+  "errorLoadMove": "Could not load move details.",
+  "filterEggGroupTitle": "Egg group",
+  "filterAbilityTitle": "Ability",
+  "filterAbilitySearchHint": "Search ability...",
+  "filterAbilityEmpty": "No abilities found",
+  "filterAbilityAny": "Any ability",
+  "filterSpecialCategoryTitle": "Category",
+  "filterCategoryLegendary": "Legendary",
+  "filterCategoryMythical": "Mythical",
+  "filterCategoryUltraBeast": "Ultra Beast",
+  "sortBstDesc": "Highest BST",
+  "sortBstAsc": "Lowest BST",
+  "sortHpDesc": "Highest HP",
+  "sortAttackDesc": "Highest Attack",
+  "sortDefenseDesc": "Highest Defense",
+  "sortSpAtkDesc": "Highest Sp. Atk",
+  "sortSpDefDesc": "Highest Sp. Def",
+  "sortSpeedDesc": "Highest Speed",
+  "filterTypesUpToTwoHint": "Select up to 2 types"
 }

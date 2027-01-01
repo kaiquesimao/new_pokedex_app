@@ -1,6 +1,23 @@
 {
   "releases": [
     {
+      "version": "1.9.2",
+      "versionCode": 48,
+      "date": "2027-01-01",
+      "notes": {
+        "pt": [
+          "Filtros combinados avançados na Pokédex: tipo duplo (até 2 tipos), grupo de ovo, habilidade pesquisável e categorias Lendário, Mítico e Ultra Criatura",
+          "Ordenação por BST e por cada atributo base (HP, Ataque, Defesa, Atq. Esp., Def. Esp. e Velocidade) na lista nacional e regional",
+          "Busca por número (#25, 025) e sugestões de autocomplete com sprites enquanto você digita"
+        ],
+        "en": [
+          "Combined advanced Pokédex filters: dual-type (up to 2 types), egg groups, searchable ability picker, and Legendary, Mythical, and Ultra Beast categories",
+          "Sort by BST and every base stat (HP, Attack, Defense, Sp. Atk, Sp. Def, and Speed) in both national and regional Pokédex lists",
+          "Search by number (#25, 025) with live autocomplete suggestions and sprites as you type"
+        ]
+      }
+    },
+    {
       "version": "1.9.1",
       "versionCode": 47,
       "date": "2027-01-01",

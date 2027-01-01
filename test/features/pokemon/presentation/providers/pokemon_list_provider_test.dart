@@ -4,6 +4,8 @@ import 'package:pokedex_app/core/constants/pokemon_types.dart';
 import 'package:pokedex_app/core/network/connectivity_service.dart';
 import 'package:pokedex_app/core/providers/connectivity_provider.dart';
 import 'package:pokedex_app/core/providers/core_providers.dart';
+import 'package:pokedex_app/features/pokemon/data/datasources/pokedex_catalog_index_datasource.dart';
+import 'package:pokedex_app/features/pokemon/domain/entities/pokedex_catalog_entry.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_filters.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_ref.dart';
@@ -23,6 +25,9 @@ Future<ProviderContainer> _createContainer({
       connectivityServiceProvider.overrideWithValue(_OnlineConnectivity()),
       sharedPreferencesProvider.overrideWithValue(prefs),
       pokemonRepositoryProvider.overrideWithValue(repository),
+      pokedexCatalogIndexProvider.overrideWith(
+        (ref) async => PokedexCatalogIndex.empty,
+      ),
     ],
   );
 }

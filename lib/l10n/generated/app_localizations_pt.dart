@@ -2215,4 +2215,58 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get errorLoadMove => 'Não foi possível carregar os detalhes do golpe.';
+
+  @override
+  String get filterEggGroupTitle => 'Grupo de ovo';
+
+  @override
+  String get filterAbilityTitle => 'Habilidade';
+
+  @override
+  String get filterAbilitySearchHint => 'Buscar habilidade...';
+
+  @override
+  String get filterAbilityEmpty => 'Nenhuma habilidade encontrada';
+
+  @override
+  String get filterAbilityAny => 'Qualquer habilidade';
+
+  @override
+  String get filterSpecialCategoryTitle => 'Categoria';
+
+  @override
+  String get filterCategoryLegendary => 'Lendário';
+
+  @override
+  String get filterCategoryMythical => 'Mítico';
+
+  @override
+  String get filterCategoryUltraBeast => 'Ultra Criatura';
+
+  @override
+  String get sortBstDesc => 'Maior BST';
+
+  @override
+  String get sortBstAsc => 'Menor BST';
+
+  @override
+  String get sortHpDesc => 'Maior HP';
+
+  @override
+  String get sortAttackDesc => 'Maior Ataque';
+
+  @override
+  String get sortDefenseDesc => 'Maior Defesa';
+
+  @override
+  String get sortSpAtkDesc => 'Maior Atq. Esp.';
+
+  @override
+  String get sortSpDefDesc => 'Maior Def. Esp.';
+
+  @override
+  String get sortSpeedDesc => 'Maior Velocidade';
+
+  @override
+  String get filterTypesUpToTwoHint => 'Selecione até 2 tipos';
 }

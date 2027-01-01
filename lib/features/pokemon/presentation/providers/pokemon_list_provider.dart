@@ -8,11 +8,17 @@ import 'package:pokedex_app/core/network/network_errors.dart';
 import 'package:pokedex_app/core/network/poke_api_limits.dart';
 import 'package:pokedex_app/core/providers/connectivity_provider.dart';
 import 'package:pokedex_app/core/providers/core_providers.dart';
+import 'package:pokedex_app/features/pokemon/data/datasources/pokedex_catalog_index_datasource.dart';
+import 'package:pokedex_app/features/pokemon/domain/entities/pokedex_catalog_entry.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_filters.dart';
+import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_ref.dart';
 import 'package:pokedex_app/features/pokemon/domain/repositories/pokemon_repository.dart';
+import 'package:pokedex_app/features/pokemon/domain/utils/pokedex_catalog_filter_engine.dart';
+import 'package:pokedex_app/features/pokemon/domain/utils/pokedex_stat_sorter.dart';
 import 'package:pokedex_app/features/pokemon/domain/utils/pokemon_form_visibility.dart';
 import 'package:pokedex_app/features/pokemon/domain/utils/pokemon_list_filter_utils.dart';
+import 'package:pokedex_app/features/pokemon/domain/utils/pokemon_search_matcher.dart';
 import 'package:pokedex_app/features/pokemon/presentation/providers/pokemon_filters_provider.dart';
 import 'package:pokedex_app/features/profile/presentation/providers/profile_settings_provider.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
@@ -297,10 +303,17 @@ class PokemonListNotifier extends Notifier<PokemonListState> {
     PokemonListFilters filters,
     int generation,
   ) async {
-    final weakToTypes = await _resolveWeakToTypes(filters);
-    final sortedIds = await _resolveCandidateIds(filters);
+    final catalogIndex = await _loadCatalogIndexOrNull();
+    if (!ref.mounted || generation != _loadGeneration) return;
+    final hasCatalog = catalogIndex != null && !catalogIndex.isEmpty;
+    final weakToTypes = hasCatalog ? null : await _resolveWeakToTypes(filters);
+    if (!ref.mounted || generation != _loadGeneration) return;
+    final sortedIds = await _resolveCandidateIds(
+      filters,
+      catalogIndex: catalogIndex,
+    );
 
-    if (generation != _loadGeneration) return;
+    if (!ref.mounted || generation != _loadGeneration) return;
 
     if (sortedIds.isEmpty) {
       state = const PokemonListState(hasMore: false);
@@ -315,10 +328,11 @@ class PokemonListNotifier extends Notifier<PokemonListState> {
       lockedItems: const [],
       hasMore: sortedIds.length > batch.length,
       nextOffset: 0,
-      filters: filters,
+      filters: hasCatalog ? null : filters,
       weakToTypes: weakToTypes,
       catalogIds: sortedIds,
       catalogCursor: batch.length,
+      skipFormFilter: hasCatalog,
     );
   }
 
@@ -326,7 +340,11 @@ class PokemonListNotifier extends Notifier<PokemonListState> {
     PokemonListFilters filters,
     int generation,
   ) async {
-    final weakToTypes = await _resolveWeakToTypes(filters);
+    final catalogIndex = await _loadCatalogIndexOrNull();
+    if (!ref.mounted || generation != _loadGeneration) return;
+    final hasCatalog = catalogIndex != null && !catalogIndex.isEmpty;
+    final weakToTypes = hasCatalog ? null : await _resolveWeakToTypes(filters);
+    if (!ref.mounted || generation != _loadGeneration) return;
     final remaining = state.catalogIds.skip(state.catalogCursor).toList();
     final batch = remaining.take(_catalogBatchSize).toList();
 
@@ -341,10 +359,11 @@ class PokemonListNotifier extends Notifier<PokemonListState> {
       lockedItems: state.items,
       hasMore: state.catalogCursor + batch.length < state.catalogIds.length,
       nextOffset: state.nextOffset,
-      filters: filters,
+      filters: hasCatalog ? null : filters,
       weakToTypes: weakToTypes,
       catalogIds: state.catalogIds,
       catalogCursor: state.catalogCursor + batch.length,
+      skipFormFilter: hasCatalog,
     );
   }
 
@@ -359,6 +378,7 @@ class PokemonListNotifier extends Notifier<PokemonListState> {
     required List<int> catalogIds,
     required int catalogCursor,
     bool isOfflineMode = false,
+    bool skipFormFilter = false,
   }) async {
     if (ids.isEmpty) {
       state = PokemonListState(
@@ -431,10 +451,11 @@ class PokemonListNotifier extends Notifier<PokemonListState> {
         final id = ids[index];
         try {
           final summary = await _repository.getSummaryById(id);
-          if (!PokemonFormVisibility.matchesListFormFilterSummary(
-                summary: summary,
-                formCategories: _formCategories,
-              ) ||
+          if ((!skipFormFilter &&
+                  !PokemonFormVisibility.matchesListFormFilterSummary(
+                    summary: summary,
+                    formCategories: _formCategories,
+                  )) ||
               (filters != null &&
                   !PokemonListFilterUtils.apply(
                     items: [summary],
@@ -491,7 +512,61 @@ class PokemonListNotifier extends Notifier<PokemonListState> {
     return visible;
   }
 
+  Future<PokedexCatalogIndex?> _loadCatalogIndexOrNull() async {
+    if (!ref.mounted) return null;
+    try {
+      return await ref.read(pokedexCatalogIndexProvider.future);
+    } on Object catch (_) {
+      return null;
+    }
+  }
+
   Future<List<int>> _resolveSearchOnlyIds(PokemonListFilters filters) async {
+    final catalogIndex = await _loadCatalogIndexOrNull();
+    final numericQuery = PokemonSearchMatcher.parseNumericQuery(
+      filters.searchQuery,
+    );
+
+    if (catalogIndex != null && !catalogIndex.isEmpty) {
+      final indexedRefs = await _repository.getIndexedPokemonRefs();
+      final localizedById = {
+        for (final r in indexedRefs)
+          if (r.name.isNotEmpty) r.id: r.name,
+      };
+      final candidates = catalogIndex.entries
+          .where(
+            (e) => PokemonFormVisibility.matchesListFormFilter(
+              apiName: e.slug,
+              formCategories: _formCategories,
+              isDefault: e.isDefault,
+              isMega: e.isMega,
+            ),
+          )
+          .map(
+            (e) => PokemonSearchCandidate(
+              pokemonId: e.id,
+              slug: e.slug,
+              localizedName: localizedById[e.id] ?? '',
+            ),
+          )
+          .toList(growable: false);
+
+      final matches = PokemonSearchMatcher.match(
+        candidates: candidates,
+        query: filters.searchQuery,
+      );
+      if (filters.sort == PokemonSortOption.numberAsc) {
+        return matches.map((c) => c.pokemonId).toList(growable: false);
+      }
+      final nameById = {for (final c in matches) c.pokemonId: c.displayName};
+      return _sortIds(
+        matches.map((c) => c.pokemonId).toList(growable: false),
+        filters.sort,
+        nameById,
+        catalogIndex: catalogIndex,
+      );
+    }
+
     final refs = await _repository.searchPokemonRefsByName(filters.searchQuery);
     final visibleRefs = refs
         .where(
@@ -501,12 +576,61 @@ class PokemonListNotifier extends Notifier<PokemonListState> {
           ),
         )
         .toList();
+    if (numericQuery != null &&
+        visibleRefs.every((r) => r.id != numericQuery)) {
+      visibleRefs.insert(0, PokemonRef(id: numericQuery, name: '#$numericQuery'));
+    }
     final nameById = {for (final ref in visibleRefs) ref.id: ref.name};
     final ids = visibleRefs.map((ref) => ref.id).toList();
     return _sortIds(ids, filters.sort, nameById);
   }
 
-  Future<List<int>> _resolveCandidateIds(PokemonListFilters filters) async {
+  Future<List<int>> _resolveCandidateIds(
+    PokemonListFilters filters, {
+    PokedexCatalogIndex? catalogIndex,
+  }) async {
+    if (catalogIndex != null && !catalogIndex.isEmpty) {
+      var entries = PokedexCatalogFilterEngine.filter(
+        entries: catalogIndex.entries,
+        query: filters.toCatalogQuery(),
+      );
+
+      final localizedById = <int, String>{};
+      if (filters.hasSearch) {
+        final indexedRefs = await _repository.getIndexedPokemonRefs();
+        for (final r in indexedRefs) {
+          if (r.name.isNotEmpty) {
+            localizedById[r.id] = r.name;
+          }
+        }
+        final candidates = entries
+            .map(
+              (e) => PokemonSearchCandidate(
+                pokemonId: e.id,
+                slug: e.slug,
+                localizedName: localizedById[e.id] ?? '',
+              ),
+            )
+            .toList(growable: false);
+        final matchedIds = PokemonSearchMatcher.match(
+          candidates: candidates,
+          query: filters.searchQuery,
+        ).map((c) => c.pokemonId).toList(growable: false);
+        final byId = {for (final e in entries) e.id: e};
+        entries = [for (final id in matchedIds) ?byId[id]];
+      }
+
+      final nameById = {
+        for (final e in entries) e.id: localizedById[e.id] ?? e.slug,
+      };
+      return _sortIds(
+        entries.map((e) => e.id).toList(growable: false),
+        filters.sort,
+        nameById,
+        catalogIndex: catalogIndex,
+      );
+    }
+
     final allRefs = await _repository.getAllPokemonRefs();
     final nameById = {for (final ref in allRefs) ref.id: ref.name};
 
@@ -550,8 +674,18 @@ class PokemonListNotifier extends Notifier<PokemonListState> {
   List<int> _sortIds(
     List<int> ids,
     PokemonSortOption sort,
-    Map<int, String> nameById,
-  ) {
+    Map<int, String> nameById, {
+    PokedexCatalogIndex? catalogIndex,
+  }) {
+    final statKey = sort.statSortKey;
+    if (statKey != null && catalogIndex != null && !catalogIndex.isEmpty) {
+      return PokedexStatSorter.sortIdsByStat(
+        ids: ids,
+        sortKey: statKey,
+        index: catalogIndex,
+      );
+    }
+
     final sorted = List<int>.from(ids);
     switch (sort) {
       case PokemonSortOption.numberAsc:
@@ -562,6 +696,15 @@ class PokemonListNotifier extends Notifier<PokemonListState> {
         sorted.sort((a, b) => (nameById[a] ?? '').compareTo(nameById[b] ?? ''));
       case PokemonSortOption.nameDesc:
         sorted.sort((a, b) => (nameById[b] ?? '').compareTo(nameById[a] ?? ''));
+      case PokemonSortOption.bstDesc:
+      case PokemonSortOption.bstAsc:
+      case PokemonSortOption.hpDesc:
+      case PokemonSortOption.attackDesc:
+      case PokemonSortOption.defenseDesc:
+      case PokemonSortOption.spAtkDesc:
+      case PokemonSortOption.spDefDesc:
+      case PokemonSortOption.speedDesc:
+        sorted.sort();
     }
     return sorted;
   }

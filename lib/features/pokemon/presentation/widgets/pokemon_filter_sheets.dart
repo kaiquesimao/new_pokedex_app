@@ -5,8 +5,12 @@ import 'package:pokedex_app/core/constants/pokemon_types.dart';
 import 'package:pokedex_app/core/locale/pokemon_filters_l10n.dart';
 import 'package:pokedex_app/core/locale/pokemon_type_l10n.dart';
 import 'package:pokedex_app/core/theme/app_colors.dart';
+import 'package:pokedex_app/features/pokemon/data/datasources/pokedex_catalog_index_datasource.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_filters.dart';
+import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_special_category.dart';
+import 'package:pokedex_app/features/pokemon/domain/utils/pokedex_catalog_filter_engine.dart';
 import 'package:pokedex_app/features/pokemon/presentation/providers/pokemon_filters_provider.dart';
+import 'package:pokedex_app/features/pokemon/presentation/widgets/ability_picker_sheet.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/all_types_chip.dart';
 import 'package:pokedex_app/shared/widgets/bottom_sheet_header.dart';
@@ -37,6 +41,7 @@ Future<void> showPokemonSortSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     useRootNavigator: true,
+    isScrollControlled: true,
     useSafeArea: true,
     builder: (context) => const _PokemonSortSheet(),
   );
@@ -84,10 +89,17 @@ class const _PokemonTypeSheet() extends ConsumerWidget {
               BottomSheetHeader(
                 title: l10n.filterTypesTitle,
                 onClear: () {
-                  notifier.setTypeFilter(null);
+                  notifier.clearTypeFilters();
                   ref.read(appAnalyticsProvider).filterType();
                   Navigator.pop(context);
                 },
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: Text(
+                  l10n.filterTypesUpToTwoHint,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -96,25 +108,30 @@ class const _PokemonTypeSheet() extends ConsumerWidget {
                   runSpacing: 8,
                   children: [
                     AllTypesChip(
-                      selected: filters.typeFilter == null,
+                      selected: filters.effectiveTypeFilters.isEmpty,
                       onTap: () {
-                        notifier.setTypeFilter(null);
+                        notifier.clearTypeFilters();
                         ref.read(appAnalyticsProvider).filterType();
                         Navigator.pop(context);
                       },
                     ),
                     ...PokemonType.values.map((type) {
-                      final selected = filters.typeFilter == type;
+                      final selected = filters.effectiveTypeFilters.contains(
+                        type,
+                      );
                       return PokemonTypeChip(
                         type: type,
                         selected: selected,
                         onTap: () {
-                          final next = selected ? null : type;
-                          notifier.setTypeFilter(next);
+                          notifier.toggleTypeFilter(type);
+                          final updated = ref.read(pokemonFiltersProvider);
                           ref
                               .read(appAnalyticsProvider)
-                              .filterType(typeName: next?.label(l10n));
-                          Navigator.pop(context);
+                              .filterType(
+                                typeName: updated.effectiveTypeFilters
+                                    .map((t) => t.label(l10n))
+                                    .join('/'),
+                              );
                         },
                       );
                     }),
@@ -134,13 +151,16 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final filters = ref.watch(pokemonFiltersProvider);
     final notifier = ref.read(pokemonFiltersProvider.notifier);
+    final catalogIndex = ref.watch(pokedexCatalogIndexProvider).value;
     final l10n = AppLocalizations.of(context);
+    final eggGroups = catalogIndex?.eggGroups ?? const <String>[];
+    final abilities = catalogIndex?.abilities ?? const <String>[];
 
     return DraggableScrollableSheet(
       expand: false,
-      initialChildSize: 0.75,
+      initialChildSize: 0.78,
       minChildSize: 0.4,
-      maxChildSize: 0.9,
+      maxChildSize: 0.92,
       builder: (context, scrollController) {
         return ListView(
           controller: scrollController,
@@ -153,6 +173,76 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
                 Navigator.pop(context);
               },
             ),
+            _SectionTitle(title: l10n.filterSpecialCategoryTitle),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: PokemonSpecialCategory.values.map((category) {
+                  final selected = filters.specialCategories.contains(category);
+                  return SortOptionChip(
+                    label: category.label(l10n),
+                    selected: selected,
+                    onTap: () => notifier.toggleSpecialCategory(category),
+                  );
+                }).toList(),
+              ),
+            ),
+            const SizedBox(height: 20),
+            if (abilities.isNotEmpty) ...[
+              _SectionTitle(title: l10n.filterAbilityTitle),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: BorderSide(color: Theme.of(context).dividerColor),
+                  ),
+                  leading: const Icon(Icons.bolt_rounded),
+                  title: Text(
+                    filters.abilitySlug != null
+                        ? PokedexCatalogFilterEngine.formatSlugLabel(
+                            filters.abilitySlug!,
+                          )
+                        : l10n.filterAbilityAny,
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => showAbilityPickerSheet(
+                    context,
+                    abilities: abilities,
+                    selectedAbility: filters.abilitySlug,
+                    labels: AbilityPickerLabels(
+                      title: l10n.filterAbilityTitle,
+                      searchHint: l10n.filterAbilitySearchHint,
+                      clearLabel: l10n.filterClearButton,
+                      emptyMessage: l10n.filterAbilityEmpty,
+                    ),
+                    onSelected: notifier.setAbilitySlug,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+            ],
+            if (eggGroups.isNotEmpty) ...[
+              _SectionTitle(title: l10n.filterEggGroupTitle),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: eggGroups.map((group) {
+                    final selected = filters.eggGroup == group;
+                    return SortOptionChip(
+                      label: PokedexCatalogFilterEngine.formatSlugLabel(group),
+                      selected: selected,
+                      onTap: () => notifier.setEggGroup(selected ? null : group),
+                    );
+                  }).toList(),
+                ),
+              ),
+              const SizedBox(height: 20),
+            ],
             _SectionTitle(title: l10n.filterWeaknessTitle),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -271,37 +361,43 @@ class const _PokemonSortSheet() extends ConsumerWidget {
 
     return Semantics(
       label: l10n.filterSortSemantics,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            BottomSheetHeader(title: l10n.filterSortTitle),
-            ...PokemonSortOption.values.map((option) {
-              final selected = filters.sort == option;
-              return Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 6,
-                ),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: _SortPill(
-                    label: option.label(l10n),
-                    selected: selected,
-                    onTap: () {
-                      notifier.setSort(option);
-                      ref
-                          .read(appAnalyticsProvider)
-                          .sortChanged(sortLabel: option.label(l10n));
-                      Navigator.pop(context);
-                    },
+      child: DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.65,
+        minChildSize: 0.4,
+        maxChildSize: 0.9,
+        builder: (context, scrollController) {
+          return ListView(
+            controller: scrollController,
+            padding: const EdgeInsets.only(bottom: 24),
+            children: [
+              BottomSheetHeader(title: l10n.filterSortTitle),
+              ...PokemonSortOption.values.map((option) {
+                final selected = filters.sort == option;
+                return Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 5,
                   ),
-                ),
-              );
-            }),
-          ],
-        ),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: _SortPill(
+                      label: option.label(l10n),
+                      selected: selected,
+                      onTap: () {
+                        notifier.setSort(option);
+                        ref
+                            .read(appAnalyticsProvider)
+                            .sortChanged(sortLabel: option.label(l10n));
+                        Navigator.pop(context);
+                      },
+                    ),
+                  ),
+                );
+              }),
+            ],
+          );
+        },
       ),
     );
   }
