@@ -1,6 +1,25 @@
 {
   "releases": [
     {
+      "version": "1.9.1",
+      "versionCode": 47,
+      "date": "2027-01-01",
+      "notes": {
+        "pt": [
+          "Lista completa de golpes na ficha do Pokémon com filtros por método (Nível, TM/HM, Ovo e Tutor), poder, precisão, PP e categoria",
+          "Matriz completa de efetividade de tipos (4×, 2×, 0.5×, 0.25× e 0×) e gráfico radar de atributos com valores mín./máx. nos níveis 50 e 100",
+          "Gatilhos de evolução completos (amizade, afeto, golpe, troca especial, clima, gênero e outros)",
+          "Toque em qualquer habilidade na ficha para ver todos os Pokémon que a possuem"
+        ],
+        "en": [
+          "Full moveset on Pokémon detail pages with learn-method filters (Level, TM/HM, Egg, Tutor), power, accuracy, PP, and category",
+          "Complete type effectiveness matrix (4×, 2×, 0.5×, 0.25×, and 0×) and a stat radar chart with min/max values at Lv. 50 and Lv. 100",
+          "Expanded evolution triggers covering friendship, affection, known moves, special trades, weather, gender, and more",
+          "Tap any ability on a Pokémon page to browse every Pokémon that can have it"
+        ]
+      }
+    },
+    {
       "version": "1.9.0",
       "versionCode": 46,
       "date": "2026-12-23",

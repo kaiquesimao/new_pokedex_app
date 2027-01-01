@@ -22,7 +22,8 @@ bool isGuestShellRoute(String path) {
       path == '/profile' ||
       path == '/game' ||
       path == '/leaderboard' ||
-      path.startsWith('/pokemon/');
+      path.startsWith('/pokemon/') ||
+      path.startsWith('/abilities/');
 }
 
 bool isGuestAccessibleProfileRoute(String path) {

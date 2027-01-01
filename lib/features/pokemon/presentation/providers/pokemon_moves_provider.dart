@@ -43,12 +43,9 @@ class _AsyncSemaphore(final int _maxConcurrent) {
 /// Coordinators can swap this to `ref.watch(pokeApiClientProvider).getMove`
 /// once `PokeApiClient.getMove` is added; tests can override it directly.
 final moveJsonFetcherProvider = Provider<MoveJsonFetcher>((ref) {
-  final dio = ref.watch(dioProvider);
+  final client = ref.watch(pokeApiClientProvider);
   final semaphore = _AsyncSemaphore(pokeApiMaxConcurrentRequests);
-  return (slug) => semaphore.run(() async {
-    final response = await dio.get<Map<String, dynamic>>('/move/$slug');
-    return response.data ?? const <String, dynamic>{};
-  });
+  return (slug) => semaphore.run(() => client.getMove(slug));
 });
 
 /// In-memory cache of parsed [MoveDetailSummary] values keyed by

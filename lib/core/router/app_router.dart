@@ -27,6 +27,7 @@ import 'package:pokedex_app/features/guess_the_pokemon/presentation/pages/leader
 import 'package:pokedex_app/features/legal/presentation/providers/legal_acceptance_provider.dart';
 import 'package:pokedex_app/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:pokedex_app/features/onboarding/presentation/providers/onboarding_provider.dart';
+import 'package:pokedex_app/features/pokemon/presentation/pages/ability_pokemon_list_page.dart';
 import 'package:pokedex_app/features/pokemon/presentation/pages/pokemon_detail_route.dart';
 import 'package:pokedex_app/features/pokemon/presentation/pages/pokemon_list_page.dart';
 import 'package:pokedex_app/features/pokemon/presentation/pokemon_detail_preview.dart';
@@ -38,6 +39,7 @@ import 'package:pokedex_app/features/regions/presentation/pages/regions_page.dar
 import 'package:pokedex_app/features/shell/presentation/pages/main_shell_page.dart';
 import 'package:pokedex_app/features/shell/presentation/widgets/animated_branch_container.dart';
 import 'package:pokedex_app/features/shell/presentation/widgets/shell_tab_scope.dart';
+import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 /// Notifies GoRouter when auth-related state changes so redirect re-runs.
@@ -312,6 +314,29 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           library: profile_extras.loadLibrary(),
           builder: (_) => profile_extras.BugReportPage(),
         ),
+      ),
+
+      GoRoute(
+        path: '/abilities/:slug',
+        parentNavigatorKey: appRootNavigatorKey,
+        builder: (context, state) {
+          final slug = state.pathParameters['slug']!.toLowerCase();
+          final l10n = AppLocalizations.of(context);
+          return AbilityPokemonListPage(
+            abilitySlug: slug,
+            labels: AbilityPokemonListLabels(
+              effectTitle: l10n.abilityEffectTitle,
+              hiddenBadge: l10n.abilityHiddenBadge,
+              pokemonCountTemplate: l10n
+                  .abilityPokemonCount(0)
+                  .replaceAll('0', '{count}'),
+              loadMore: l10n.abilityLoadMore,
+              emptyMessage: l10n.abilityEmptyPokemonList,
+              showMore: l10n.abilityShowMore,
+              showLess: l10n.abilityShowLess,
+            ),
+          );
+        },
       ),
 
       GoRoute(

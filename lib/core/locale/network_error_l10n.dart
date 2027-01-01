@@ -16,6 +16,7 @@ String apiLoadTargetMessage(AppLocalizations l10n, ApiLoadTarget target) {
     ApiLoadTarget.ability => l10n.errorLoadAbility,
     ApiLoadTarget.eggGroup => l10n.errorLoadEggGroup,
     ApiLoadTarget.item => l10n.errorLoadItem,
+    ApiLoadTarget.move => l10n.errorLoadMove,
     ApiLoadTarget.evolutionChain => l10n.errorLoadEvolutionChain,
     ApiLoadTarget.species => l10n.errorLoadSpecies,
     ApiLoadTarget.form => l10n.errorLoadForm,

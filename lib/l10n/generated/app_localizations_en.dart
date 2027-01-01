@@ -2009,4 +2009,197 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notificationsReviewBody =>
       'Your review helps more trainers discover the app!';
+
+  @override
+  String get pokemonDetailTypeEffectiveness => 'Type effectiveness';
+
+  @override
+  String get pokemonDetailEffectivenessQuadWeak => 'Super weak';
+
+  @override
+  String get pokemonDetailEffectivenessDoubleWeak => 'Weak';
+
+  @override
+  String get pokemonDetailEffectivenessHalfResist => 'Resistant';
+
+  @override
+  String get pokemonDetailEffectivenessQuarterResist => 'Very resistant';
+
+  @override
+  String get pokemonDetailEffectivenessImmune => 'Immune';
+
+  @override
+  String get pokemonStatsTotal => 'Total';
+
+  @override
+  String get pokemonStatsViewBars => 'Bars';
+
+  @override
+  String get pokemonStatsViewRadar => 'Radar';
+
+  @override
+  String get pokemonStatsLevelBase => 'Base';
+
+  @override
+  String get pokemonStatsLevel50 => 'Lv. 50';
+
+  @override
+  String get pokemonStatsLevel100 => 'Lv. 100';
+
+  @override
+  String get pokemonStatsAssumptions =>
+      'Min: 0 IV, 0 EV · Max: 31 IV, 252 EV · Neutral nature';
+
+  @override
+  String get evolutionTriggerFriendship => 'Friendship';
+
+  @override
+  String get evolutionTriggerAffection => 'Affection';
+
+  @override
+  String evolutionTriggerBeauty(Object value) {
+    return 'Beauty $value+';
+  }
+
+  @override
+  String evolutionTriggerKnowsMove(Object move) {
+    return 'Knows $move';
+  }
+
+  @override
+  String evolutionTriggerKnowsMoveType(Object type) {
+    return 'Knows $type move';
+  }
+
+  @override
+  String evolutionTriggerTradeFor(Object species) {
+    return 'Trade for $species';
+  }
+
+  @override
+  String evolutionTriggerNearLocation(Object location) {
+    return 'Near $location';
+  }
+
+  @override
+  String get evolutionTriggerRain => 'Rain';
+
+  @override
+  String get evolutionTriggerTurnUpsideDown => 'Turn device upside down';
+
+  @override
+  String get evolutionTriggerFemale => 'Female';
+
+  @override
+  String get evolutionTriggerMale => 'Male';
+
+  @override
+  String get evolutionTriggerAtkGtDef => 'Atk > Def';
+
+  @override
+  String get evolutionTriggerAtkEqDef => 'Atk = Def';
+
+  @override
+  String get evolutionTriggerAtkLtDef => 'Atk < Def';
+
+  @override
+  String evolutionTriggerPartySpecies(Object species) {
+    return 'Party has $species';
+  }
+
+  @override
+  String evolutionTriggerPartyType(Object type) {
+    return 'Party has $type type';
+  }
+
+  @override
+  String get evolutionTriggerAtDusk => 'At dusk';
+
+  @override
+  String get movesetTitle => 'Moveset';
+
+  @override
+  String get movesetFilterAll => 'All';
+
+  @override
+  String get movesetFilterLevel => 'Level';
+
+  @override
+  String get movesetFilterMachine => 'TM/HM';
+
+  @override
+  String get movesetFilterEgg => 'Egg';
+
+  @override
+  String get movesetFilterTutor => 'Tutor';
+
+  @override
+  String get movesetFilterOther => 'Other';
+
+  @override
+  String get movesetBadgeLevelPrefix => 'Lv.';
+
+  @override
+  String get movesetBadgeMachine => 'TM';
+
+  @override
+  String get movesetBadgeEgg => 'Egg';
+
+  @override
+  String get movesetBadgeTutor => 'Tutor';
+
+  @override
+  String get movesetBadgeOther => 'Other';
+
+  @override
+  String get movesetStatPower => 'Pow';
+
+  @override
+  String get movesetStatAccuracy => 'Acc';
+
+  @override
+  String get movesetStatPp => 'PP';
+
+  @override
+  String get movesetDamagePhysical => 'Physical';
+
+  @override
+  String get movesetDamageSpecial => 'Special';
+
+  @override
+  String get movesetDamageStatus => 'Status';
+
+  @override
+  String movesetShowAll(int count) {
+    return 'Show all $count moves';
+  }
+
+  @override
+  String get movesetShowLess => 'Show fewer';
+
+  @override
+  String get abilityEffectTitle => 'Effect';
+
+  @override
+  String get abilityHiddenBadge => 'Hidden';
+
+  @override
+  String abilityPokemonCount(int count) {
+    return '$count Pokémon';
+  }
+
+  @override
+  String get abilityLoadMore => 'Load more';
+
+  @override
+  String get abilityEmptyPokemonList => 'No Pokémon found for this ability.';
+
+  @override
+  String get abilityShowMore => 'Show more';
+
+  @override
+  String get abilityShowLess => 'Show less';
+
+  @override
+  String get errorLoadMove => 'Could not load move details.';
 }

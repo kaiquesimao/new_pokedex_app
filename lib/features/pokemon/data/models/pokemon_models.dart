@@ -1,5 +1,7 @@
 import 'package:pokedex_app/core/constants/pokemon_sprite_urls.dart';
 import 'package:pokedex_app/core/locale/poke_api_localized_text.dart';
+import 'package:pokedex_app/features/pokemon/data/models/pokemon_move_models.dart';
+import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_move.dart';
 
 class const PokemonListResponse({
   required final int count,
@@ -78,6 +80,7 @@ class const PokemonResponse({
   /// Species id from `pokemon.species` (differs from [id] for forms/megas).
   final int? speciesId,
   final PokemonCries cries = const PokemonCries(),
+  final List<PokemonMoveEntry> moves = const [],
 }) {
   factory fromJson(Map<String, dynamic> json) {
     final spritesJson = json['sprites'];
@@ -108,6 +111,7 @@ class const PokemonResponse({
       isMega: json['is_mega'] as bool?,
       speciesId: json['species_id'] as int? ?? _resourceId(json['species']),
       cries: PokemonCries.fromJson(json['cries'] as Map<String, dynamic>?),
+      moves: parsePokemonMovesJson(json['moves'] as List<dynamic>?),
     );
   }
 
@@ -128,6 +132,7 @@ class const PokemonResponse({
       isMega: isMega ?? this.isMega,
       speciesId: speciesId,
       cries: cries,
+      moves: moves,
     );
   }
 

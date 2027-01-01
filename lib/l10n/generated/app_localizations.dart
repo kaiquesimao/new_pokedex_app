@@ -3650,6 +3650,354 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your review helps more trainers discover the app!'**
   String get notificationsReviewBody;
+
+  /// Detail card title for full defensive type effectiveness matrix
+  ///
+  /// In en, this message translates to:
+  /// **'Type effectiveness'**
+  String get pokemonDetailTypeEffectiveness;
+
+  /// Bucket label for 4x weakness
+  ///
+  /// In en, this message translates to:
+  /// **'Super weak'**
+  String get pokemonDetailEffectivenessQuadWeak;
+
+  /// Bucket label for 2x weakness
+  ///
+  /// In en, this message translates to:
+  /// **'Weak'**
+  String get pokemonDetailEffectivenessDoubleWeak;
+
+  /// Bucket label for 0.5x resistance
+  ///
+  /// In en, this message translates to:
+  /// **'Resistant'**
+  String get pokemonDetailEffectivenessHalfResist;
+
+  /// Bucket label for 0.25x resistance
+  ///
+  /// In en, this message translates to:
+  /// **'Very resistant'**
+  String get pokemonDetailEffectivenessQuarterResist;
+
+  /// Bucket label for 0x immunity
+  ///
+  /// In en, this message translates to:
+  /// **'Immune'**
+  String get pokemonDetailEffectivenessImmune;
+
+  /// No description provided for @pokemonStatsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get pokemonStatsTotal;
+
+  /// No description provided for @pokemonStatsViewBars.
+  ///
+  /// In en, this message translates to:
+  /// **'Bars'**
+  String get pokemonStatsViewBars;
+
+  /// No description provided for @pokemonStatsViewRadar.
+  ///
+  /// In en, this message translates to:
+  /// **'Radar'**
+  String get pokemonStatsViewRadar;
+
+  /// No description provided for @pokemonStatsLevelBase.
+  ///
+  /// In en, this message translates to:
+  /// **'Base'**
+  String get pokemonStatsLevelBase;
+
+  /// No description provided for @pokemonStatsLevel50.
+  ///
+  /// In en, this message translates to:
+  /// **'Lv. 50'**
+  String get pokemonStatsLevel50;
+
+  /// No description provided for @pokemonStatsLevel100.
+  ///
+  /// In en, this message translates to:
+  /// **'Lv. 100'**
+  String get pokemonStatsLevel100;
+
+  /// No description provided for @pokemonStatsAssumptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Min: 0 IV, 0 EV · Max: 31 IV, 252 EV · Neutral nature'**
+  String get pokemonStatsAssumptions;
+
+  /// No description provided for @evolutionTriggerFriendship.
+  ///
+  /// In en, this message translates to:
+  /// **'Friendship'**
+  String get evolutionTriggerFriendship;
+
+  /// No description provided for @evolutionTriggerAffection.
+  ///
+  /// In en, this message translates to:
+  /// **'Affection'**
+  String get evolutionTriggerAffection;
+
+  /// Evolution trigger: minimum beauty
+  ///
+  /// In en, this message translates to:
+  /// **'Beauty {value}+'**
+  String evolutionTriggerBeauty(Object value);
+
+  /// Evolution trigger: knows move
+  ///
+  /// In en, this message translates to:
+  /// **'Knows {move}'**
+  String evolutionTriggerKnowsMove(Object move);
+
+  /// Evolution trigger: knows move of type
+  ///
+  /// In en, this message translates to:
+  /// **'Knows {type} move'**
+  String evolutionTriggerKnowsMoveType(Object type);
+
+  /// Evolution trigger: trade for specific species
+  ///
+  /// In en, this message translates to:
+  /// **'Trade for {species}'**
+  String evolutionTriggerTradeFor(Object species);
+
+  /// Evolution trigger: near location
+  ///
+  /// In en, this message translates to:
+  /// **'Near {location}'**
+  String evolutionTriggerNearLocation(Object location);
+
+  /// No description provided for @evolutionTriggerRain.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain'**
+  String get evolutionTriggerRain;
+
+  /// No description provided for @evolutionTriggerTurnUpsideDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn device upside down'**
+  String get evolutionTriggerTurnUpsideDown;
+
+  /// No description provided for @evolutionTriggerFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get evolutionTriggerFemale;
+
+  /// No description provided for @evolutionTriggerMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get evolutionTriggerMale;
+
+  /// No description provided for @evolutionTriggerAtkGtDef.
+  ///
+  /// In en, this message translates to:
+  /// **'Atk > Def'**
+  String get evolutionTriggerAtkGtDef;
+
+  /// No description provided for @evolutionTriggerAtkEqDef.
+  ///
+  /// In en, this message translates to:
+  /// **'Atk = Def'**
+  String get evolutionTriggerAtkEqDef;
+
+  /// No description provided for @evolutionTriggerAtkLtDef.
+  ///
+  /// In en, this message translates to:
+  /// **'Atk < Def'**
+  String get evolutionTriggerAtkLtDef;
+
+  /// Evolution trigger: party contains species
+  ///
+  /// In en, this message translates to:
+  /// **'Party has {species}'**
+  String evolutionTriggerPartySpecies(Object species);
+
+  /// Evolution trigger: party contains type
+  ///
+  /// In en, this message translates to:
+  /// **'Party has {type} type'**
+  String evolutionTriggerPartyType(Object type);
+
+  /// No description provided for @evolutionTriggerAtDusk.
+  ///
+  /// In en, this message translates to:
+  /// **'At dusk'**
+  String get evolutionTriggerAtDusk;
+
+  /// No description provided for @movesetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Moveset'**
+  String get movesetTitle;
+
+  /// No description provided for @movesetFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get movesetFilterAll;
+
+  /// No description provided for @movesetFilterLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get movesetFilterLevel;
+
+  /// No description provided for @movesetFilterMachine.
+  ///
+  /// In en, this message translates to:
+  /// **'TM/HM'**
+  String get movesetFilterMachine;
+
+  /// No description provided for @movesetFilterEgg.
+  ///
+  /// In en, this message translates to:
+  /// **'Egg'**
+  String get movesetFilterEgg;
+
+  /// No description provided for @movesetFilterTutor.
+  ///
+  /// In en, this message translates to:
+  /// **'Tutor'**
+  String get movesetFilterTutor;
+
+  /// No description provided for @movesetFilterOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get movesetFilterOther;
+
+  /// No description provided for @movesetBadgeLevelPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Lv.'**
+  String get movesetBadgeLevelPrefix;
+
+  /// No description provided for @movesetBadgeMachine.
+  ///
+  /// In en, this message translates to:
+  /// **'TM'**
+  String get movesetBadgeMachine;
+
+  /// No description provided for @movesetBadgeEgg.
+  ///
+  /// In en, this message translates to:
+  /// **'Egg'**
+  String get movesetBadgeEgg;
+
+  /// No description provided for @movesetBadgeTutor.
+  ///
+  /// In en, this message translates to:
+  /// **'Tutor'**
+  String get movesetBadgeTutor;
+
+  /// No description provided for @movesetBadgeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get movesetBadgeOther;
+
+  /// No description provided for @movesetStatPower.
+  ///
+  /// In en, this message translates to:
+  /// **'Pow'**
+  String get movesetStatPower;
+
+  /// No description provided for @movesetStatAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Acc'**
+  String get movesetStatAccuracy;
+
+  /// No description provided for @movesetStatPp.
+  ///
+  /// In en, this message translates to:
+  /// **'PP'**
+  String get movesetStatPp;
+
+  /// No description provided for @movesetDamagePhysical.
+  ///
+  /// In en, this message translates to:
+  /// **'Physical'**
+  String get movesetDamagePhysical;
+
+  /// No description provided for @movesetDamageSpecial.
+  ///
+  /// In en, this message translates to:
+  /// **'Special'**
+  String get movesetDamageSpecial;
+
+  /// No description provided for @movesetDamageStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get movesetDamageStatus;
+
+  /// No description provided for @movesetShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count} moves'**
+  String movesetShowAll(int count);
+
+  /// No description provided for @movesetShowLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer'**
+  String get movesetShowLess;
+
+  /// Section title for ability effect description
+  ///
+  /// In en, this message translates to:
+  /// **'Effect'**
+  String get abilityEffectTitle;
+
+  /// Short badge shown on Pokémon that have the ability as a hidden ability
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get abilityHiddenBadge;
+
+  /// Count of Pokémon that can have the displayed ability
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Pokémon'**
+  String abilityPokemonCount(int count);
+
+  /// Button to load the next batch of Pokémon for an ability
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get abilityLoadMore;
+
+  /// Empty state when an ability has no Pokémon
+  ///
+  /// In en, this message translates to:
+  /// **'No Pokémon found for this ability.'**
+  String get abilityEmptyPokemonList;
+
+  /// Expands full ability effect text
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get abilityShowMore;
+
+  /// Collapses full ability effect text
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get abilityShowLess;
+
+  /// No description provided for @errorLoadMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load move details.'**
+  String get errorLoadMove;
 }
 
 class _AppLocalizationsDelegate

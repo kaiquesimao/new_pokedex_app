@@ -1039,5 +1039,156 @@
   "notificationsSupportTitle": "Enjoying PokeData?",
   "notificationsSupportBody": "The app is free and ad-free. If you'd like to support it, visit the About page.",
   "notificationsReviewTitle": "Rate PokeData",
-  "notificationsReviewBody": "Your review helps more trainers discover the app!"
+  "notificationsReviewBody": "Your review helps more trainers discover the app!",
+  "pokemonDetailTypeEffectiveness": "Type effectiveness",
+  "@pokemonDetailTypeEffectiveness": {
+    "description": "Detail card title for full defensive type effectiveness matrix"
+  },
+  "pokemonDetailEffectivenessQuadWeak": "Super weak",
+  "@pokemonDetailEffectivenessQuadWeak": {
+    "description": "Bucket label for 4x weakness"
+  },
+  "pokemonDetailEffectivenessDoubleWeak": "Weak",
+  "@pokemonDetailEffectivenessDoubleWeak": {
+    "description": "Bucket label for 2x weakness"
+  },
+  "pokemonDetailEffectivenessHalfResist": "Resistant",
+  "@pokemonDetailEffectivenessHalfResist": {
+    "description": "Bucket label for 0.5x resistance"
+  },
+  "pokemonDetailEffectivenessQuarterResist": "Very resistant",
+  "@pokemonDetailEffectivenessQuarterResist": {
+    "description": "Bucket label for 0.25x resistance"
+  },
+  "pokemonDetailEffectivenessImmune": "Immune",
+  "@pokemonDetailEffectivenessImmune": {
+    "description": "Bucket label for 0x immunity"
+  },
+  "pokemonStatsTotal": "Total",
+  "pokemonStatsViewBars": "Bars",
+  "pokemonStatsViewRadar": "Radar",
+  "pokemonStatsLevelBase": "Base",
+  "pokemonStatsLevel50": "Lv. 50",
+  "pokemonStatsLevel100": "Lv. 100",
+  "pokemonStatsAssumptions": "Min: 0 IV, 0 EV · Max: 31 IV, 252 EV · Neutral nature",
+  "evolutionTriggerFriendship": "Friendship",
+  "evolutionTriggerAffection": "Affection",
+  "evolutionTriggerBeauty": "Beauty {value}+",
+  "@evolutionTriggerBeauty": {
+    "description": "Evolution trigger: minimum beauty",
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "evolutionTriggerKnowsMove": "Knows {move}",
+  "@evolutionTriggerKnowsMove": {
+    "description": "Evolution trigger: knows move",
+    "placeholders": {
+      "move": {}
+    }
+  },
+  "evolutionTriggerKnowsMoveType": "Knows {type} move",
+  "@evolutionTriggerKnowsMoveType": {
+    "description": "Evolution trigger: knows move of type",
+    "placeholders": {
+      "type": {}
+    }
+  },
+  "evolutionTriggerTradeFor": "Trade for {species}",
+  "@evolutionTriggerTradeFor": {
+    "description": "Evolution trigger: trade for specific species",
+    "placeholders": {
+      "species": {}
+    }
+  },
+  "evolutionTriggerNearLocation": "Near {location}",
+  "@evolutionTriggerNearLocation": {
+    "description": "Evolution trigger: near location",
+    "placeholders": {
+      "location": {}
+    }
+  },
+  "evolutionTriggerRain": "Rain",
+  "evolutionTriggerTurnUpsideDown": "Turn device upside down",
+  "evolutionTriggerFemale": "Female",
+  "evolutionTriggerMale": "Male",
+  "evolutionTriggerAtkGtDef": "Atk > Def",
+  "evolutionTriggerAtkEqDef": "Atk = Def",
+  "evolutionTriggerAtkLtDef": "Atk < Def",
+  "evolutionTriggerPartySpecies": "Party has {species}",
+  "@evolutionTriggerPartySpecies": {
+    "description": "Evolution trigger: party contains species",
+    "placeholders": {
+      "species": {}
+    }
+  },
+  "evolutionTriggerPartyType": "Party has {type} type",
+  "@evolutionTriggerPartyType": {
+    "description": "Evolution trigger: party contains type",
+    "placeholders": {
+      "type": {}
+    }
+  },
+  "evolutionTriggerAtDusk": "At dusk",
+  "movesetTitle": "Moveset",
+  "movesetFilterAll": "All",
+  "movesetFilterLevel": "Level",
+  "movesetFilterMachine": "TM/HM",
+  "movesetFilterEgg": "Egg",
+  "movesetFilterTutor": "Tutor",
+  "movesetFilterOther": "Other",
+  "movesetBadgeLevelPrefix": "Lv.",
+  "movesetBadgeMachine": "TM",
+  "movesetBadgeEgg": "Egg",
+  "movesetBadgeTutor": "Tutor",
+  "movesetBadgeOther": "Other",
+  "movesetStatPower": "Pow",
+  "movesetStatAccuracy": "Acc",
+  "movesetStatPp": "PP",
+  "movesetDamagePhysical": "Physical",
+  "movesetDamageSpecial": "Special",
+  "movesetDamageStatus": "Status",
+  "movesetShowAll": "Show all {count} moves",
+  "@movesetShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movesetShowLess": "Show fewer",
+  "abilityEffectTitle": "Effect",
+  "@abilityEffectTitle": {
+    "description": "Section title for ability effect description"
+  },
+  "abilityHiddenBadge": "Hidden",
+  "@abilityHiddenBadge": {
+    "description": "Short badge shown on Pokémon that have the ability as a hidden ability"
+  },
+  "abilityPokemonCount": "{count} Pokémon",
+  "@abilityPokemonCount": {
+    "description": "Count of Pokémon that can have the displayed ability",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "abilityLoadMore": "Load more",
+  "@abilityLoadMore": {
+    "description": "Button to load the next batch of Pokémon for an ability"
+  },
+  "abilityEmptyPokemonList": "No Pokémon found for this ability.",
+  "@abilityEmptyPokemonList": {
+    "description": "Empty state when an ability has no Pokémon"
+  },
+  "abilityShowMore": "Show more",
+  "@abilityShowMore": {
+    "description": "Expands full ability effect text"
+  },
+  "abilityShowLess": "Show less",
+  "@abilityShowLess": {
+    "description": "Collapses full ability effect text"
+  },
+  "errorLoadMove": "Could not load move details."
 }
