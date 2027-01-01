@@ -37,19 +37,31 @@ class CachedRegionalPokedexEntries extends Table {
   Set<Column> get primaryKey => {regionName};
 }
 
+class CachedReferenceEntries extends Table {
+  TextColumn get category => text()();
+  TextColumn get slug => text()();
+  TextColumn get name => text()();
+  TextColumn get payloadJson => text()();
+  DateTimeColumn get cachedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {category, slug};
+}
+
 @DriftDatabase(
   tables: [
     CachedPokemonEntries,
     PokemonNameIndex,
     CachedRegionalPokedexEntries,
+    CachedReferenceEntries,
   ],
 )
 class AppDatabase([QueryExecutor? executor]) extends _$AppDatabase {
   this : super(executor ?? _openConnection());
 
-  // Schema version and migration updated to v4 (adds localizedName).
+  // Schema version and migration updated to v5 (adds CachedReferenceEntries).
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -66,6 +78,9 @@ class AppDatabase([QueryExecutor? executor]) extends _$AppDatabase {
           pokemonNameIndex,
           pokemonNameIndex.localizedName,
         );
+      }
+      if (from < 5) {
+        await migrator.createTable(cachedReferenceEntries);
       }
     },
   );
@@ -138,6 +153,148 @@ class AppDatabase([QueryExecutor? executor]) extends _$AppDatabase {
   Future<int> countCachedEntries() async {
     final countExp = cachedPokemonEntries.id.count();
     final query = selectOnly(cachedPokemonEntries)..addColumns([countExp]);
+    final row = await query.getSingle();
+    return row.read(countExp) ?? 0;
+  }
+
+  /// Counts Pokémon entries that have a cached full detail JSON payload.
+  Future<int> countCachedDetails() async {
+    final countExp = cachedPokemonEntries.id.count();
+    final query = selectOnly(cachedPokemonEntries)
+      ..addColumns([countExp])
+      ..where(cachedPokemonEntries.detailJson.isNotNull());
+    final row = await query.getSingle();
+    return row.read(countExp) ?? 0;
+  }
+
+  /// Returns IDs of Pokémon entries that already have a cached detail payload.
+  Future<Set<int>> getCachedDetailIds() async {
+    final rows = await (select(
+      cachedPokemonEntries,
+    )..where((t) => t.detailJson.isNotNull())).get();
+    return rows.map((row) => row.id).toSet();
+  }
+
+  /// Batch-upserts summary rows while preserving any existing `detailJson`.
+  Future<void> upsertSummaries(
+    List<({int id, String name, List<String> types, String? spriteUrl})>
+    entries,
+  ) async {
+    if (entries.isEmpty) return;
+    final now = DateTime.now();
+    await transaction(() async {
+      final ids = entries.map((e) => e.id).toList();
+      final existingRows = await getEntriesByIds(ids);
+      final detailById = {
+        for (final row in existingRows)
+          if (row.detailJson != null) row.id: row.detailJson,
+      };
+      await batch((batch) {
+        batch.insertAllOnConflictUpdate(
+          cachedPokemonEntries,
+          entries
+              .map(
+                (entry) => CachedPokemonEntriesCompanion(
+                  id: Value(entry.id),
+                  name: Value(entry.name),
+                  typesJson: Value(jsonEncode(entry.types)),
+                  spriteUrl: Value(entry.spriteUrl),
+                  detailJson: Value(detailById[entry.id]),
+                  cachedAt: Value(now),
+                ),
+              )
+              .toList(),
+        );
+      });
+    });
+  }
+
+  /// Clears all cached Pokémon entries (summaries and details).
+  Future<void> clearCachedPokemonEntries() {
+    return delete(cachedPokemonEntries).go();
+  }
+
+  /// Upserts a single reference-dex entry (`moves`, `items`, `abilities`).
+  Future<void> upsertReferenceEntry({
+    required String category,
+    required String slug,
+    required String name,
+    required String payloadJson,
+  }) {
+    return into(cachedReferenceEntries).insertOnConflictUpdate(
+      CachedReferenceEntriesCompanion(
+        category: Value(category),
+        slug: Value(slug),
+        name: Value(name),
+        payloadJson: Value(payloadJson),
+        cachedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  /// Batch-upserts reference-dex entries inside a single transaction.
+  Future<void> upsertReferenceEntries(
+    List<({String category, String slug, String name, String payloadJson})>
+    entries,
+  ) async {
+    if (entries.isEmpty) return;
+    final now = DateTime.now();
+    await batch((batch) {
+      batch.insertAllOnConflictUpdate(
+        cachedReferenceEntries,
+        entries
+            .map(
+              (entry) => CachedReferenceEntriesCompanion(
+                category: Value(entry.category),
+                slug: Value(entry.slug),
+                name: Value(entry.name),
+                payloadJson: Value(entry.payloadJson),
+                cachedAt: Value(now),
+              ),
+            )
+            .toList(),
+      );
+    });
+  }
+
+  Future<CachedReferenceEntry?> getReferenceEntry({
+    required String category,
+    required String slug,
+  }) {
+    return (select(cachedReferenceEntries)
+          ..where((t) => t.category.equals(category) & t.slug.equals(slug)))
+        .getSingleOrNull();
+  }
+
+  Future<List<CachedReferenceEntry>> listReferenceEntries(String category) {
+    return (select(cachedReferenceEntries)
+          ..where((t) => t.category.equals(category))
+          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
+        .get();
+  }
+
+  Future<List<CachedReferenceEntry>> searchReferenceEntries({
+    required String category,
+    required String query,
+  }) {
+    final normalized = query.trim().toLowerCase();
+    if (normalized.isEmpty) return listReferenceEntries(category);
+    return (select(cachedReferenceEntries)
+          ..where(
+            (t) =>
+                t.category.equals(category) &
+                (t.name.lower().like('%$normalized%') |
+                    t.slug.lower().like('%$normalized%')),
+          )
+          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
+        .get();
+  }
+
+  Future<int> countReferenceEntries(String category) async {
+    final countExp = cachedReferenceEntries.slug.count();
+    final query = selectOnly(cachedReferenceEntries)
+      ..addColumns([countExp])
+      ..where(cachedReferenceEntries.category.equals(category));
     final row = await query.getSingle();
     return row.read(countExp) ?? 0;
   }
