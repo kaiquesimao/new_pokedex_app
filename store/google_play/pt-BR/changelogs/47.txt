@@ -1,0 +1,4 @@
+• Lista completa de golpes na ficha do Pokémon com filtros por método (Nível, TM/HM, Ovo e Tutor), poder, precisão, PP e categoria
+• Matriz completa de efetividade de tipos (4×, 2×, 0.5×, 0.25× e 0×) e gráfico radar de atributos com valores mín./máx. nos níveis 50 e 100
+• Gatilhos de evolução completos (amizade, afeto, golpe, troca especial, clima, gênero e outros)
+• Toque em qualquer habilidade na ficha para ver todos os Pokémon que a possuem
