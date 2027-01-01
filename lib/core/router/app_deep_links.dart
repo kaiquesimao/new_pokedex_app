@@ -10,6 +10,9 @@ abstract final class AppDeepLinks {
   static const Set<String> _exactRoutes = {
     '/pokedex',
     '/regions',
+    '/moves',
+    '/items',
+    '/abilities',
     '/game',
     '/leaderboard',
     '/favorites',
@@ -117,6 +120,22 @@ abstract final class AppDeepLinks {
       final slug = segments[1];
       if (_regionSlugPattern.hasMatch(slug)) {
         return '/abilities/${slug.toLowerCase()}';
+      }
+      return null;
+    }
+
+    if (segments.length == 2 && segments[0] == 'moves') {
+      final slug = segments[1];
+      if (_regionSlugPattern.hasMatch(slug)) {
+        return '/moves/${slug.toLowerCase()}';
+      }
+      return null;
+    }
+
+    if (segments.length == 2 && segments[0] == 'items') {
+      final slug = segments[1];
+      if (_regionSlugPattern.hasMatch(slug)) {
+        return '/items/${slug.toLowerCase()}';
       }
       return null;
     }

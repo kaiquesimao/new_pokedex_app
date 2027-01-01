@@ -1208,5 +1208,64 @@
   "sortSpAtkDesc": "Highest Sp. Atk",
   "sortSpDefDesc": "Highest Sp. Def",
   "sortSpeedDesc": "Highest Speed",
-  "filterTypesUpToTwoHint": "Select up to 2 types"
+  "filterTypesUpToTwoHint": "Select up to 2 types",
+  "offlinePackTitle": "Offline Pokédex",
+  "offlinePackStatusReady": "Ready offline",
+  "offlinePackStatusPaused": "Paused",
+  "offlinePackStatusDownloading": "Downloading…",
+  "offlinePackStatusError": "Error",
+  "offlinePackCoverage": "{cached} / {total} · {percent}%",
+  "@offlinePackCoverage": {
+    "placeholders": {
+      "cached": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "offlinePackIncludeDetailsLabel": "Also download full details (slower)",
+  "offlinePackDownloadLabel": "Download",
+  "offlinePackResumeLabel": "Resume",
+  "offlinePackPauseLabel": "Pause",
+  "offlinePackRetryLabel": "Retry",
+  "offlinePackClearLabel": "Clear pack",
+  "offlinePackBannerPrompt": "Download Pokédex for offline use",
+  "offlinePackBannerDownloading": "Downloading offline pack… {percent}%",
+  "@offlinePackBannerDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "offlinePackBannerDismissSemantics": "Dismiss offline download banner",
+  "referenceDexMovesTitle": "Moves",
+  "referenceDexItemsTitle": "Items",
+  "referenceDexAbilitiesTitle": "Abilities",
+  "referenceDexSearchMovesHint": "Search moves...",
+  "referenceDexSearchItemsHint": "Search items...",
+  "referenceDexSearchAbilitiesHint": "Search abilities...",
+  "referenceDexEmptySearchMessage": "No results match your search.",
+  "referenceDexEmptyListMessage": "No entries found.",
+  "referenceDexEffectTitle": "Effect",
+  "referenceDexPowerLabel": "Power",
+  "referenceDexAccuracyLabel": "Accuracy",
+  "referenceDexPpLabel": "PP",
+  "referenceDexPriorityLabel": "Priority",
+  "referenceDexPhysicalLabel": "Physical",
+  "referenceDexSpecialLabel": "Special",
+  "referenceDexStatusLabel": "Status",
+  "referenceDexLearnedByTitle": "Learned by",
+  "referenceDexHeldByTitle": "Held by",
+  "referenceDexCostLabel": "Cost",
+  "referenceDexCategoryLabel": "Category",
+  "referenceDexFreeLabel": "Free",
+  "referenceDexNoPokemonMessage": "No Pokémon found.",
+  "referenceDexShowMoreLabel": "Show more",
+  "referenceDexShowLessLabel": "Show less"
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/analytics/app_analytics.dart';
 import 'package:pokedex_app/core/network/network_errors.dart';
@@ -271,6 +272,9 @@ class _PokemonDetailContentState extends ConsumerState<_PokemonDetailContent> {
                   child: PokemonMovesetSection(
                     moves: pokemon.moves,
                     accentColor: headerColor,
+                    onMoveTap: (slug) => unawaited(
+                      context.push('/moves/${Uri.encodeComponent(slug)}'),
+                    ),
                     labels: PokemonMovesetLabels(
                       title: l10n.movesetTitle,
                       allFilter: l10n.movesetFilterAll,

@@ -15,6 +15,7 @@ import 'package:pokedex_app/features/home_tutorial/presentation/widgets/home_tut
 import 'package:pokedex_app/features/notifications/domain/notification_preferences.dart';
 import 'package:pokedex_app/features/notifications/domain/notification_schedule_policy.dart';
 import 'package:pokedex_app/features/notifications/presentation/notification_providers.dart';
+import 'package:pokedex_app/features/offline_pack/presentation/widgets/offline_pack_settings_card.dart';
 import 'package:pokedex_app/features/profile/domain/entities/profile_settings.dart';
 import 'package:pokedex_app/features/profile/presentation/providers/profile_settings_provider.dart';
 import 'package:pokedex_app/features/reviews/presentation/providers/app_review_provider.dart';
@@ -95,6 +96,22 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               onSupportTap: () => _handleSupportProject(
                 context,
                 ref.read(appAnalyticsProvider),
+              ),
+            ),
+            const SizedBox(height: 24),
+            OfflinePackSettingsCard(
+              labels: OfflinePackLabels(
+                title: l10n.offlinePackTitle,
+                statusReady: l10n.offlinePackStatusReady,
+                statusPaused: l10n.offlinePackStatusPaused,
+                statusDownloading: l10n.offlinePackStatusDownloading,
+                statusError: l10n.offlinePackStatusError,
+                includeFullDetailsLabel: l10n.offlinePackIncludeDetailsLabel,
+                downloadLabel: l10n.offlinePackDownloadLabel,
+                resumeLabel: l10n.offlinePackResumeLabel,
+                pauseLabel: l10n.offlinePackPauseLabel,
+                retryLabel: l10n.offlinePackRetryLabel,
+                clearLabel: l10n.offlinePackClearLabel,
               ),
             ),
             const SizedBox(height: 24),

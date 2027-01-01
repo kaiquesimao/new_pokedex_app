@@ -4106,6 +4106,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select up to 2 types'**
   String get filterTypesUpToTwoHint;
+
+  /// No description provided for @offlinePackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline Pokédex'**
+  String get offlinePackTitle;
+
+  /// No description provided for @offlinePackStatusReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready offline'**
+  String get offlinePackStatusReady;
+
+  /// No description provided for @offlinePackStatusPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get offlinePackStatusPaused;
+
+  /// No description provided for @offlinePackStatusDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading…'**
+  String get offlinePackStatusDownloading;
+
+  /// No description provided for @offlinePackStatusError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get offlinePackStatusError;
+
+  /// No description provided for @offlinePackCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'{cached} / {total} · {percent}%'**
+  String offlinePackCoverage(int cached, int total, int percent);
+
+  /// No description provided for @offlinePackIncludeDetailsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Also download full details (slower)'**
+  String get offlinePackIncludeDetailsLabel;
+
+  /// No description provided for @offlinePackDownloadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get offlinePackDownloadLabel;
+
+  /// No description provided for @offlinePackResumeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get offlinePackResumeLabel;
+
+  /// No description provided for @offlinePackPauseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get offlinePackPauseLabel;
+
+  /// No description provided for @offlinePackRetryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get offlinePackRetryLabel;
+
+  /// No description provided for @offlinePackClearLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear pack'**
+  String get offlinePackClearLabel;
+
+  /// No description provided for @offlinePackBannerPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Download Pokédex for offline use'**
+  String get offlinePackBannerPrompt;
+
+  /// No description provided for @offlinePackBannerDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading offline pack… {percent}%'**
+  String offlinePackBannerDownloading(int percent);
+
+  /// No description provided for @offlinePackBannerDismissSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss offline download banner'**
+  String get offlinePackBannerDismissSemantics;
+
+  /// No description provided for @referenceDexMovesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Moves'**
+  String get referenceDexMovesTitle;
+
+  /// No description provided for @referenceDexItemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get referenceDexItemsTitle;
+
+  /// No description provided for @referenceDexAbilitiesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Abilities'**
+  String get referenceDexAbilitiesTitle;
+
+  /// No description provided for @referenceDexSearchMovesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search moves...'**
+  String get referenceDexSearchMovesHint;
+
+  /// No description provided for @referenceDexSearchItemsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search items...'**
+  String get referenceDexSearchItemsHint;
+
+  /// No description provided for @referenceDexSearchAbilitiesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search abilities...'**
+  String get referenceDexSearchAbilitiesHint;
+
+  /// No description provided for @referenceDexEmptySearchMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No results match your search.'**
+  String get referenceDexEmptySearchMessage;
+
+  /// No description provided for @referenceDexEmptyListMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries found.'**
+  String get referenceDexEmptyListMessage;
+
+  /// No description provided for @referenceDexEffectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Effect'**
+  String get referenceDexEffectTitle;
+
+  /// No description provided for @referenceDexPowerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Power'**
+  String get referenceDexPowerLabel;
+
+  /// No description provided for @referenceDexAccuracyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy'**
+  String get referenceDexAccuracyLabel;
+
+  /// No description provided for @referenceDexPpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PP'**
+  String get referenceDexPpLabel;
+
+  /// No description provided for @referenceDexPriorityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get referenceDexPriorityLabel;
+
+  /// No description provided for @referenceDexPhysicalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Physical'**
+  String get referenceDexPhysicalLabel;
+
+  /// No description provided for @referenceDexSpecialLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Special'**
+  String get referenceDexSpecialLabel;
+
+  /// No description provided for @referenceDexStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get referenceDexStatusLabel;
+
+  /// No description provided for @referenceDexLearnedByTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Learned by'**
+  String get referenceDexLearnedByTitle;
+
+  /// No description provided for @referenceDexHeldByTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Held by'**
+  String get referenceDexHeldByTitle;
+
+  /// No description provided for @referenceDexCostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get referenceDexCostLabel;
+
+  /// No description provided for @referenceDexCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get referenceDexCategoryLabel;
+
+  /// No description provided for @referenceDexFreeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get referenceDexFreeLabel;
+
+  /// No description provided for @referenceDexNoPokemonMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No Pokémon found.'**
+  String get referenceDexNoPokemonMessage;
+
+  /// No description provided for @referenceDexShowMoreLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get referenceDexShowMoreLabel;
+
+  /// No description provided for @referenceDexShowLessLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get referenceDexShowLessLabel;
 }
 
 class _AppLocalizationsDelegate

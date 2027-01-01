@@ -1,6 +1,23 @@
 {
   "releases": [
     {
+      "version": "1.9.3",
+      "versionCode": 49,
+      "date": "2027-01-01",
+      "notes": {
+        "pt": [
+          "Pack offline da Pokédex em Ajustes com indicador de cobertura, pausa/retomada e opção para baixar também detalhes completos",
+          "Aviso discreto na Pokédex para baixar o pacote offline quando ainda não estiver pronto",
+          "Nova enciclopédia de Golpes, Itens e Habilidades acessível direto pelo topo da Pokédex, com busca, detalhes completos e atalhos para os Pokémon relacionados"
+        ],
+        "en": [
+          "Offline Pokédex download pack in Settings with coverage progress, pause/resume controls, and an optional toggle for full details",
+          "Dismissible banner on the Pokédex tab to grab the offline pack when it isn't downloaded yet",
+          "New searchable Moves, Items, and Abilities reference dex accessible right from the top of the Pokédex, with details and linked Pokémon"
+        ]
+      }
+    },
+    {
       "version": "1.9.2",
       "versionCode": 48,
       "date": "2027-01-01",

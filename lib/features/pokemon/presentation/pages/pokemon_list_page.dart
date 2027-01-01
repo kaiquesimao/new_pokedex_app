@@ -13,6 +13,7 @@ import 'package:pokedex_app/features/favorites/presentation/favorite_toggle.dart
 import 'package:pokedex_app/features/favorites/presentation/providers/favorites_provider.dart';
 import 'package:pokedex_app/features/home_tutorial/domain/home_tutorial_step.dart';
 import 'package:pokedex_app/features/home_tutorial/presentation/widgets/home_tutorial_target.dart';
+import 'package:pokedex_app/features/offline_pack/presentation/widgets/offline_pack_banner.dart';
 import 'package:pokedex_app/features/pokemon/data/datasources/pokedex_catalog_index_datasource.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_filters.dart';
 import 'package:pokedex_app/features/pokemon/domain/utils/pokedex_catalog_filter_engine.dart';
@@ -25,6 +26,7 @@ import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_filter
 import 'package:pokedex_app/features/pokemon_discovery/presentation/providers/pokemon_discovery_provider.dart';
 import 'package:pokedex_app/features/pokemon_discovery/presentation/widgets/pokemon_discovery_section.dart';
 import 'package:pokedex_app/features/recent_pokemon/presentation/widgets/recent_pokemon_strip.dart';
+import 'package:pokedex_app/features/reference_dex/presentation/widgets/reference_dex_quick_chips.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/app_bottom_nav_bar.dart';
 import 'package:pokedex_app/shared/widgets/offline_banner.dart';
@@ -225,15 +227,33 @@ class _PokemonListPageState extends ConsumerState<PokemonListPage> {
         slivers: [
           SliverPadding(
             padding: EdgeInsets.fromLTRB(16, topPadding, 16, 0),
-            sliver: const SliverToBoxAdapter(
+            sliver: SliverToBoxAdapter(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  HomeTutorialTarget(
+                  ReferenceDexQuickChips(
+                    labels: ReferenceDexLabels(
+                      movesTitle: l10n.referenceDexMovesTitle,
+                      itemsTitle: l10n.referenceDexItemsTitle,
+                      abilitiesTitle: l10n.referenceDexAbilitiesTitle,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  OfflinePackBanner(
+                    labels: OfflinePackBannerLabels(
+                      prompt: l10n.offlinePackBannerPrompt,
+                      downloadingTemplate: l10n
+                          .offlinePackBannerDownloading(0)
+                          .replaceAll('0%', '{percent}%'),
+                      downloadButton: l10n.offlinePackDownloadLabel,
+                      dismissSemantics: l10n.offlinePackBannerDismissSemantics,
+                    ),
+                  ),
+                  const HomeTutorialTarget(
                     step: HomeTutorialStepId.discovery,
                     child: PokemonDiscoverySection(),
                   ),
-                  RecentPokemonStrip(),
+                  const RecentPokemonStrip(),
                 ],
               ),
             ),
