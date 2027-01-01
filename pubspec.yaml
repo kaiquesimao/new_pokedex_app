@@ -88,6 +88,7 @@ flutter:
     - assets/legal/
     - assets/game/catalog-v1.json
     - assets/changelogs/releases.json
+    - assets/pokedex/catalog_index.json
   fonts:
     - family: Poppins
       fonts:
