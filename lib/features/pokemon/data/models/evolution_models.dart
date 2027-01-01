@@ -42,22 +42,58 @@ class const EvolutionDetailResponse({
   final NamedApiResource? item,
   final String? timeOfDay,
   final NamedApiResource? heldItem,
+  final int? minHappiness,
+  final int? minAffection,
+  final int? minBeauty,
+  final NamedApiResource? knownMove,
+  final NamedApiResource? knownMoveType,
+  final NamedApiResource? tradeSpecies,
+  final NamedApiResource? location,
+  final bool needsOverworldRain = false,
+  final bool turnUpsideDown = false,
+  final int? gender,
+  final int? relativePhysicalStats,
+  final NamedApiResource? partySpecies,
+  final NamedApiResource? partyType,
 }) {
   factory fromJson(Map<String, dynamic> json) {
     return EvolutionDetailResponse(
-      minLevel: json['min_level'] as int?,
-      trigger: json['trigger'] == null
-          ? null
-          : NamedApiResource.fromJson(json['trigger'] as Map<String, dynamic>),
-      item: json['item'] == null
-          ? null
-          : NamedApiResource.fromJson(json['item'] as Map<String, dynamic>),
-      timeOfDay: json['time_of_day'] as String?,
-      heldItem: json['held_item'] == null
-          ? null
-          : NamedApiResource.fromJson(
-              json['held_item'] as Map<String, dynamic>,
-            ),
+      minLevel: _parseInt(json['min_level']),
+      trigger: _parseResource(json['trigger']),
+      item: _parseResource(json['item']),
+      timeOfDay: _parseString(json['time_of_day']),
+      heldItem: _parseResource(json['held_item']),
+      minHappiness: _parseInt(json['min_happiness']),
+      minAffection: _parseInt(json['min_affection']),
+      minBeauty: _parseInt(json['min_beauty']),
+      knownMove: _parseResource(json['known_move']),
+      knownMoveType: _parseResource(json['known_move_type']),
+      tradeSpecies: _parseResource(json['trade_species']),
+      location: _parseResource(json['location']),
+      needsOverworldRain: _parseBool(json['needs_overworld_rain']),
+      turnUpsideDown: _parseBool(json['turn_upside_down']),
+      gender: _parseInt(json['gender']),
+      relativePhysicalStats: _parseInt(json['relative_physical_stats']),
+      partySpecies: _parseResource(json['party_species']),
+      partyType: _parseResource(json['party_type']),
     );
+  }
+
+  static NamedApiResource? _parseResource(Object? value) {
+    if (value is Map<String, dynamic>) {
+      final resource = NamedApiResource.fromJson(value);
+      if (resource.name.isEmpty && resource.url.isEmpty) return null;
+      return resource;
+    }
+    return null;
+  }
+
+  static int? _parseInt(Object? value) => value is int ? value : null;
+
+  static bool _parseBool(Object? value) => value is bool && value;
+
+  static String? _parseString(Object? value) {
+    if (value is String && value.isNotEmpty) return value;
+    return null;
   }
 }
