@@ -17,6 +17,7 @@ import 'package:pokedex_app/features/reference_dex/presentation/providers/refere
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/all_types_chip.dart';
 import 'package:pokedex_app/shared/widgets/bottom_sheet_header.dart';
+import 'package:pokedex_app/shared/widgets/localized_reference_text.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_type_chip.dart';
 import 'package:pokedex_app/shared/widgets/sort_option_chip.dart';
 
@@ -194,9 +195,15 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
             .toList(growable: false) ??
         const <String>[];
 
-    String localizedSlug(String slug) {
-      final formatted = PokedexCatalogFilterEngine.formatSlugLabel(slug);
-      return cachedTranslations[formatted] ?? formatted;
+    Widget localizedSlugTitle(String? slug, String anyLabel) {
+      if (slug == null) return Text(anyLabel);
+      return LocalizedReferenceText(
+        fallbackName: PokedexCatalogFilterEngine.formatSlugLabel(slug),
+        targetLang: targetLang,
+        cachedTranslations: cachedTranslations,
+        shimmerWidth: 110,
+        shimmerHeight: 15,
+      );
     }
 
     return DraggableScrollableSheet(
@@ -226,10 +233,9 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
                     side: BorderSide(color: Theme.of(context).dividerColor),
                   ),
                   leading: const Icon(Icons.bolt_rounded),
-                  title: Text(
-                    filters.abilitySlug != null
-                        ? localizedSlug(filters.abilitySlug!)
-                        : l10n.filterAbilityAny,
+                  title: localizedSlugTitle(
+                    filters.abilitySlug,
+                    l10n.filterAbilityAny,
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => showAbilityPickerSheet(
@@ -237,6 +243,7 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
                     abilities: abilities,
                     selectedAbility: filters.abilitySlug,
                     localizedNames: cachedTranslations,
+                    targetLang: targetLang,
                     labels: AbilityPickerLabels(
                       title: l10n.filterAbilityTitle,
                       searchHint: l10n.filterAbilitySearchHint,
@@ -259,10 +266,9 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
                   side: BorderSide(color: Theme.of(context).dividerColor),
                 ),
                 leading: const Icon(Icons.flash_on_rounded),
-                title: Text(
-                  filters.moveSlug != null
-                      ? localizedSlug(filters.moveSlug!)
-                      : l10n.filterMoveAny,
+                title: localizedSlugTitle(
+                  filters.moveSlug,
+                  l10n.filterMoveAny,
                 ),
                 trailing: movesAsync.isLoading
                     ? const SizedBox(
@@ -276,6 +282,7 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
                   abilities: moveSlugs,
                   selectedAbility: filters.moveSlug,
                   localizedNames: cachedTranslations,
+                  targetLang: targetLang,
                   labels: AbilityPickerLabels(
                     title: l10n.filterMoveTitle,
                     searchHint: l10n.filterMoveSearchHint,
@@ -297,10 +304,9 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
                   side: BorderSide(color: Theme.of(context).dividerColor),
                 ),
                 leading: const Icon(Icons.backpack_outlined),
-                title: Text(
-                  filters.itemSlug != null
-                      ? localizedSlug(filters.itemSlug!)
-                      : l10n.filterItemAny,
+                title: localizedSlugTitle(
+                  filters.itemSlug,
+                  l10n.filterItemAny,
                 ),
                 trailing: itemsAsync.isLoading
                     ? const SizedBox(
@@ -314,6 +320,7 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
                   abilities: itemSlugs,
                   selectedAbility: filters.itemSlug,
                   localizedNames: cachedTranslations,
+                  targetLang: targetLang,
                   labels: AbilityPickerLabels(
                     title: l10n.filterItemTitle,
                     searchHint: l10n.filterItemSearchHint,

@@ -31,6 +31,7 @@ import 'package:pokedex_app/features/recent_pokemon/presentation/widgets/recent_
 import 'package:pokedex_app/features/reference_dex/presentation/providers/reference_dex_providers.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/app_bottom_nav_bar.dart';
+import 'package:pokedex_app/shared/widgets/localized_reference_text.dart';
 import 'package:pokedex_app/shared/widgets/offline_banner.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_autocomplete_search_bar.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_list_row_card.dart';
@@ -324,22 +325,28 @@ class const _PokemonListHeader({
               .toList(growable: false);
 
     final hasLocalizedReferenceChip =
-        filters.moveSlug != null || filters.itemSlug != null;
+        filters.abilitySlug != null ||
+        filters.moveSlug != null ||
+        filters.itemSlug != null;
+    final targetLang = hasLocalizedReferenceChip
+        ? ref.watch(appLocaleProvider).pokeApiCode
+        : 'en';
     final cachedTranslations = hasLocalizedReferenceChip
         ? (ref
-                  .watch(
-                    cachedTranslationsMapProvider(
-                      ref.watch(appLocaleProvider).pokeApiCode,
-                    ),
-                  )
+                  .watch(cachedTranslationsMapProvider(targetLang))
                   .asData
                   ?.value ??
               const <String, String>{})
         : const <String, String>{};
 
-    String localizedSlugLabel(String slug) {
-      final formatted = PokedexCatalogFilterEngine.formatSlugLabel(slug);
-      return cachedTranslations[formatted] ?? formatted;
+    Widget localizedSlugChipLabel(String slug) {
+      return LocalizedReferenceText(
+        fallbackName: PokedexCatalogFilterEngine.formatSlugLabel(slug),
+        targetLang: targetLang,
+        cachedTranslations: cachedTranslations,
+        shimmerWidth: 80,
+        shimmerHeight: 13,
+      );
     }
 
     final activeChips = <Widget>[
@@ -356,21 +363,19 @@ class const _PokemonListHeader({
         ),
       if (filters.abilitySlug != null)
         _ActiveFilterChip(
-          label: PokedexCatalogFilterEngine.formatSlugLabel(
-            filters.abilitySlug!,
-          ),
+          labelWidget: localizedSlugChipLabel(filters.abilitySlug!),
           onClear: () =>
               ref.read(pokemonFiltersProvider.notifier).setAbilitySlug(null),
         ),
       if (filters.moveSlug != null)
         _ActiveFilterChip(
-          label: localizedSlugLabel(filters.moveSlug!),
+          labelWidget: localizedSlugChipLabel(filters.moveSlug!),
           onClear: () =>
               ref.read(pokemonFiltersProvider.notifier).setMoveSlug(null),
         ),
       if (filters.itemSlug != null)
         _ActiveFilterChip(
-          label: localizedSlugLabel(filters.itemSlug!),
+          labelWidget: localizedSlugChipLabel(filters.itemSlug!),
           onClear: () =>
               ref.read(pokemonFiltersProvider.notifier).setItemSlug(null),
         ),
@@ -922,11 +927,15 @@ class const _FilterPillChip({
 }
 
 class const _ActiveFilterChip({
-  required final String label,
   required final VoidCallback onClear,
+  final String? label,
+  final Widget? labelWidget,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return InputChip(label: Text(label), onDeleted: onClear);
+    return InputChip(
+      label: labelWidget ?? Text(label ?? ''),
+      onDeleted: onClear,
+    );
   }
 }

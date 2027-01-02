@@ -137,10 +137,20 @@ cachedTranslationsMapProvider =
         if (targetLang == 'en') return const {};
         final db = ref.watch(appDatabaseProvider);
         try {
-          return await db.listTranslationsForPair(
+          final map = await db.listTranslationsForPair(
             fromLang: 'en',
             toLang: targetLang,
           );
+          if (map.isNotEmpty && ref.mounted) {
+            ref
+                .read(machineTranslationBackendProvider)
+                .seedRamCache(
+                  fromLang: 'en',
+                  toLang: targetLang,
+                  entries: map,
+                );
+          }
+          return map;
         } on Object {
           return const {};
         }

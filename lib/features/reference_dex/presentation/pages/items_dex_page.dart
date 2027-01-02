@@ -10,6 +10,7 @@ import 'package:pokedex_app/features/reference_dex/presentation/providers/refere
 import 'package:pokedex_app/features/reference_dex/presentation/widgets/reference_dex_quick_chips.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/app_floating_header.dart';
+import 'package:pokedex_app/shared/widgets/localized_reference_text.dart';
 import 'package:pokedex_app/shared/widgets/offline_banner.dart';
 
 /// Searchable index page listing Pokémon items.
@@ -44,18 +45,24 @@ class _ItemsDexPageState extends ConsumerState<ItemsDexPage> {
   Widget build(BuildContext context) {
     final copy = widget.labels ?? const ReferenceDexLabels();
     final targetLang = ref.watch(appLocaleProvider).pokeApiCode;
+    final cachedTranslationsAsync = ref.watch(
+      cachedTranslationsMapProvider(targetLang),
+    );
     final cachedTranslations =
-        ref.watch(cachedTranslationsMapProvider(targetLang)).asData?.value ??
-        const <String, String>{};
+        cachedTranslationsAsync.asData?.value ?? const <String, String>{};
     final listAsync = ref.watch(
       referenceDexListProvider(ReferenceDexCategory.items),
     );
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final waitingForCache =
+        targetLang != 'en' && cachedTranslationsAsync.isLoading;
 
     return AppFloatingHeaderScaffold(
       title: copy.itemsTitle,
-      body: listAsync.when(
+      body: waitingForCache
+          ? const Center(child: CircularProgressIndicator())
+          : listAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (error, _) {
               final l10n = AppLocalizations.of(context);
@@ -150,6 +157,7 @@ class _ItemsDexPageState extends ConsumerState<ItemsDexPage> {
                               return _ItemIndexRow(
                                 item: item,
                                 targetLang: targetLang,
+                                cachedTranslations: cachedTranslations,
                                 onTap: () {
                                   if (widget.onItemTap != null) {
                                     widget.onItemTap!(item.slug);
@@ -177,23 +185,12 @@ class const _ItemIndexRow({
   required final ReferenceListItem item,
   required final String targetLang,
   required final VoidCallback onTap,
-}) extends ConsumerWidget {
+  final Map<String, String> cachedTranslations = const {},
+}) extends StatelessWidget {
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final displayName = targetLang == 'en'
-        ? item.displayName
-        : (ref
-                  .watch(
-                    referenceLocalizedLabelProvider((
-                      fallbackName: item.displayName,
-                      targetLang: targetLang,
-                    )),
-                  )
-                  .asData
-                  ?.value ??
-              item.displayName);
 
     return Material(
       color: colors.surface,
@@ -227,13 +224,15 @@ class const _ItemIndexRow({
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  displayName,
+                child: LocalizedReferenceText(
+                  fallbackName: item.displayName,
+                  targetLang: targetLang,
+                  cachedTranslations: cachedTranslations,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  shimmerWidth: 140,
+                  shimmerHeight: 16,
                 ),
               ),
               Icon(
