@@ -18,6 +18,15 @@ enum MoveLearnMethod {
       _ => MoveLearnMethod.other,
     };
   }
+
+  /// Canonical PokéAPI `move_learn_method.name` slug.
+  String get apiName => switch (this) {
+    MoveLearnMethod.levelUp => 'level-up',
+    MoveLearnMethod.machine => 'machine',
+    MoveLearnMethod.egg => 'egg',
+    MoveLearnMethod.tutor => 'tutor',
+    MoveLearnMethod.other => 'other',
+  };
 }
 
 /// Damage category of a Pokémon move (`damage_class.name`).

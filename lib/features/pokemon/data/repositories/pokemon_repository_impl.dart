@@ -221,7 +221,17 @@ class PokemonRepositoryImpl implements PokemonRepository {
     );
 
     if (cachedResponse != null) {
-      cachedResponse = await _enrichWithFormMetadata(cachedResponse);
+      if (cachedResponse.moves.isEmpty) {
+        try {
+          final refreshed = await _remote.fetchPokemon(id);
+          cachedResponse = refreshed;
+          await _local.savePokemonResponse(refreshed);
+        } catch (error) {
+          if (!_isRecoverableRemoteError(error)) rethrow;
+          if (isNetworkError(error)) _markOfflineFallback();
+        }
+      }
+      cachedResponse = await _enrichWithFormMetadata(cachedResponse!);
       PokemonSpeciesResponse? species;
       try {
         final speciesId = await _resolveSpeciesId(
@@ -882,6 +892,7 @@ class PokemonRepositoryImpl implements PokemonRepository {
       category: detail.category,
       flavorTextEntries: detail.flavorTextEntries,
       generaEntries: detail.generaEntries,
+      moves: detail.moves,
     );
   }
 
@@ -937,6 +948,7 @@ class PokemonRepositoryImpl implements PokemonRepository {
       category: detail.category,
       flavorTextEntries: detail.flavorTextEntries,
       generaEntries: detail.generaEntries,
+      moves: detail.moves,
     );
   }
 
@@ -974,6 +986,7 @@ class PokemonRepositoryImpl implements PokemonRepository {
       category: resolved.text,
       flavorTextEntries: detail.flavorTextEntries,
       generaEntries: detail.generaEntries,
+      moves: detail.moves,
     );
   }
 

@@ -347,7 +347,7 @@ class const _PokemonStatRangeBar({
           child: Row(
             children: [
               SizedBox(
-                width: 78,
+                width: 96,
                 child: Text(
                   label,
                   maxLines: 1,
@@ -359,7 +359,7 @@ class const _PokemonStatRangeBar({
               ),
               const SizedBox(width: 6),
               SizedBox(
-                width: 74,
+                width: 68,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerRight,

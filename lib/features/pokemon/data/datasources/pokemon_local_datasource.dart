@@ -243,6 +243,21 @@ class PokemonLocalDataSource(final AppDatabase _db) {
           if (response.cries.latest != null) 'latest': response.cries.latest,
           if (response.cries.legacy != null) 'legacy': response.cries.legacy,
         },
+      if (response.moves.isNotEmpty)
+        'moves': response.moves
+            .map(
+              (m) => {
+                'move': {'name': m.slug},
+                'version_group_details': [
+                  {
+                    'level_learned_at': m.levelLearnedAt,
+                    'move_learn_method': {'name': m.learnMethod.apiName},
+                    'version_group': {'name': m.versionGroup},
+                  },
+                ],
+              },
+            )
+            .toList(),
     };
   }
 }
