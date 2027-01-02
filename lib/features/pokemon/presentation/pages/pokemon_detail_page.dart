@@ -20,11 +20,12 @@ import 'package:pokedex_app/features/pokemon/presentation/pokemon_detail_preview
 import 'package:pokedex_app/features/pokemon/presentation/providers/pokemon_cry_player_provider.dart';
 import 'package:pokedex_app/features/pokemon/presentation/providers/pokemon_description_tts_provider.dart';
 import 'package:pokedex_app/features/pokemon/presentation/providers/pokemon_detail_bundle_provider.dart';
-import 'package:pokedex_app/features/pokemon/presentation/utils/pokemon_detail_formatters.dart';
 import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_detail_about_section.dart';
 import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_detail_header.dart';
 import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_detail_sprite_carousel.dart';
+import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_moveset_section.dart';
 import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_share_sheet.dart';
+import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_stats_section.dart';
 import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_weakness_section.dart';
 import 'package:pokedex_app/features/recent_pokemon/presentation/providers/recent_pokemon_provider.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
@@ -32,7 +33,6 @@ import 'package:pokedex_app/shared/widgets/detail_surface_card.dart';
 import 'package:pokedex_app/shared/widgets/evolution_chain_node.dart';
 import 'package:pokedex_app/shared/widgets/offline_banner.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_detail_skeleton.dart';
-import 'package:pokedex_app/shared/widgets/pokemon_stat_bar.dart';
 import 'package:pokedex_app/shared/widgets/responsive_content_frame.dart';
 import 'package:pokedex_app/shared/widgets/safe_page_body.dart';
 import 'package:pokedex_app/shared/widgets/wide_viewport_backdrop.dart';
@@ -108,7 +108,6 @@ class const _PokemonDetailContent({
 }
 
 class _PokemonDetailContentState extends ConsumerState<_PokemonDetailContent> {
-  var _statsExpanded = true;
   PokemonCryPlayerNotifier? _cryPlayer;
   PokemonDescriptionTtsNotifier? _descriptionTts;
 
@@ -172,6 +171,7 @@ class _PokemonDetailContentState extends ConsumerState<_PokemonDetailContent> {
     final favorites = ref.watch(favoritesProvider);
     final isFavorite = favorites.contains(widget.pokemonId);
     final pokemon = widget.pokemon;
+    final l10n = AppLocalizations.of(context);
 
     final primaryType = pokemon.types.isNotEmpty ? pokemon.types.first : null;
     final headerColor = primaryType != null
@@ -223,7 +223,17 @@ class _PokemonDetailContentState extends ConsumerState<_PokemonDetailContent> {
               ),
               const SliverToBoxAdapter(child: SizedBox(height: 24)),
               SliverToBoxAdapter(
-                child: PokemonWeaknessSection(types: pokemon.types),
+                child: PokemonWeaknessSection(
+                  types: pokemon.types,
+                  labels: TypeEffectivenessLabels(
+                    title: l10n.pokemonDetailTypeEffectiveness,
+                    quadWeak: l10n.pokemonDetailEffectivenessQuadWeak,
+                    doubleWeak: l10n.pokemonDetailEffectivenessDoubleWeak,
+                    halfResist: l10n.pokemonDetailEffectivenessHalfResist,
+                    quarterResist: l10n.pokemonDetailEffectivenessQuarterResist,
+                    immune: l10n.pokemonDetailEffectivenessImmune,
+                  ),
+                ),
               ),
               const SliverToBoxAdapter(child: SizedBox(height: 24)),
               SliverToBoxAdapter(
@@ -232,14 +242,62 @@ class _PokemonDetailContentState extends ConsumerState<_PokemonDetailContent> {
                   evolution: widget.evolution,
                 ),
               ),
+              const SliverToBoxAdapter(child: SizedBox(height: 24)),
               SliverToBoxAdapter(
-                child: _CollapsibleStats(
+                child: PokemonStatsSection(
                   pokemon: pokemon,
-                  expanded: _statsExpanded,
-                  onToggle: () =>
-                      setState(() => _statsExpanded = !_statsExpanded),
+                  accentColor: headerColor,
+                  labels: PokemonStatsLabels(
+                    title: l10n.pokemonDetailStats,
+                    totalLabel: l10n.pokemonStatsTotal,
+                    viewBars: l10n.pokemonStatsViewBars,
+                    viewRadar: l10n.pokemonStatsViewRadar,
+                    levelBase: l10n.pokemonStatsLevelBase,
+                    level50: l10n.pokemonStatsLevel50,
+                    level100: l10n.pokemonStatsLevel100,
+                    assumptionsCaption: l10n.pokemonStatsAssumptions,
+                    hp: l10n.statHp,
+                    attack: l10n.statAttack,
+                    defense: l10n.statDefense,
+                    specialAttack: l10n.statSpecialAttack,
+                    specialDefense: l10n.statSpecialDefense,
+                    speed: l10n.statSpeed,
+                  ),
                 ),
               ),
+              if (pokemon.moves.isNotEmpty) ...[
+                const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                SliverToBoxAdapter(
+                  child: PokemonMovesetSection(
+                    moves: pokemon.moves,
+                    accentColor: headerColor,
+                    labels: PokemonMovesetLabels(
+                      title: l10n.movesetTitle,
+                      allFilter: l10n.movesetFilterAll,
+                      levelFilter: l10n.movesetFilterLevel,
+                      machineFilter: l10n.movesetFilterMachine,
+                      eggFilter: l10n.movesetFilterEgg,
+                      tutorFilter: l10n.movesetFilterTutor,
+                      otherFilter: l10n.movesetFilterOther,
+                      levelBadgePrefix: l10n.movesetBadgeLevelPrefix,
+                      machineBadge: l10n.movesetBadgeMachine,
+                      eggBadge: l10n.movesetBadgeEgg,
+                      tutorBadge: l10n.movesetBadgeTutor,
+                      otherBadge: l10n.movesetBadgeOther,
+                      powerLabel: l10n.movesetStatPower,
+                      accuracyLabel: l10n.movesetStatAccuracy,
+                      ppLabel: l10n.movesetStatPp,
+                      physicalLabel: l10n.movesetDamagePhysical,
+                      specialLabel: l10n.movesetDamageSpecial,
+                      statusLabel: l10n.movesetDamageStatus,
+                      showAllTemplate: l10n
+                          .movesetShowAll(0)
+                          .replaceAll('0', '{count}'),
+                      showLessLabel: l10n.movesetShowLess,
+                    ),
+                  ),
+                ),
+              ],
               const SliverToBoxAdapter(child: SizedBox(height: 32)),
             ],
           ),
@@ -303,6 +361,36 @@ class const _EvolutionSection({
                       root: evolution.root,
                       currentSpeciesId: evolution.currentSpeciesId,
                       embedded: true,
+                      triggerLabels: EvolutionTriggerLabels(
+                        friendship: l10n.evolutionTriggerFriendship,
+                        affection: l10n.evolutionTriggerAffection,
+                        beautyTemplate: l10n.evolutionTriggerBeauty('{value}'),
+                        knowsMoveTemplate: l10n.evolutionTriggerKnowsMove(
+                          '{move}',
+                        ),
+                        knowsMoveTypeTemplate: l10n
+                            .evolutionTriggerKnowsMoveType('{type}'),
+                        tradeForTemplate: l10n.evolutionTriggerTradeFor(
+                          '{species}',
+                        ),
+                        nearLocationTemplate: l10n.evolutionTriggerNearLocation(
+                          '{location}',
+                        ),
+                        rain: l10n.evolutionTriggerRain,
+                        turnUpsideDown: l10n.evolutionTriggerTurnUpsideDown,
+                        female: l10n.evolutionTriggerFemale,
+                        male: l10n.evolutionTriggerMale,
+                        atkGtDef: l10n.evolutionTriggerAtkGtDef,
+                        atkEqDef: l10n.evolutionTriggerAtkEqDef,
+                        atkLtDef: l10n.evolutionTriggerAtkLtDef,
+                        partySpeciesTemplate: l10n.evolutionTriggerPartySpecies(
+                          '{species}',
+                        ),
+                        partyTypeTemplate: l10n.evolutionTriggerPartyType(
+                          '{type}',
+                        ),
+                        atDusk: l10n.evolutionTriggerAtDusk,
+                      ),
                       onNodeTap: (node) {
                         final targetId = node.pokemonId ?? node.speciesId;
                         if (targetId == null || targetId == pokemonId) return;
@@ -318,71 +406,6 @@ class const _EvolutionSection({
                       },
                     ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class const _CollapsibleStats({
-  required final PokemonDetail pokemon,
-  required final bool expanded,
-  required final VoidCallback onToggle,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    const maxStat = 255;
-    final l10n = AppLocalizations.of(context);
-    final total = pokemon.stats.fold<int>(0, (sum, s) => sum + s.baseStat);
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
-      child: DetailSurfaceCard(
-        child: Column(
-          children: [
-            InkWell(
-              onTap: onToggle,
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  children: [
-                    Text(
-                      l10n.pokemonDetailStats,
-                      style: DetailSurfaceCard.titleStyle(context),
-                    ),
-                    const Spacer(),
-                    Text(
-                      '$total',
-                      style: DetailSurfaceCard.titleStyle(context),
-                    ),
-                    const SizedBox(width: 4),
-                    Icon(
-                      expanded
-                          ? Icons.keyboard_arrow_up
-                          : Icons.keyboard_arrow_down,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            if (expanded) ...[
-              const SizedBox(height: 8),
-              ...pokemon.stats.map(
-                (stat) => Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: PokemonStatBar(
-                    label: PokemonDetailFormatters.statLabel(
-                      AppLocalizations.of(context),
-                      stat.name,
-                    ),
-                    value: stat.baseStat,
-                    maxValue: maxStat,
-                  ),
-                ),
-              ),
-            ],
           ],
         ),
       ),

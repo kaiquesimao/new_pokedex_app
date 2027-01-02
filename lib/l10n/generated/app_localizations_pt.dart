@@ -2020,4 +2020,199 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get notificationsReviewBody =>
       'Sua avaliação ajuda mais treinadores a encontrarem o app!';
+
+  @override
+  String get pokemonDetailTypeEffectiveness => 'Efetividade de tipos';
+
+  @override
+  String get pokemonDetailEffectivenessQuadWeak => 'Muito fraco';
+
+  @override
+  String get pokemonDetailEffectivenessDoubleWeak => 'Fraco';
+
+  @override
+  String get pokemonDetailEffectivenessHalfResist => 'Resistente';
+
+  @override
+  String get pokemonDetailEffectivenessQuarterResist => 'Muito resistente';
+
+  @override
+  String get pokemonDetailEffectivenessImmune => 'Imune';
+
+  @override
+  String get pokemonStatsTotal => 'Total';
+
+  @override
+  String get pokemonStatsViewBars => 'Barras';
+
+  @override
+  String get pokemonStatsViewRadar => 'Radar';
+
+  @override
+  String get pokemonStatsLevelBase => 'Base';
+
+  @override
+  String get pokemonStatsLevel50 => 'Nív. 50';
+
+  @override
+  String get pokemonStatsLevel100 => 'Nív. 100';
+
+  @override
+  String get pokemonStatsAssumptions =>
+      'Mín.: 0 IV, 0 EV · Máx.: 31 IV, 252 EV · Natureza neutra';
+
+  @override
+  String get evolutionTriggerFriendship => 'Amizade';
+
+  @override
+  String get evolutionTriggerAffection => 'Afeto';
+
+  @override
+  String evolutionTriggerBeauty(Object value) {
+    return 'Beleza $value+';
+  }
+
+  @override
+  String evolutionTriggerKnowsMove(Object move) {
+    return 'Sabe $move';
+  }
+
+  @override
+  String evolutionTriggerKnowsMoveType(Object type) {
+    return 'Sabe golpe $type';
+  }
+
+  @override
+  String evolutionTriggerTradeFor(Object species) {
+    return 'Trocar por $species';
+  }
+
+  @override
+  String evolutionTriggerNearLocation(Object location) {
+    return 'Perto de $location';
+  }
+
+  @override
+  String get evolutionTriggerRain => 'Chuva';
+
+  @override
+  String get evolutionTriggerTurnUpsideDown =>
+      'Vire o aparelho de cabeça para baixo';
+
+  @override
+  String get evolutionTriggerFemale => 'Fêmea';
+
+  @override
+  String get evolutionTriggerMale => 'Macho';
+
+  @override
+  String get evolutionTriggerAtkGtDef => 'Atq > Def';
+
+  @override
+  String get evolutionTriggerAtkEqDef => 'Atq = Def';
+
+  @override
+  String get evolutionTriggerAtkLtDef => 'Atq < Def';
+
+  @override
+  String evolutionTriggerPartySpecies(Object species) {
+    return 'Com $species na equipe';
+  }
+
+  @override
+  String evolutionTriggerPartyType(Object type) {
+    return 'Com tipo $type na equipe';
+  }
+
+  @override
+  String get evolutionTriggerAtDusk => 'Ao entardecer';
+
+  @override
+  String get movesetTitle => 'Golpes';
+
+  @override
+  String get movesetFilterAll => 'Todos';
+
+  @override
+  String get movesetFilterLevel => 'Nível';
+
+  @override
+  String get movesetFilterMachine => 'TM/HM';
+
+  @override
+  String get movesetFilterEgg => 'Ovo';
+
+  @override
+  String get movesetFilterTutor => 'Tutor';
+
+  @override
+  String get movesetFilterOther => 'Outro';
+
+  @override
+  String get movesetBadgeLevelPrefix => 'Nv.';
+
+  @override
+  String get movesetBadgeMachine => 'TM';
+
+  @override
+  String get movesetBadgeEgg => 'Ovo';
+
+  @override
+  String get movesetBadgeTutor => 'Tutor';
+
+  @override
+  String get movesetBadgeOther => 'Outro';
+
+  @override
+  String get movesetStatPower => 'Pod';
+
+  @override
+  String get movesetStatAccuracy => 'Prec';
+
+  @override
+  String get movesetStatPp => 'PP';
+
+  @override
+  String get movesetDamagePhysical => 'Físico';
+
+  @override
+  String get movesetDamageSpecial => 'Especial';
+
+  @override
+  String get movesetDamageStatus => 'Status';
+
+  @override
+  String movesetShowAll(int count) {
+    return 'Ver todos os $count golpes';
+  }
+
+  @override
+  String get movesetShowLess => 'Ver menos';
+
+  @override
+  String get abilityEffectTitle => 'Efeito';
+
+  @override
+  String get abilityHiddenBadge => 'Oculta';
+
+  @override
+  String abilityPokemonCount(int count) {
+    return '$count Pokémon';
+  }
+
+  @override
+  String get abilityLoadMore => 'Carregar mais';
+
+  @override
+  String get abilityEmptyPokemonList =>
+      'Nenhum Pokémon encontrado para esta habilidade.';
+
+  @override
+  String get abilityShowMore => 'Mostrar mais';
+
+  @override
+  String get abilityShowLess => 'Mostrar menos';
+
+  @override
+  String get errorLoadMove => 'Não foi possível carregar os detalhes do golpe.';
 }

@@ -1,0 +1,4 @@
+• Full moveset on Pokémon detail pages with learn-method filters (Level, TM/HM, Egg, Tutor), power, accuracy, PP, and category
+• Complete type effectiveness matrix (4×, 2×, 0.5×, 0.25×, and 0×) and a stat radar chart with min/max values at Lv. 50 and Lv. 100
+• Expanded evolution triggers covering friendship, affection, known moves, special trades, weather, gender, and more
+• Tap any ability on a Pokémon page to browse every Pokémon that can have it

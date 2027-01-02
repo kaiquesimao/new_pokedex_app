@@ -221,7 +221,17 @@ class PokemonRepositoryImpl implements PokemonRepository {
     );
 
     if (cachedResponse != null) {
-      cachedResponse = await _enrichWithFormMetadata(cachedResponse);
+      if (cachedResponse.moves.isEmpty) {
+        try {
+          final refreshed = await _remote.fetchPokemon(id);
+          cachedResponse = refreshed;
+          await _local.savePokemonResponse(refreshed);
+        } catch (error) {
+          if (!_isRecoverableRemoteError(error)) rethrow;
+          if (isNetworkError(error)) _markOfflineFallback();
+        }
+      }
+      cachedResponse = await _enrichWithFormMetadata(cachedResponse!);
       PokemonSpeciesResponse? species;
       try {
         final speciesId = await _resolveSpeciesId(
@@ -882,6 +892,7 @@ class PokemonRepositoryImpl implements PokemonRepository {
       category: detail.category,
       flavorTextEntries: detail.flavorTextEntries,
       generaEntries: detail.generaEntries,
+      moves: detail.moves,
     );
   }
 
@@ -937,6 +948,7 @@ class PokemonRepositoryImpl implements PokemonRepository {
       category: detail.category,
       flavorTextEntries: detail.flavorTextEntries,
       generaEntries: detail.generaEntries,
+      moves: detail.moves,
     );
   }
 
@@ -974,6 +986,7 @@ class PokemonRepositoryImpl implements PokemonRepository {
       category: resolved.text,
       flavorTextEntries: detail.flavorTextEntries,
       generaEntries: detail.generaEntries,
+      moves: detail.moves,
     );
   }
 
@@ -997,9 +1010,8 @@ class PokemonRepositoryImpl implements PokemonRepository {
     EvolutionChainNode node,
     String pokeApiCode,
   ) async {
-    EvolutionTriggerInfo? enrichedTrigger;
-    final trigger = node.trigger;
-    if (trigger != null) {
+    final enrichedTriggers = <EvolutionTriggerInfo>[];
+    for (final trigger in node.effectiveTriggers) {
       String? itemDisplayName;
       String? heldItemDisplayName;
       if (trigger.itemSlug != null && trigger.itemSlug!.isNotEmpty) {
@@ -1014,20 +1026,19 @@ class PokemonRepositoryImpl implements PokemonRepository {
           pokeApiCode,
         );
       }
-      enrichedTrigger = EvolutionTriggerInfo(
-        minLevel: trigger.minLevel,
-        trigger: trigger.trigger,
-        itemSlug: trigger.itemSlug,
-        itemDisplayName:
-            itemDisplayName ??
-            (trigger.itemSlug != null ? _capitalize(trigger.itemSlug!) : null),
-        timeOfDay: trigger.timeOfDay,
-        heldItemSlug: trigger.heldItemSlug,
-        heldItemDisplayName:
-            heldItemDisplayName ??
-            (trigger.heldItemSlug != null
-                ? _capitalize(trigger.heldItemSlug!)
-                : null),
+      enrichedTriggers.add(
+        trigger.copyWith(
+          itemDisplayName:
+              itemDisplayName ??
+              (trigger.itemSlug != null
+                  ? EvolutionTriggerInfo.formatSlug(trigger.itemSlug!)
+                  : null),
+          heldItemDisplayName:
+              heldItemDisplayName ??
+              (trigger.heldItemSlug != null
+                  ? EvolutionTriggerInfo.formatSlug(trigger.heldItemSlug!)
+                  : null),
+        ),
       );
     }
 
@@ -1037,14 +1048,9 @@ class PokemonRepositoryImpl implements PokemonRepository {
       ),
     );
 
-    return EvolutionChainNode(
-      speciesId: node.speciesId,
-      speciesName: node.speciesName,
-      localizedDisplayName: node.localizedDisplayName,
-      pokemonId: node.pokemonId,
-      spriteUrl: node.spriteUrl,
-      types: node.types,
-      trigger: enrichedTrigger ?? trigger,
+    return node.copyWith(
+      trigger: enrichedTriggers.isEmpty ? null : enrichedTriggers.first,
+      triggers: enrichedTriggers,
       evolvesTo: enrichedChildren,
     );
   }
@@ -1103,6 +1109,7 @@ class PokemonRepositoryImpl implements PokemonRepository {
       spriteUrl: summary?.spriteUrl,
       types: summary?.types ?? node.types,
       trigger: node.trigger,
+      triggers: node.triggers,
       evolvesTo: node.evolvesTo
           .map(
             (child) => _applySprites(

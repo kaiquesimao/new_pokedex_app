@@ -67,6 +67,7 @@ class PokemonMapper {
       eggGroups: species?.eggGroups ?? const [],
       flavorTextEntries: species?.flavorTextEntries ?? const [],
       generaEntries: species?.genera ?? const [],
+      moves: response.moves,
     );
   }
 }

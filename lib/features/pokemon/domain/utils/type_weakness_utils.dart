@@ -67,6 +67,12 @@ const Map<PokemonType, Set<PokemonType>> kTypeWeaknesses = {
   PokemonType.fairy: {PokemonType.poison, PokemonType.steel},
 };
 
+/// Returns the union of single-type weaknesses for [types].
+///
+/// NOTE: Preserves legacy union-without-canceling behavior for compatibility
+/// with existing tests (e.g. `type_weakness_utils_test.dart` expects `ground`
+/// for `[grass, poison]`). For true stacked Gen 6+ defensive multipliers, use
+/// `typeEffectivenessFor` in `type_effectiveness_utils.dart`.
 Set<PokemonType> weaknessesForTypes(List<PokemonType> types) {
   final result = <PokemonType>{};
   for (final type in types) {

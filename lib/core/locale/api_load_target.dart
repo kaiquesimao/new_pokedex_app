@@ -10,6 +10,7 @@ enum ApiLoadTarget {
   ability,
   eggGroup,
   item,
+  move,
   evolutionChain,
   species,
   form,

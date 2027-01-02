@@ -1,4 +1,5 @@
 import 'package:pokedex_app/core/constants/pokemon_types.dart';
+import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_move.dart';
 
 class const PokemonSummary({
   required final int id,
@@ -38,6 +39,7 @@ class const PokemonDetail({
   final String? category,
   final List<dynamic> flavorTextEntries = const [],
   final List<dynamic> generaEntries = const [],
+  final List<PokemonMoveEntry> moves = const [],
 }) {
   String get displayName =>
       name.isEmpty ? '' : name[0].toUpperCase() + name.substring(1);

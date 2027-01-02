@@ -132,10 +132,20 @@ class const _EvolutionTypeBadge({required final PokemonType type})
   }
 }
 
-class const EvolutionChainConnector({super.key, final String? label})
-    extends StatelessWidget {
+class const EvolutionChainConnector({
+  super.key,
+  final String? label,
+  final List<String> labels = const [],
+}) extends StatelessWidget {
+  String get _effectiveLabel {
+    final nonEmpty = labels.where((e) => e.isNotEmpty).toList();
+    if (nonEmpty.isNotEmpty) return nonEmpty.join(' / ');
+    return label ?? '';
+  }
+
   @override
   Widget build(BuildContext context) {
+    final text = _effectiveLabel;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
@@ -147,13 +157,19 @@ class const EvolutionChainConnector({super.key, final String? label})
             color: AppColorsLight.primary,
             size: 28,
           ),
-          if (label != null && label!.isNotEmpty) ...[
+          if (text.isNotEmpty) ...[
             const SizedBox(width: 8),
-            Text(
-              label!,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColorsLight.primary,
-                fontWeight: FontWeight.w600,
+            Flexible(
+              child: Text(
+                text,
+                textAlign: TextAlign.center,
+                softWrap: true,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: AppColorsLight.primary,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
@@ -169,6 +185,7 @@ class const EvolutionChainTree({
   super.key,
   final ValueChanged<EvolutionChainNode>? onNodeTap,
   final bool embedded = false,
+  final EvolutionTriggerLabels? triggerLabels,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -181,6 +198,7 @@ class const EvolutionChainTree({
   }
 
   Widget _buildNode(BuildContext context, EvolutionChainNode node) {
+    final l10n = AppLocalizations.of(context);
     final children = node.evolvesTo;
     final isFinalStage = children.isEmpty;
 
@@ -195,8 +213,9 @@ class const EvolutionChainTree({
         ),
         if (children.length == 1) ...[
           EvolutionChainConnector(
-            label: children.first.trigger?.displayLabel(
-              AppLocalizations.of(context),
+            labels: children.first.displayTriggerLabels(
+              l10n,
+              labels: triggerLabels,
             ),
           ),
           _buildNode(context, children.first),
@@ -207,25 +226,31 @@ class const EvolutionChainTree({
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: children.map((child) {
+                final childLabel = child.displayTriggerLabel(
+                  l10n,
+                  labels: triggerLabels,
+                );
                 return Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: Column(
                     children: [
-                      if (child.trigger
-                              ?.displayLabel(AppLocalizations.of(context))
-                              .isNotEmpty ??
-                          false)
+                      if (childLabel.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8),
-                          child: Text(
-                            child.trigger!.displayLabel(
-                              AppLocalizations.of(context),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 220),
+                            child: Text(
+                              childLabel,
+                              textAlign: TextAlign.center,
+                              softWrap: true,
+                              maxLines: 4,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    color: AppColorsLight.primary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                             ),
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(
-                                  color: AppColorsLight.primary,
-                                  fontWeight: FontWeight.w600,
-                                ),
                           ),
                         ),
                       _buildNode(context, child),

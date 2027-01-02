@@ -113,6 +113,14 @@ abstract final class AppDeepLinks {
       return null;
     }
 
+    if (segments.length == 2 && segments[0] == 'abilities') {
+      final slug = segments[1];
+      if (_regionSlugPattern.hasMatch(slug)) {
+        return '/abilities/${slug.toLowerCase()}';
+      }
+      return null;
+    }
+
     return null;
   }
 }

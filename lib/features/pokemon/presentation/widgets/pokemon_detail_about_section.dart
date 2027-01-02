@@ -1,6 +1,7 @@
 import 'dart:async' show unawaited;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/locale/app_locale.dart';
 import 'package:pokedex_app/core/locale/app_locale_provider.dart';
@@ -189,9 +190,24 @@ class const PokemonDetailAboutSection({
                 label: l10n.detailAbility,
                 value: abilityValue,
                 wrapValue: true,
+                onTap: primaryAbility == null
+                    ? null
+                    : () => unawaited(
+                        context.push(
+                          '/abilities/${Uri.encodeComponent(primaryAbility.slug.toLowerCase())}',
+                        ),
+                      ),
               ),
             ],
           ),
+          if (pokemon.abilities.length > 1) ...[
+            const SizedBox(height: 12),
+            _AllAbilitiesRow(
+              abilities: pokemon.abilities,
+              targetLang: targetLang,
+              l10n: l10n,
+            ),
+          ],
           const SizedBox(height: 20),
           DetailSurfaceCard(
             child: _GenderBar(
@@ -324,11 +340,22 @@ class const _InfoTile({
   required final String label,
   required final Widget value,
   final bool wrapValue = false,
+  final VoidCallback? onTap,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final titleStyle = DetailSurfaceCard.titleStyle(context);
     final bodyStyle = DetailSurfaceCard.bodyStyle(context);
+
+    final content = wrapValue
+        ? value
+        : DefaultTextStyle(
+            style: bodyStyle ?? Theme.of(context).textTheme.bodyLarge!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            child: value,
+          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -349,18 +376,87 @@ class const _InfoTile({
         ),
         const SizedBox(height: 8),
         DetailSurfaceCard(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          child: wrapValue
-              ? value
-              : DefaultTextStyle(
-                  style: bodyStyle ?? Theme.of(context).textTheme.bodyLarge!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  child: value,
+          padding: EdgeInsets.zero,
+          child: onTap == null
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  child: content,
+                )
+              : InkWell(
+                  onTap: onTap,
+                  borderRadius: BorderRadius.circular(16),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 10,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Flexible(child: content),
+                        const SizedBox(width: 2),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          size: 16,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
         ),
       ],
+    );
+  }
+}
+
+class const _AllAbilitiesRow({
+  required final List<PokemonAbility> abilities,
+  required final String targetLang,
+  required final AppLocalizations l10n,
+}) extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: abilities.map((ability) {
+        final abilityAsync = ref.watch(
+          localizedAbilityProvider((
+            slug: ability.slug,
+            targetLang: targetLang,
+          )),
+        );
+        final resolvedName = abilityAsync.when(
+          data: (resolved) => resolved.text,
+          loading: () => _capitalize(ability.slug.replaceAll('-', ' ')),
+          error: (_, _) => _capitalize(ability.slug.replaceAll('-', ' ')),
+        );
+        final label = ability.isHidden
+            ? '$resolvedName${l10n.abilityHiddenSuffix}'
+            : resolvedName;
+
+        return ActionChip(
+          key: ValueKey('ability_chip_${ability.slug}'),
+          avatar: Icon(
+            ability.isHidden
+                ? Icons.visibility_off_outlined
+                : Icons.bolt_rounded,
+            size: 16,
+            color: theme.colorScheme.primary,
+          ),
+          label: Text(label),
+          onPressed: () => unawaited(
+            context.push(
+              '/abilities/${Uri.encodeComponent(ability.slug.toLowerCase())}',
+            ),
+          ),
+        );
+      }).toList(),
     );
   }
 }

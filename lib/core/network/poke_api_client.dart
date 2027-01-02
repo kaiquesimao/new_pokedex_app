@@ -105,6 +105,15 @@ class PokeApiClient(final Dio _dio) {
     }
   }
 
+  Future<Map<String, dynamic>> getMove(String slug) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>('/move/$slug');
+      return response.data ?? const {};
+    } on DioException catch (e) {
+      mapDioException(e, loadTarget: ApiLoadTarget.move);
+    }
+  }
+
   Future<EvolutionChainResponse> getEvolutionChain(int id) async {
     try {
       final response = await _dio.get<Map<String, dynamic>>(
