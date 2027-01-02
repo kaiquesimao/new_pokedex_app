@@ -1,6 +1,21 @@
 {
   "releases": [
     {
+      "version": "1.10.1",
+      "versionCode": 52,
+      "date": "2027-01-02",
+      "notes": {
+        "pt": [
+          "Listas e detalhes em português exibem um indicador de carregamento discreto em vez de piscar em inglês antes da tradução",
+          "Suporte completo a Z-Moves exclusivos e todos os 33 golpes G-Max com filtros dedicados em Golpes e exibição direta nas fichas"
+        ],
+        "en": [
+          "Portuguese lists and details now show a subtle loading shimmer instead of flashing English before translations appear",
+          "Full support for signature Z-Moves and all 33 G-Max moves with dedicated Moves filters and direct display on Pokémon details"
+        ]
+      }
+    },
+    {
       "version": "1.10.0",
       "versionCode": 51,
       "date": "2027-01-02",

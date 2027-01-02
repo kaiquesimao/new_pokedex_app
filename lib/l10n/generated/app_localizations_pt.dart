@@ -2534,4 +2534,28 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get filterItemAny => 'Qualquer item';
+
+  @override
+  String get movesetFilterZMove => 'Z-Move';
+
+  @override
+  String get movesetFilterGMax => 'G-Max';
+
+  @override
+  String get movesetBadgeZMove => 'Z-Move';
+
+  @override
+  String get movesetBadgeGMax => 'G-Max';
+
+  @override
+  String get movesDexCategoryAll => 'Todos';
+
+  @override
+  String get movesDexCategoryZMoves => 'Z-Moves';
+
+  @override
+  String get movesDexCategoryGMax => 'G-Max';
+
+  @override
+  String get movesDexCategoryMax => 'Max';
 }

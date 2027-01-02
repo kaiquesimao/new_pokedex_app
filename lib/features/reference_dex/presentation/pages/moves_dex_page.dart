@@ -11,6 +11,7 @@ import 'package:pokedex_app/features/reference_dex/presentation/providers/refere
 import 'package:pokedex_app/features/reference_dex/presentation/widgets/reference_dex_quick_chips.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/app_floating_header.dart';
+import 'package:pokedex_app/shared/widgets/localized_reference_text.dart';
 import 'package:pokedex_app/shared/widgets/offline_banner.dart';
 
 /// Searchable index page listing Pokémon moves.
@@ -45,10 +46,15 @@ class _MovesDexPageState extends ConsumerState<MovesDexPage> {
   @override
   Widget build(BuildContext context) {
     final copy = widget.labels ?? const ReferenceDexLabels();
+    final l10n = AppLocalizations.of(context);
     final targetLang = ref.watch(appLocaleProvider).pokeApiCode;
+    final cachedTranslationsAsync = ref.watch(
+      cachedTranslationsMapProvider(targetLang),
+    );
+    final waitingForCache =
+        targetLang != 'en' && cachedTranslationsAsync.isLoading;
     final cachedTranslations =
-        ref.watch(cachedTranslationsMapProvider(targetLang)).asData?.value ??
-        const <String, String>{};
+        cachedTranslationsAsync.asData?.value ?? const <String, String>{};
     final listAsync = ref.watch(
       referenceDexListProvider(ReferenceDexCategory.moves),
     );
@@ -57,10 +63,11 @@ class _MovesDexPageState extends ConsumerState<MovesDexPage> {
 
     return AppFloatingHeaderScaffold(
       title: copy.movesTitle,
-      body: listAsync.when(
+      body: waitingForCache
+          ? const Center(child: CircularProgressIndicator())
+          : listAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (error, _) {
-              final l10n = AppLocalizations.of(context);
               return OfflineEmptyState(
                 message: friendlyErrorMessage(l10n, error),
                 isConnectivityFailure: isConnectivityFailure(error),
@@ -88,10 +95,6 @@ class _MovesDexPageState extends ConsumerState<MovesDexPage> {
                     curatedName.toLowerCase().contains(normalized) ||
                     translated.toLowerCase().contains(normalized);
               }).toList();
-
-              final allLabel = targetLang.toLowerCase().startsWith('pt')
-                  ? 'Todos'
-                  : 'All';
 
               return Column(
                 children: [
@@ -128,14 +131,14 @@ class _MovesDexPageState extends ConsumerState<MovesDexPage> {
                       children: [
                         _MoveCategoryChip(
                           chipKey: const Key('moves_dex_filter_all'),
-                          label: allLabel,
+                          label: l10n.movesDexCategoryAll,
                           selected: _selectedCategory == null,
                           onTap: () => setState(() => _selectedCategory = null),
                         ),
                         const SizedBox(width: 8),
                         _MoveCategoryChip(
                           chipKey: const Key('moves_dex_filter_z_move'),
-                          label: 'Z-Moves',
+                          label: l10n.movesDexCategoryZMoves,
                           selected:
                               _selectedCategory == SpecialMoveCategory.zMove,
                           onTap: () => setState(
@@ -145,7 +148,7 @@ class _MovesDexPageState extends ConsumerState<MovesDexPage> {
                         const SizedBox(width: 8),
                         _MoveCategoryChip(
                           chipKey: const Key('moves_dex_filter_g_max'),
-                          label: 'G-Max',
+                          label: l10n.movesDexCategoryGMax,
                           selected:
                               _selectedCategory == SpecialMoveCategory.gMax,
                           onTap: () => setState(
@@ -155,7 +158,7 @@ class _MovesDexPageState extends ConsumerState<MovesDexPage> {
                         const SizedBox(width: 8),
                         _MoveCategoryChip(
                           chipKey: const Key('moves_dex_filter_max_move'),
-                          label: 'Max',
+                          label: l10n.movesDexCategoryMax,
                           selected:
                               _selectedCategory == SpecialMoveCategory.maxMove,
                           onTap: () => setState(
@@ -203,6 +206,7 @@ class _MovesDexPageState extends ConsumerState<MovesDexPage> {
                               return _MoveIndexRow(
                                 item: item,
                                 targetLang: targetLang,
+                                cachedTranslations: cachedTranslations,
                                 onTap: () {
                                   if (widget.onItemTap != null) {
                                     widget.onItemTap!(item.slug);
@@ -254,28 +258,18 @@ class const _MoveCategoryChip({
 class const _MoveIndexRow({
   required final ReferenceListItem item,
   required final String targetLang,
+  required final Map<String, String> cachedTranslations,
   required final VoidCallback onTap,
-}) extends ConsumerWidget {
+}) extends StatelessWidget {
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final curated = curatedSpecialMoveBySlug(item.slug);
     final category = categoryForMoveSlug(item.slug);
-    final displayName = curated != null
-        ? curated.localizedName(targetLang)
-        : (targetLang == 'en'
-              ? item.displayName
-              : (ref
-                        .watch(
-                          referenceLocalizedLabelProvider((
-                            fallbackName: item.displayName,
-                            targetLang: targetLang,
-                          )),
-                        )
-                        .asData
-                        ?.value ??
-                    item.displayName));
+    final textStyle = theme.textTheme.bodyLarge?.copyWith(
+      fontWeight: FontWeight.w600,
+    );
 
     final badgeLabel = switch (category) {
       SpecialMoveCategory.zMove => 'Z-Move',
@@ -316,14 +310,20 @@ class const _MoveIndexRow({
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  displayName,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                child: curated != null
+                    ? Text(
+                        curated.localizedName(targetLang),
+                        style: textStyle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      )
+                    : LocalizedReferenceText(
+                        fallbackName: item.displayName,
+                        targetLang: targetLang,
+                        cachedTranslations: cachedTranslations,
+                        style: textStyle,
+                        shimmerWidth: 140,
+                      ),
               ),
               if (badgeLabel != null) ...[
                 const SizedBox(width: 8),

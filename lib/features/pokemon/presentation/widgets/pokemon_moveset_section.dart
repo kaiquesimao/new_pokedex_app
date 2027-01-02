@@ -16,11 +16,15 @@ class const PokemonMovesetLabels({
   final String machineFilter = 'TM/HM',
   final String eggFilter = 'Egg',
   final String tutorFilter = 'Tutor',
+  final String zMoveFilter = 'Z-Move',
+  final String gMaxFilter = 'G-Max',
   final String otherFilter = 'Other',
   final String levelBadgePrefix = 'Lv.',
   final String machineBadge = 'TM',
   final String eggBadge = 'Egg',
   final String tutorBadge = 'Tutor',
+  final String zMoveBadge = 'Z-Move',
+  final String gMaxBadge = 'G-Max',
   final String otherBadge = 'Other',
   final String powerLabel = 'Pow',
   final String accuracyLabel = 'Acc',
@@ -42,6 +46,8 @@ class const PokemonMovesetLabels({
       MoveLearnMethod.machine => machineFilter,
       MoveLearnMethod.egg => eggFilter,
       MoveLearnMethod.tutor => tutorFilter,
+      MoveLearnMethod.zMove => zMoveFilter,
+      MoveLearnMethod.gMax => gMaxFilter,
       MoveLearnMethod.other => otherFilter,
     };
   }
@@ -55,6 +61,8 @@ class const PokemonMovesetLabels({
       MoveLearnMethod.machine => machineBadge,
       MoveLearnMethod.egg => eggBadge,
       MoveLearnMethod.tutor => tutorBadge,
+      MoveLearnMethod.zMove => zMoveBadge,
+      MoveLearnMethod.gMax => gMaxBadge,
       MoveLearnMethod.other => otherBadge,
     };
   }

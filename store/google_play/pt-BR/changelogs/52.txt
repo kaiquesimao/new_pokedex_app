@@ -1,0 +1,2 @@
+• Listas e detalhes em português exibem um indicador de carregamento discreto em vez de piscar em inglês antes da tradução
+• Suporte completo a Z-Moves exclusivos e todos os 33 golpes G-Max com filtros dedicados em Golpes e exibição direta nas fichas
