@@ -1313,5 +1313,13 @@
   "filterItemTitle": "Item",
   "filterItemSearchHint": "Search item...",
   "filterItemEmpty": "No items found",
-  "filterItemAny": "Any item"
+  "filterItemAny": "Any item",
+  "movesetFilterZMove": "Z-Move",
+  "movesetFilterGMax": "G-Max",
+  "movesetBadgeZMove": "Z-Move",
+  "movesetBadgeGMax": "G-Max",
+  "movesDexCategoryAll": "All",
+  "movesDexCategoryZMoves": "Z-Moves",
+  "movesDexCategoryGMax": "G-Max",
+  "movesDexCategoryMax": "Max"
 }

@@ -28,6 +28,8 @@ void main() {
       expect(MoveLearnMethod.fromApiName('machine'), MoveLearnMethod.machine);
       expect(MoveLearnMethod.fromApiName('egg'), MoveLearnMethod.egg);
       expect(MoveLearnMethod.fromApiName('tutor'), MoveLearnMethod.tutor);
+      expect(MoveLearnMethod.fromApiName('z-move'), MoveLearnMethod.zMove);
+      expect(MoveLearnMethod.fromApiName('g-max'), MoveLearnMethod.gMax);
       expect(MoveLearnMethod.fromApiName('stadium-surfing-pikachu'), MoveLearnMethod.other);
     });
 

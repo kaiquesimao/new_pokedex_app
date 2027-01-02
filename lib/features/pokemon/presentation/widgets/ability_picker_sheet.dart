@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/features/pokemon/domain/utils/pokedex_catalog_filter_engine.dart';
+import 'package:pokedex_app/shared/widgets/localized_reference_text.dart';
 
 /// Optional localized copy for the ability picker modal bottom sheet.
 ///
@@ -22,6 +23,7 @@ Future<void> showAbilityPickerSheet(
   String? selectedAbility,
   AbilityPickerLabels? labels,
   Map<String, String> localizedNames = const {},
+  String? targetLang,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -34,6 +36,7 @@ Future<void> showAbilityPickerSheet(
       onSelected: onSelected,
       labels: labels ?? const AbilityPickerLabels(),
       localizedNames: localizedNames,
+      targetLang: targetLang,
     ),
   );
 }
@@ -44,6 +47,7 @@ class const _AbilityPickerSheet({
   required final AbilityPickerLabels labels,
   final Map<String, String> localizedNames = const {},
   final String? selectedAbility,
+  final String? targetLang,
 }) extends StatefulWidget {
   @override
   State<_AbilityPickerSheet> createState() => _AbilityPickerSheetState();
@@ -168,12 +172,25 @@ class _AbilityPickerSheetState extends State<_AbilityPickerSheet> {
                       itemCount: filtered.length,
                       itemBuilder: (context, index) {
                         final slug = filtered[index];
+                        final formatted =
+                            PokedexCatalogFilterEngine.formatSlugLabel(slug);
+                        final shouldLocalize =
+                            widget.targetLang != null &&
+                            widget.targetLang != 'en';
                         final isSelected =
                             normalizedSelected != null &&
                             normalizedSelected == slug.toLowerCase();
                         return ListTile(
                           key: ValueKey('ability_picker_item_$slug'),
-                          title: Text(_displayNameFor(slug)),
+                          title: shouldLocalize
+                              ? LocalizedReferenceText(
+                                  fallbackName: formatted,
+                                  targetLang: widget.targetLang!,
+                                  cachedTranslations: widget.localizedNames,
+                                  shimmerWidth: 130,
+                                  shimmerHeight: 15,
+                                )
+                              : Text(_displayNameFor(slug)),
                           trailing: isSelected
                               ? Icon(
                                   Icons.check_circle,

@@ -15,9 +15,11 @@ import 'package:pokedex_app/features/pokemon/data/datasources/pokemon_remote_dat
 import 'package:pokedex_app/features/pokemon/data/mappers/evolution_mapper.dart';
 import 'package:pokedex_app/features/pokemon/data/mappers/pokemon_mapper.dart';
 import 'package:pokedex_app/features/pokemon/data/models/pokemon_models.dart';
+import 'package:pokedex_app/features/pokemon/data/special_moves_catalog.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/evolution_chain.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_filters.dart';
+import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_move.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_ref.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_sprite_variant.dart';
 import 'package:pokedex_app/features/pokemon/domain/repositories/pokemon_repository.dart';
@@ -286,7 +288,7 @@ class PokemonRepositoryImpl implements PokemonRepository {
         }
       }
 
-      return detail;
+      return _appendSpecialMoves(detail);
     }
 
     try {
@@ -314,7 +316,7 @@ class PokemonRepositoryImpl implements PokemonRepository {
       );
       await _local.savePokemonResponse(response);
 
-      return detail;
+      return _appendSpecialMoves(detail);
     } catch (error) {
       if (!isNetworkError(error)) rethrow;
       _markOfflineFallback();
@@ -876,6 +878,53 @@ class PokemonRepositoryImpl implements PokemonRepository {
       if (isNetworkError(error)) _markOfflineFallback();
       return null;
     }
+  }
+
+  PokemonDetail _appendSpecialMoves(PokemonDetail detail) {
+    final specials = specialMovesForPokemonId(detail.id);
+    if (specials.isEmpty) return detail;
+
+    final existingKeys = {
+      for (final move in detail.moves) (move.slug, move.learnMethod),
+    };
+    final additions = <PokemonMoveEntry>[];
+    for (final def in specials) {
+      final method = def.category == SpecialMoveCategory.gMax
+          ? MoveLearnMethod.gMax
+          : MoveLearnMethod.zMove;
+      if (existingKeys.add((def.slug, method))) {
+        additions.add(
+          PokemonMoveEntry(
+            slug: def.slug,
+            learnMethod: method,
+          ),
+        );
+      }
+    }
+    if (additions.isEmpty) return detail;
+
+    return PokemonDetail(
+      id: detail.id,
+      name: detail.name,
+      height: detail.height,
+      weight: detail.weight,
+      types: detail.types,
+      stats: detail.stats,
+      abilities: detail.abilities,
+      spriteUrl: detail.spriteUrl,
+      cryUrl: detail.cryUrl,
+      legacyCryUrl: detail.legacyCryUrl,
+      flavorText: detail.flavorText,
+      genderRate: detail.genderRate,
+      captureRate: detail.captureRate,
+      baseHappiness: detail.baseHappiness,
+      hatchCounter: detail.hatchCounter,
+      eggGroups: detail.eggGroups,
+      category: detail.category,
+      flavorTextEntries: detail.flavorTextEntries,
+      generaEntries: detail.generaEntries,
+      moves: [...detail.moves, ...additions],
+    );
   }
 
   Future<PokemonDetail> _enrichDetailAbilities(

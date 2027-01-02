@@ -4616,6 +4616,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Any item'**
   String get filterItemAny;
+
+  /// No description provided for @movesetFilterZMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Z-Move'**
+  String get movesetFilterZMove;
+
+  /// No description provided for @movesetFilterGMax.
+  ///
+  /// In en, this message translates to:
+  /// **'G-Max'**
+  String get movesetFilterGMax;
+
+  /// No description provided for @movesetBadgeZMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Z-Move'**
+  String get movesetBadgeZMove;
+
+  /// No description provided for @movesetBadgeGMax.
+  ///
+  /// In en, this message translates to:
+  /// **'G-Max'**
+  String get movesetBadgeGMax;
+
+  /// No description provided for @movesDexCategoryAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get movesDexCategoryAll;
+
+  /// No description provided for @movesDexCategoryZMoves.
+  ///
+  /// In en, this message translates to:
+  /// **'Z-Moves'**
+  String get movesDexCategoryZMoves;
+
+  /// No description provided for @movesDexCategoryGMax.
+  ///
+  /// In en, this message translates to:
+  /// **'G-Max'**
+  String get movesDexCategoryGMax;
+
+  /// No description provided for @movesDexCategoryMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Max'**
+  String get movesDexCategoryMax;
 }
 
 class _AppLocalizationsDelegate

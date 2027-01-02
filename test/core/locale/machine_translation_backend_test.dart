@@ -62,6 +62,44 @@ void main() {
       expect(result, 'hello');
       expect(called, isFalse);
     });
+
+    test('seedRamCache populates getCachedSync without calling translateFn', () {
+      final backend = InMemoryMachineTranslationBackend(
+        translateFn: (_, _, _) async => throw StateError('must not be called'),
+      );
+
+      expect(
+        backend.getCachedSync(
+          text: 'Thunderbolt',
+          fromLang: 'en',
+          toLang: 'pt-br',
+        ),
+        isNull,
+      );
+
+      backend.seedRamCache(
+        fromLang: 'en',
+        toLang: 'pt-br',
+        entries: const {'Thunderbolt': 'Relâmpago', '': 'Ignored'},
+      );
+
+      expect(
+        backend.getCachedSync(
+          text: 'Thunderbolt',
+          fromLang: 'en',
+          toLang: 'pt-br',
+        ),
+        'Relâmpago',
+      );
+      expect(
+        backend.getCachedSync(
+          text: 'Same',
+          fromLang: 'en',
+          toLang: 'en',
+        ),
+        'Same',
+      );
+    });
   });
 
   group('DriftMachineTranslationBackend', () {
@@ -200,6 +238,37 @@ void main() {
         'Same',
       );
       expect(called, isFalse);
+    });
+
+    test('seedRamCache populates getCachedSync and clearCache empties it', () {
+      final backend = DriftMachineTranslationBackend(
+        db,
+        translateFn: (_, _, _) async => throw StateError('must not be called'),
+      )..seedRamCache(
+        fromLang: 'en',
+        toLang: 'pt-br',
+        entries: const {'Leftovers': 'Restos'},
+      );
+
+      expect(
+        backend.getCachedSync(
+          text: 'Leftovers',
+          fromLang: 'en',
+          toLang: 'pt-br',
+        ),
+        'Restos',
+      );
+
+      backend.clearCache();
+
+      expect(
+        backend.getCachedSync(
+          text: 'Leftovers',
+          fromLang: 'en',
+          toLang: 'pt-br',
+        ),
+        isNull,
+      );
     });
   });
 }

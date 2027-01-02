@@ -2519,4 +2519,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filterItemAny => 'Any item';
+
+  @override
+  String get movesetFilterZMove => 'Z-Move';
+
+  @override
+  String get movesetFilterGMax => 'G-Max';
+
+  @override
+  String get movesetBadgeZMove => 'Z-Move';
+
+  @override
+  String get movesetBadgeGMax => 'G-Max';
+
+  @override
+  String get movesDexCategoryAll => 'All';
+
+  @override
+  String get movesDexCategoryZMoves => 'Z-Moves';
+
+  @override
+  String get movesDexCategoryGMax => 'G-Max';
+
+  @override
+  String get movesDexCategoryMax => 'Max';
 }

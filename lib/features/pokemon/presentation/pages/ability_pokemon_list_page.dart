@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex_app/core/locale/app_locale_provider.dart';
+import 'package:pokedex_app/core/locale/game_text_resolver_provider.dart';
 import 'package:pokedex_app/core/network/network_errors.dart';
 import 'package:pokedex_app/core/utils/image_cache_dimensions.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/ability_detail.dart';
@@ -43,10 +45,27 @@ class const AbilityPokemonListPage({
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final copy = labels ?? const AbilityPokemonListLabels();
+    final targetLang = ref.watch(appLocaleProvider).pokeApiCode;
     final detailAsync = ref.watch(abilityDetailProvider(abilitySlug));
-    final title =
-        detailAsync.asData?.value.displayName ??
-        AbilityDetail.formatSlug(abilitySlug);
+    final formattedFallback = AbilityDetail.formatSlug(abilitySlug);
+    final loadedName = detailAsync.asData?.value.displayName;
+    final String title;
+    if (loadedName != null && loadedName.isNotEmpty) {
+      title = loadedName;
+    } else if (detailAsync.isLoading && targetLang != 'en') {
+      final cached = ref
+          .read(machineTranslationBackendProvider)
+          .getCachedSync(
+            text: formattedFallback,
+            fromLang: 'en',
+            toLang: targetLang,
+          );
+      title = (cached != null && cached.trim().isNotEmpty)
+          ? cached.trim()
+          : AppLocalizations.of(context).referenceDexAbilitiesTitle;
+    } else {
+      title = formattedFallback;
+    }
 
     return AppFloatingHeaderScaffold(
       title: title,

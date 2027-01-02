@@ -1,6 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex_app/core/locale/app_locale_provider.dart';
+import 'package:pokedex_app/core/locale/game_text_resolver_provider.dart';
 import 'package:pokedex_app/core/network/network_errors.dart';
 import 'package:pokedex_app/core/utils/pokemon_formatters.dart';
 import 'package:pokedex_app/features/pokemon/presentation/navigation/open_pokemon_detail.dart';
@@ -25,9 +27,27 @@ class const ItemDetailPage({
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final copy = labels ?? const ReferenceDexLabels();
+    final targetLang = ref.watch(appLocaleProvider).pokeApiCode;
     final detailAsync = ref.watch(referenceItemDetailProvider(itemSlug));
-    final title =
-        detailAsync.asData?.value.name ?? formatReferenceSlug(itemSlug);
+    final formattedFallback = formatReferenceSlug(itemSlug);
+    final loadedName = detailAsync.asData?.value.name;
+    final String title;
+    if (loadedName != null && loadedName.isNotEmpty) {
+      title = loadedName;
+    } else if (detailAsync.isLoading && targetLang != 'en') {
+      final cached = ref
+          .read(machineTranslationBackendProvider)
+          .getCachedSync(
+            text: formattedFallback,
+            fromLang: 'en',
+            toLang: targetLang,
+          );
+      title = (cached != null && cached.trim().isNotEmpty)
+          ? cached.trim()
+          : copy.itemsTitle;
+    } else {
+      title = formattedFallback;
+    }
 
     return AppFloatingHeaderScaffold(
       title: title,

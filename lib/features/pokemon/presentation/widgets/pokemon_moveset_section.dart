@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/locale/app_locale_provider.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_move.dart';
 import 'package:pokedex_app/features/pokemon/presentation/providers/pokemon_moves_provider.dart';
+import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/detail_surface_card.dart';
+import 'package:pokedex_app/shared/widgets/localized_reference_text.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_type_chip.dart';
 
 /// Optional localized strings for [PokemonMovesetSection].
@@ -14,11 +16,15 @@ class const PokemonMovesetLabels({
   final String machineFilter = 'TM/HM',
   final String eggFilter = 'Egg',
   final String tutorFilter = 'Tutor',
+  final String zMoveFilter = 'Z-Move',
+  final String gMaxFilter = 'G-Max',
   final String otherFilter = 'Other',
   final String levelBadgePrefix = 'Lv.',
   final String machineBadge = 'TM',
   final String eggBadge = 'Egg',
   final String tutorBadge = 'Tutor',
+  final String zMoveBadge = 'Z-Move',
+  final String gMaxBadge = 'G-Max',
   final String otherBadge = 'Other',
   final String powerLabel = 'Pow',
   final String accuracyLabel = 'Acc',
@@ -40,6 +46,8 @@ class const PokemonMovesetLabels({
       MoveLearnMethod.machine => machineFilter,
       MoveLearnMethod.egg => eggFilter,
       MoveLearnMethod.tutor => tutorFilter,
+      MoveLearnMethod.zMove => zMoveFilter,
+      MoveLearnMethod.gMax => gMaxFilter,
       MoveLearnMethod.other => otherFilter,
     };
   }
@@ -53,6 +61,8 @@ class const PokemonMovesetLabels({
       MoveLearnMethod.machine => machineBadge,
       MoveLearnMethod.egg => eggBadge,
       MoveLearnMethod.tutor => tutorBadge,
+      MoveLearnMethod.zMove => zMoveBadge,
+      MoveLearnMethod.gMax => gMaxBadge,
       MoveLearnMethod.other => otherBadge,
     };
   }
@@ -529,7 +539,20 @@ class const _MoveRow({
     final summaryAsync = ref.watch(
       moveDetailSummaryProvider((slug: entry.slug, targetLang: targetLang)),
     );
-    final summary = summaryAsync.asData?.value;
+    final cachedSummary = ref
+        .read(moveDetailMemoryCacheProvider)
+        .get((slug: entry.slug, targetLang: targetLang));
+    final summary = summaryAsync.asData?.value ?? cachedSummary;
+    final showLoadingShimmer =
+        targetLang != 'en' &&
+        summaryAsync.isLoading &&
+        (summary == null || summary.name.isEmpty);
+    final translatingLabel = showLoadingShimmer
+        ? Localizations.of<AppLocalizations>(
+            context,
+            AppLocalizations,
+          )?.flavorTextTranslating
+        : null;
     final displayName = summary != null && summary.name.isNotEmpty
         ? summary.name
         : entry.displayName;
@@ -543,14 +566,20 @@ class const _MoveRow({
           Row(
             children: [
               Expanded(
-                child: Text(
-                  displayName,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                child: showLoadingShimmer
+                    ? LocalizedTextShimmerBar(
+                        width: 110,
+                        height: 15,
+                        semanticsLabel: translatingLabel,
+                      )
+                    : Text(
+                        displayName,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
               ),
               const SizedBox(width: 8),
               _LearnBadge(
@@ -568,39 +597,50 @@ class const _MoveRow({
             ],
           ),
           const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (summary?.type != null)
-                SizedBox(
-                  height: 24,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: PokemonTypeChip(type: summary!.type!),
+          if (showLoadingShimmer)
+            const Row(
+              children: [
+                LocalizedTextShimmerBar(width: 48, height: 18, borderRadius: 9),
+                SizedBox(width: 8),
+                LocalizedTextShimmerBar(width: 56, height: 14),
+                SizedBox(width: 8),
+                LocalizedTextShimmerBar(width: 40, height: 12),
+              ],
+            )
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (summary?.type != null)
+                  SizedBox(
+                    height: 24,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: PokemonTypeChip(type: summary!.type!),
+                    ),
                   ),
+                if (damageClass != null)
+                  _DamageClassBadge(
+                    damageClass: damageClass,
+                    label: labels.damageClassLabel(damageClass),
+                  ),
+                _MoveStatPill(
+                  label: labels.powerLabel,
+                  value: summary?.power,
                 ),
-              if (damageClass != null)
-                _DamageClassBadge(
-                  damageClass: damageClass,
-                  label: labels.damageClassLabel(damageClass),
+                _MoveStatPill(
+                  label: labels.accuracyLabel,
+                  value: summary?.accuracy,
                 ),
-              _MoveStatPill(
-                label: labels.powerLabel,
-                value: summary?.power,
-              ),
-              _MoveStatPill(
-                label: labels.accuracyLabel,
-                value: summary?.accuracy,
-              ),
-              _MoveStatPill(
-                label: labels.ppLabel,
-                value: summary?.pp,
-              ),
-            ],
-          ),
+                _MoveStatPill(
+                  label: labels.ppLabel,
+                  value: summary?.pp,
+                ),
+              ],
+            ),
         ],
       ),
     );

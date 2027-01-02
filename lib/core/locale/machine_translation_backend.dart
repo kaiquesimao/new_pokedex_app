@@ -8,6 +8,21 @@ abstract interface class MachineTranslationBackend {
     required String toLang,
   });
 
+  /// Returns a synchronously available in-memory cached translation, or `null`
+  /// when not yet loaded into RAM.
+  String? getCachedSync({
+    required String text,
+    required String fromLang,
+    required String toLang,
+  });
+
+  /// Bulk-seeds the in-memory L1 cache for a language pair (e.g. from Drift).
+  void seedRamCache({
+    required String fromLang,
+    required String toLang,
+    required Map<String, String> entries,
+  });
+
   void clearCache();
 }
 
@@ -44,6 +59,36 @@ class InMemoryMachineTranslationBackend implements MachineTranslationBackend {
   final TranslateFn _translateFn;
   final Map<String, String> _cache = {};
 
+  static String _ramKey(String fromLang, String toLang, String text) {
+    return '$fromLang\x00$toLang\x00$text';
+  }
+
+  @override
+  String? getCachedSync({
+    required String text,
+    required String fromLang,
+    required String toLang,
+  }) {
+    if (text.isEmpty || fromLang == toLang) return text;
+    return _cache[_ramKey(fromLang, toLang, text)];
+  }
+
+  @override
+  void seedRamCache({
+    required String fromLang,
+    required String toLang,
+    required Map<String, String> entries,
+  }) {
+    if (fromLang == toLang) return;
+    for (final entry in entries.entries) {
+      if (entry.key.isEmpty || entry.value.isEmpty) continue;
+      _cache.putIfAbsent(
+        _ramKey(fromLang, toLang, entry.key),
+        () => entry.value,
+      );
+    }
+  }
+
   @override
   Future<String?> translate({
     required String text,
@@ -53,7 +98,7 @@ class InMemoryMachineTranslationBackend implements MachineTranslationBackend {
     if (text.isEmpty) return text;
     if (fromLang == toLang) return text;
 
-    final cacheKey = '$fromLang:$toLang:${text.hashCode}';
+    final cacheKey = _ramKey(fromLang, toLang, text);
     final cached = _cache[cacheKey];
     if (cached != null) return cached;
 
@@ -81,6 +126,32 @@ class DriftMachineTranslationBackend implements MachineTranslationBackend {
 
   static String _ramKey(String fromLang, String toLang, String text) {
     return '$fromLang\x00$toLang\x00$text';
+  }
+
+  @override
+  String? getCachedSync({
+    required String text,
+    required String fromLang,
+    required String toLang,
+  }) {
+    if (text.isEmpty || fromLang == toLang) return text;
+    return _ramCache[_ramKey(fromLang, toLang, text)];
+  }
+
+  @override
+  void seedRamCache({
+    required String fromLang,
+    required String toLang,
+    required Map<String, String> entries,
+  }) {
+    if (fromLang == toLang) return;
+    for (final entry in entries.entries) {
+      if (entry.key.isEmpty || entry.value.isEmpty) continue;
+      _ramCache.putIfAbsent(
+        _ramKey(fromLang, toLang, entry.key),
+        () => entry.value,
+      );
+    }
   }
 
   @override

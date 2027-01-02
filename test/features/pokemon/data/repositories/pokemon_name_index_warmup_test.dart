@@ -355,6 +355,20 @@ class _NoopMachineTranslation implements MachineTranslationBackend {
   }) async => null;
 
   @override
+  String? getCachedSync({
+    required String text,
+    required String fromLang,
+    required String toLang,
+  }) => null;
+
+  @override
+  void seedRamCache({
+    required String fromLang,
+    required String toLang,
+    required Map<String, String> entries,
+  }) {}
+
+  @override
   void clearCache() {}
 }
 

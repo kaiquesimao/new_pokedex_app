@@ -9,6 +9,7 @@ import 'package:pokedex_app/core/locale/api_load_target.dart';
 import 'package:pokedex_app/core/locale/game_text_resolver_provider.dart';
 import 'package:pokedex_app/core/locale/machine_translation_backend.dart';
 import 'package:pokedex_app/core/providers/core_providers.dart';
+import 'package:pokedex_app/features/pokemon/data/special_moves_catalog.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_move.dart';
 import 'package:pokedex_app/features/reference_dex/data/reference_dex_repository.dart';
 import 'package:pokedex_app/features/reference_dex/domain/entities/reference_dex_entities.dart';
@@ -52,7 +53,10 @@ void main() {
       final second = await repo.getList(ReferenceDexCategory.moves);
 
       expect(fetchCount, 1);
-      expect(first.map((e) => e.slug).toList(), ['flamethrower', 'thunderbolt']);
+      final slugs = first.map((e) => e.slug).toSet();
+      expect(slugs, containsAll(['flamethrower', 'thunderbolt']));
+      expect(slugs, containsAll(allGMaxMoves.map((m) => m.slug)));
+      expect(first.length, 2 + allGMaxMoves.length);
       expect(second, first);
     });
 
@@ -96,9 +100,80 @@ void main() {
       });
 
       final result = await repo.getList(ReferenceDexCategory.moves);
-      expect(result, const [
-        ReferenceListItem(slug: 'quick-attack', displayName: 'Quick Attack'),
+      expect(
+        result,
+        contains(
+          const ReferenceListItem(
+            slug: 'quick-attack',
+            displayName: 'Quick Attack',
+          ),
+        ),
+      );
+      expect(
+        result.map((e) => e.slug),
+        containsAll(allGMaxMoves.map((m) => m.slug)),
+      );
+    });
+
+    test('resolves G-Max move detail without network call', () async {
+      var fetchCount = 0;
+      final repo = ReferenceDexRepository(db, (_) async {
+        fetchCount++;
+        throw StateError('Should not fetch G-Max move from network');
+      });
+
+      final en = await repo.getMoveDetail('g-max-wildfire');
+      final pt = await repo.getMoveDetail(
+        'g-max-wildfire',
+        targetLang: 'pt-br',
+      );
+
+      expect(fetchCount, 0);
+      expect(en.name, 'G-Max Wildfire');
+      expect(en.type, PokemonType.fire);
+      expect(en.learnedByPokemon.single.id, 10196);
+      expect(pt.name, 'Incêndio G-Max');
+      expect(pt.learnedByPokemon.single.id, 10196);
+    });
+
+    test('enriches signature Z-Move learnedByPokemon and PT-BR copy', () async {
+      final repo = ReferenceDexRepository(db, (path) async {
+        expect(path, '/move/catastropika');
+        return {
+          'name': 'catastropika',
+          'power': 210,
+          'pp': 1,
+          'priority': 0,
+          'type': {'name': 'electric'},
+          'damage_class': {'name': 'physical'},
+          'names': [
+            {
+              'name': 'Catastropika',
+              'language': {'name': 'en'},
+            },
+          ],
+          'effect_entries': [
+            {
+              'short_effect': 'Pikachu Z-Move.',
+              'effect': 'Pikachu Z-Move from Volt Tackle.',
+              'language': {'name': 'en'},
+            },
+          ],
+          'learned_by_pokemon': const <dynamic>[],
+        };
+      });
+
+      final en = await repo.getMoveDetail('catastropika');
+      expect(en.learnedByPokemon, const [
+        ReferencePokemonRef(id: 25, slug: 'pikachu'),
       ]);
+
+      final pt = await repo.getMoveDetail('catastropika', targetLang: 'pt-br');
+      expect(pt.learnedByPokemon, const [
+        ReferencePokemonRef(id: 25, slug: 'pikachu'),
+      ]);
+      expect(pt.shortEffect, signatureZMoveBySlug('catastropika')!.shortEffectPt);
+      expect(pt.effect, signatureZMoveBySlug('catastropika')!.effectPt);
     });
 
     test('caches move detail and falls back to stale cache when offline', () async {

@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/database/app_database.dart';
@@ -7,6 +10,11 @@ import 'package:pokedex_app/core/providers/core_providers.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_move.dart';
 import 'package:pokedex_app/features/pokemon/presentation/providers/pokemon_moves_provider.dart';
 import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_moveset_section.dart';
+import 'package:pokedex_app/features/profile/domain/entities/profile_settings.dart';
+import 'package:pokedex_app/features/profile/presentation/providers/profile_settings_provider.dart';
+import 'package:pokedex_app/l10n/app_localization_delegates.dart';
+import 'package:pokedex_app/l10n/generated/app_localizations.dart';
+import 'package:pokedex_app/shared/widgets/localized_reference_text.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_type_chip.dart';
 
 import '../../../../helpers/l10n_test_helper.dart';
@@ -473,4 +481,66 @@ void main() {
     expect(yOf('Mega Punch'), lessThan(yOf('Origin Pulse')));
     expect(yOf('Origin Pulse'), lessThan(yOf('Zeta Strike')));
   });
+
+  testWidgets(
+    'shows shimmer instead of flashing English move name while loading in PT-BR',
+    (tester) async {
+      final completer = Completer<MoveDetailSummary?>();
+      final cache = MoveDetailMemoryCache();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            profileSettingsProvider.overrideWithBuild(
+              (ref, notifier) => ProfileSettings(appLanguage: AppLocale.pt.tag),
+            ),
+            moveDetailMemoryCacheProvider.overrideWithValue(cache),
+            moveDetailSummaryProvider((
+              slug: 'thunder-shock',
+              targetLang: 'pt-br',
+            )).overrideWith((ref) => completer.future),
+          ],
+          child: MaterialApp(
+            locale: AppLocale.pt.materialLocale,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: appLocalizationDelegates,
+            home: const Scaffold(
+              body: MediaQuery(
+                data: MediaQueryData(disableAnimations: true),
+                child: SingleChildScrollView(
+                  child: PokemonMovesetSection(
+                    moves: [
+                      PokemonMoveEntry(
+                        slug: 'thunder-shock',
+                        learnMethod: MoveLearnMethod.levelUp,
+                        levelLearnedAt: 1,
+                      ),
+                    ],
+                    initiallyExpanded: true,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Thunder Shock'), findsNothing);
+      expect(find.text('thunder-shock'), findsNothing);
+      expect(find.byType(LocalizedTextShimmerBar), findsWidgets);
+
+      completer.complete(
+        const MoveDetailSummary(
+          slug: 'thunder-shock',
+          name: 'Choque do Trovão',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Choque do Trovão'), findsOneWidget);
+      expect(find.text('Thunder Shock'), findsNothing);
+      expect(find.byType(LocalizedTextShimmerBar), findsNothing);
+    },
+  );
 }

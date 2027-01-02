@@ -7,6 +7,8 @@ enum MoveLearnMethod {
   machine,
   egg,
   tutor,
+  zMove,
+  gMax,
   other;
 
   static MoveLearnMethod fromApiName(String name) {
@@ -15,6 +17,8 @@ enum MoveLearnMethod {
       'machine' => MoveLearnMethod.machine,
       'egg' => MoveLearnMethod.egg,
       'tutor' => MoveLearnMethod.tutor,
+      'z-move' => MoveLearnMethod.zMove,
+      'g-max' => MoveLearnMethod.gMax,
       _ => MoveLearnMethod.other,
     };
   }
@@ -25,6 +29,8 @@ enum MoveLearnMethod {
     MoveLearnMethod.machine => 'machine',
     MoveLearnMethod.egg => 'egg',
     MoveLearnMethod.tutor => 'tutor',
+    MoveLearnMethod.zMove => 'z-move',
+    MoveLearnMethod.gMax => 'g-max',
     MoveLearnMethod.other => 'other',
   };
 }
