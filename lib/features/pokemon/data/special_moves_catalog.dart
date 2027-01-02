@@ -314,9 +314,9 @@ const List<SpecialMoveDefinition> allGMaxMoves = [
     shortEffectEn: 'Fixed 160 power; ignores target’s Ability.',
     shortEffectPt: 'Poder fixo de 160; ignora a Habilidade do alvo.',
     effectEn:
-        'A Grass-type G-Max Move exclusive to Gigantamax Rillaboom with fixed 160 power. Strikes the target while ignoring the effects of its Ability.',
+        'A Grass-type G-Max Move exclusive to Gigantamax Rillaboom with fixed 160 power (category depends on the base move). Strikes the target while ignoring the effects of its Ability.',
     effectPt:
-        'Movimento G-Max do tipo Grama exclusivo de Rillaboom Gigantamax com poder fixo de 160. Atinge o alvo ignorando os efeitos da sua Habilidade.',
+        'Movimento G-Max do tipo Grama exclusivo de Rillaboom Gigantamax com poder fixo de 160 (a categoria depende do golpe base). Atinge o alvo ignorando os efeitos da sua Habilidade.',
     pokemon: [ReferencePokemonRef(id: 10209, slug: 'rillaboom-gmax')],
   ),
   SpecialMoveDefinition(
@@ -330,9 +330,9 @@ const List<SpecialMoveDefinition> allGMaxMoves = [
     shortEffectEn: 'Fixed 160 power; ignores target’s Ability.',
     shortEffectPt: 'Poder fixo de 160; ignora a Habilidade do alvo.',
     effectEn:
-        'A Fire-type G-Max Move exclusive to Gigantamax Cinderace with fixed 160 power. Strikes the target while ignoring the effects of its Ability.',
+        'A Fire-type G-Max Move exclusive to Gigantamax Cinderace with fixed 160 power (category depends on the base move). Strikes the target while ignoring the effects of its Ability.',
     effectPt:
-        'Movimento G-Max do tipo Fogo exclusivo de Cinderace Gigantamax com poder fixo de 160. Atinge o alvo ignorando os efeitos da sua Habilidade.',
+        'Movimento G-Max do tipo Fogo exclusivo de Cinderace Gigantamax com poder fixo de 160 (a categoria depende do golpe base). Atinge o alvo ignorando os efeitos da sua Habilidade.',
     pokemon: [ReferencePokemonRef(id: 10210, slug: 'cinderace-gmax')],
   ),
   SpecialMoveDefinition(
@@ -346,9 +346,9 @@ const List<SpecialMoveDefinition> allGMaxMoves = [
     shortEffectEn: 'Fixed 160 power; ignores target’s Ability.',
     shortEffectPt: 'Poder fixo de 160; ignora a Habilidade do alvo.',
     effectEn:
-        'A Water-type G-Max Move exclusive to Gigantamax Inteleon with fixed 160 power. Strikes the target while ignoring the effects of its Ability.',
+        'A Water-type G-Max Move exclusive to Gigantamax Inteleon with fixed 160 power (category depends on the base move). Strikes the target while ignoring the effects of its Ability.',
     effectPt:
-        'Movimento G-Max do tipo Água exclusivo de Inteleon Gigantamax com poder fixo de 160. Atinge o alvo ignorando os efeitos da sua Habilidade.',
+        'Movimento G-Max do tipo Água exclusivo de Inteleon Gigantamax com poder fixo de 160 (a categoria depende do golpe base). Atinge o alvo ignorando os efeitos da sua Habilidade.',
     pokemon: [ReferencePokemonRef(id: 10211, slug: 'inteleon-gmax')],
   ),
   SpecialMoveDefinition(
@@ -358,12 +358,12 @@ const List<SpecialMoveDefinition> allGMaxMoves = [
     category: SpecialMoveCategory.gMax,
     type: PokemonType.flying,
     damageClass: MoveDamageClass.physical,
-    shortEffectEn: 'Clears screens, terrains, and hazards on foe’s side.',
-    shortEffectPt: 'Remove barreiras, terrenos e armadilhas do oponente.',
+    shortEffectEn: 'Clears terrains, screens, and entry hazards on both sides.',
+    shortEffectPt: 'Remove terrenos, barreiras e armadilhas de ambos os lados.',
     effectEn:
-        'A Flying-type G-Max Move exclusive to Gigantamax Corviknight. Power and category depend on the base move. Removes Reflect, Light Screen, terrains, and entry hazards.',
+        'A Flying-type G-Max Move exclusive to Gigantamax Corviknight. Power and category depend on the base move. Ends terrains, clears screens (Reflect, Light Screen, Aurora Veil, Safeguard, Mist) on the foe’s side, and removes entry hazards on both sides.',
     effectPt:
-        'Movimento G-Max do tipo Voador exclusivo de Corviknight Gigantamax. O poder e a categoria dependem do golpe base. Remove Reflect, Light Screen, terrenos e armadilhas de entrada.',
+        'Movimento G-Max do tipo Voador exclusivo de Corviknight Gigantamax. O poder e a categoria dependem do golpe base. Encerra terrenos, remove barreiras (Reflect, Light Screen, Aurora Veil, Safeguard, Mist) do lado oponente e limpa armadilhas de entrada de ambos os lados.',
     pokemon: [ReferencePokemonRef(id: 10212, slug: 'corviknight-gmax')],
   ),
   SpecialMoveDefinition(
@@ -637,7 +637,6 @@ const List<SpecialMoveDefinition> allSignatureZMoves = [
       ReferencePokemonRef(id: 10098, slug: 'pikachu-kalos-cap'),
       ReferencePokemonRef(id: 10099, slug: 'pikachu-alola-cap'),
       ReferencePokemonRef(id: 10148, slug: 'pikachu-partner-cap'),
-      ReferencePokemonRef(id: 10160, slug: 'pikachu-world-cap'),
     ],
   ),
   SpecialMoveDefinition(
@@ -728,12 +727,12 @@ const List<SpecialMoveDefinition> allSignatureZMoves = [
     type: PokemonType.dark,
     damageClass: MoveDamageClass.physical,
     power: 180,
-    shortEffectEn: 'Incineroar Z-Move powered up from Darkest Lariat.',
-    shortEffectPt: 'Z-Move exclusivo de Incineroar a partir de Darkest Lariat.',
+    shortEffectEn: 'Incineroar Z-Move; doubles damage if the target used Minimize.',
+    shortEffectPt: 'Z-Move de Incineroar; dobra o dano se o alvo usou Minimize.',
     effectEn:
-        'Incineroar dives onto the target in a ring of flames using Incinium Z from Darkest Lariat. Always hits.',
+        'Incineroar dives onto the target in a ring of flames using Incinium Z from Darkest Lariat. Deals double damage if the target has used Minimize. Always hits.',
     effectPt:
-        'Incineroar mergulha sobre o alvo em um ringue em chamas usando Incinium Z a partir de Darkest Lariat. Nunca erra.',
+        'Incineroar mergulha sobre o alvo em um ringue em chamas usando Incinium Z a partir de Darkest Lariat. Causa o dobro de dano se o alvo tiver usado Minimize. Nunca erra.',
     pokemon: [ReferencePokemonRef(id: 727, slug: 'incineroar')],
   ),
   SpecialMoveDefinition(
@@ -789,6 +788,8 @@ const List<SpecialMoveDefinition> allSignatureZMoves = [
     pokemon: [
       ReferencePokemonRef(id: 778, slug: 'mimikyu-disguised'),
       ReferencePokemonRef(id: 10143, slug: 'mimikyu-busted'),
+      ReferencePokemonRef(id: 10144, slug: 'mimikyu-totem-disguised'),
+      ReferencePokemonRef(id: 10145, slug: 'mimikyu-totem-busted'),
     ],
   ),
   SpecialMoveDefinition(
@@ -806,7 +807,10 @@ const List<SpecialMoveDefinition> allSignatureZMoves = [
         'Kommo-o attacks all opposing Pokémon using Kommonium Z from Clanging Scales, then raises Attack, Defense, Sp. Atk, Sp. Def, and Speed by one stage.',
     effectPt:
         'Kommo-o atinge todos os oponentes usando Kommonium Z a partir de Clanging Scales e aumenta Ataque, Defesa, Atq. Esp., Def. Esp. e Velocidade em um estágio.',
-    pokemon: [ReferencePokemonRef(id: 784, slug: 'kommo-o')],
+    pokemon: [
+      ReferencePokemonRef(id: 784, slug: 'kommo-o'),
+      ReferencePokemonRef(id: 10146, slug: 'kommo-o-totem'),
+    ],
   ),
   SpecialMoveDefinition(
     slug: 'guardian-of-alola',

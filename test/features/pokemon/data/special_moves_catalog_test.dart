@@ -74,7 +74,7 @@ void main() {
             ?.pokemon
             .map((p) => p.id)
             .toSet(),
-        {10094, 10095, 10096, 10097, 10098, 10099, 10148, 10160},
+        {10094, 10095, 10096, 10097, 10098, 10099, 10148},
       );
       expect(
         signatureZMoveBySlug('splintered-stormshards')
@@ -88,7 +88,14 @@ void main() {
             ?.pokemon
             .map((p) => p.id)
             .toSet(),
-        {778, 10143},
+        {778, 10143, 10144, 10145},
+      );
+      expect(
+        signatureZMoveBySlug('clangorous-soulblaze')
+            ?.pokemon
+            .map((p) => p.id)
+            .toSet(),
+        {784, 10146},
       );
       expect(
         signatureZMoveBySlug('guardian-of-alola')
