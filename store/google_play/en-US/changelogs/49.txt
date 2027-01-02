@@ -1,3 +1,4 @@
-• Offline Pokédex download pack in Settings with coverage progress, pause/resume controls, and an optional toggle for full details
-• Dismissible banner on the Pokédex tab to grab the offline pack when it isn't downloaded yet
-• New searchable Moves, Items, and Abilities reference dex accessible right from the top of the Pokédex, with details and linked Pokémon
+• Offline Pokédex pack in Settings with progress controls and a dismissible download banner
+• Moves, Items, and Abilities integrated into "Search by..." with translations and floating headers
+• Reorganized filters with Category promoted, localized egg groups, and a distinct Sort control
+• Detail page adds a Lv. 1–100 slider, move search, form arrows with live stats, persistent cache, and reminder prompts

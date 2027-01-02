@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/analytics/app_analytics.dart';
 import 'package:pokedex_app/core/constants/pokemon_types.dart';
+import 'package:pokedex_app/core/locale/app_locale_provider.dart';
 import 'package:pokedex_app/core/locale/pokemon_filters_l10n.dart';
 import 'package:pokedex_app/core/locale/pokemon_type_l10n.dart';
 import 'package:pokedex_app/core/theme/app_colors.dart';
@@ -11,53 +12,16 @@ import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_special_cat
 import 'package:pokedex_app/features/pokemon/domain/utils/pokedex_catalog_filter_engine.dart';
 import 'package:pokedex_app/features/pokemon/presentation/providers/pokemon_filters_provider.dart';
 import 'package:pokedex_app/features/pokemon/presentation/widgets/ability_picker_sheet.dart';
+import 'package:pokedex_app/features/reference_dex/presentation/providers/reference_dex_providers.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/all_types_chip.dart';
 import 'package:pokedex_app/shared/widgets/bottom_sheet_header.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_type_chip.dart';
 import 'package:pokedex_app/shared/widgets/sort_option_chip.dart';
 
-/// Temporary locale-aware label for PokéAPI egg-group slugs.
-/// The Coordinator can unify this into `pokemon_filters_l10n.dart`.
+/// Localized label for PokéAPI egg-group slugs backed by [AppLocalizations].
 String eggGroupDisplayLabel(BuildContext context, String slug) {
-  final isPt = Localizations.localeOf(context).languageCode == 'pt';
-  final key = slug.trim().toLowerCase();
-  const ptLabels = <String, String>{
-    'monster': 'Monstro',
-    'plant': 'Planta',
-    'dragon': 'Dragão',
-    'water1': 'Água 1',
-    'water2': 'Água 2',
-    'water3': 'Água 3',
-    'bug': 'Inseto',
-    'flying': 'Voador',
-    'ground': 'Terrestre',
-    'fairy': 'Fada',
-    'no-eggs': 'Não descoberto',
-    'humanshape': 'Humanoide',
-    'mineral': 'Mineral',
-    'indeterminate': 'Amorfo',
-    'ditto': 'Ditto',
-  };
-  const enLabels = <String, String>{
-    'monster': 'Monster',
-    'plant': 'Grass',
-    'dragon': 'Dragon',
-    'water1': 'Water 1',
-    'water2': 'Water 2',
-    'water3': 'Water 3',
-    'bug': 'Bug',
-    'flying': 'Flying',
-    'ground': 'Field',
-    'fairy': 'Fairy',
-    'no-eggs': 'Undiscovered',
-    'humanshape': 'Human-Like',
-    'mineral': 'Mineral',
-    'indeterminate': 'Amorphous',
-    'ditto': 'Ditto',
-  };
-  final map = isPt ? ptLabels : enLabels;
-  return map[key] ?? PokedexCatalogFilterEngine.formatSlugLabel(slug);
+  return localizeEggGroupSlug(slug, AppLocalizations.of(context));
 }
 
 Future<void> showPokemonTypeSheet(BuildContext context) {
@@ -208,6 +172,10 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final eggGroups = catalogIndex?.eggGroups ?? const <String>[];
     final abilities = catalogIndex?.abilities ?? const <String>[];
+    final targetLang = ref.watch(appLocaleProvider).pokeApiCode;
+    final cachedAbilityNames =
+        ref.watch(cachedTranslationsMapProvider(targetLang)).asData?.value ??
+        const <String, String>{};
 
     return DraggableScrollableSheet(
       expand: false,
@@ -238,9 +206,11 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
                   leading: const Icon(Icons.bolt_rounded),
                   title: Text(
                     filters.abilitySlug != null
-                        ? PokedexCatalogFilterEngine.formatSlugLabel(
-                            filters.abilitySlug!,
-                          )
+                        ? (cachedAbilityNames[PokedexCatalogFilterEngine
+                                  .formatSlugLabel(filters.abilitySlug!)] ??
+                              PokedexCatalogFilterEngine.formatSlugLabel(
+                                filters.abilitySlug!,
+                              ))
                         : l10n.filterAbilityAny,
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
@@ -248,6 +218,7 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
                     context,
                     abilities: abilities,
                     selectedAbility: filters.abilitySlug,
+                    localizedNames: cachedAbilityNames,
                     labels: AbilityPickerLabels(
                       title: l10n.filterAbilityTitle,
                       searchHint: l10n.filterAbilitySearchHint,

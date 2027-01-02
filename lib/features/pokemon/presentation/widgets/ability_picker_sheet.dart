@@ -21,6 +21,7 @@ Future<void> showAbilityPickerSheet(
   required ValueChanged<String?> onSelected,
   String? selectedAbility,
   AbilityPickerLabels? labels,
+  Map<String, String> localizedNames = const {},
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -32,6 +33,7 @@ Future<void> showAbilityPickerSheet(
       selectedAbility: selectedAbility,
       onSelected: onSelected,
       labels: labels ?? const AbilityPickerLabels(),
+      localizedNames: localizedNames,
     ),
   );
 }
@@ -40,6 +42,7 @@ class const _AbilityPickerSheet({
   required final List<String> abilities,
   required final ValueChanged<String?> onSelected,
   required final AbilityPickerLabels labels,
+  final Map<String, String> localizedNames = const {},
   final String? selectedAbility,
 }) extends StatefulWidget {
   @override
@@ -56,6 +59,11 @@ class _AbilityPickerSheetState extends State<_AbilityPickerSheet> {
     super.dispose();
   }
 
+  String _displayNameFor(String slug) {
+    final formatted = PokedexCatalogFilterEngine.formatSlugLabel(slug);
+    return widget.localizedNames[formatted] ?? formatted;
+  }
+
   List<String> get _filteredAbilities {
     final normalizedQuery = _query.trim().toLowerCase();
     if (normalizedQuery.isEmpty) {
@@ -68,8 +76,10 @@ class _AbilityPickerSheetState extends State<_AbilityPickerSheet> {
           final formatted = PokedexCatalogFilterEngine.formatSlugLabel(
             slug,
           ).toLowerCase();
+          final localized = _displayNameFor(slug).toLowerCase();
           return lowerSlug.contains(normalizedQuery) ||
-              formatted.contains(normalizedQuery);
+              formatted.contains(normalizedQuery) ||
+              localized.contains(normalizedQuery);
         })
         .toList(growable: false);
   }
@@ -163,9 +173,7 @@ class _AbilityPickerSheetState extends State<_AbilityPickerSheet> {
                             normalizedSelected == slug.toLowerCase();
                         return ListTile(
                           key: ValueKey('ability_picker_item_$slug'),
-                          title: Text(
-                            PokedexCatalogFilterEngine.formatSlugLabel(slug),
-                          ),
+                          title: Text(_displayNameFor(slug)),
                           trailing: isSelected
                               ? Icon(
                                   Icons.check_circle,

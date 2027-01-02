@@ -80,6 +80,29 @@ extension GenerationL10n on AppLocalizations {
   }
 }
 
+/// Localizes a PokéAPI egg group slug using [AppLocalizations].
+String localizeEggGroupSlug(String slug, AppLocalizations l10n) {
+  final normalized = slug.trim().toLowerCase();
+  return switch (normalized) {
+    'monster' => l10n.eggGroupMonster,
+    'water1' => l10n.eggGroupWater1,
+    'bug' => l10n.eggGroupBug,
+    'flying' => l10n.eggGroupFlying,
+    'ground' => l10n.eggGroupGround,
+    'fairy' => l10n.eggGroupFairy,
+    'plant' => l10n.eggGroupPlant,
+    'humanshape' => l10n.eggGroupHumanshape,
+    'water3' => l10n.eggGroupWater3,
+    'mineral' => l10n.eggGroupMineral,
+    'indeterminate' => l10n.eggGroupIndeterminate,
+    'water2' => l10n.eggGroupWater2,
+    'ditto' => l10n.eggGroupDitto,
+    'dragon' => l10n.eggGroupDragon,
+    'no-eggs' => l10n.eggGroupNoEggs,
+    _ => _formatUnknownSlug(normalized),
+  };
+}
+
 /// Localizes a PokéAPI egg group slug in PT-BR or EN.
 String localizeEggGroupLabel(String slug, {required String localeCode}) {
   final normalized = slug.trim().toLowerCase();
@@ -100,11 +123,13 @@ String localizeEggGroupLabel(String slug, {required String localeCode}) {
     'water2' => isPt ? 'Água 2' : 'Water 2',
     'ditto' => 'Ditto',
     'dragon' => isPt ? 'Dragão' : 'Dragon',
-    'no-eggs' => isPt ? 'Sem Ovos' : 'No Eggs Discovered',
+    'no-eggs' => isPt ? 'Sem ovo' : 'No Eggs Discovered',
     _ => null,
   };
-  if (localized != null) return localized;
+  return localized ?? _formatUnknownSlug(normalized);
+}
 
+String _formatUnknownSlug(String normalized) {
   final words = normalized
       .split(RegExp(r'[-_\s]+'))
       .where((part) => part.isNotEmpty)

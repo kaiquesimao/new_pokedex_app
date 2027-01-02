@@ -3,6 +3,7 @@ import 'dart:async' show unawaited;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex_app/core/locale/app_locale_provider.dart';
 import 'package:pokedex_app/core/network/network_errors.dart';
 import 'package:pokedex_app/features/reference_dex/domain/entities/reference_dex_entities.dart';
 import 'package:pokedex_app/features/reference_dex/presentation/providers/reference_dex_providers.dart';
@@ -42,6 +43,10 @@ class _AbilitiesDexPageState extends ConsumerState<AbilitiesDexPage> {
   @override
   Widget build(BuildContext context) {
     final copy = widget.labels ?? const ReferenceDexLabels();
+    final targetLang = ref.watch(appLocaleProvider).pokeApiCode;
+    final cachedTranslations =
+        ref.watch(cachedTranslationsMapProvider(targetLang)).asData?.value ??
+        const <String, String>{};
     final listAsync = ref.watch(
       referenceDexListProvider(ReferenceDexCategory.abilities),
     );
@@ -68,11 +73,15 @@ class _AbilitiesDexPageState extends ConsumerState<AbilitiesDexPage> {
                   ? items
                   : items
                         .where(
-                          (item) =>
-                              item.displayName.toLowerCase().contains(
-                                normalized,
-                              ) ||
-                              item.slug.toLowerCase().contains(normalized),
+                          (item) {
+                            final translated =
+                                cachedTranslations[item.displayName] ?? '';
+                            return item.displayName.toLowerCase().contains(
+                                  normalized,
+                                ) ||
+                                item.slug.toLowerCase().contains(normalized) ||
+                                translated.toLowerCase().contains(normalized);
+                          },
                         )
                         .toList();
 
@@ -140,6 +149,7 @@ class _AbilitiesDexPageState extends ConsumerState<AbilitiesDexPage> {
                               final item = filtered[index];
                               return _AbilityIndexRow(
                                 item: item,
+                                targetLang: targetLang,
                                 onTap: () {
                                   if (widget.onItemTap != null) {
                                     widget.onItemTap!(item.slug);
@@ -165,12 +175,25 @@ class _AbilitiesDexPageState extends ConsumerState<AbilitiesDexPage> {
 
 class const _AbilityIndexRow({
   required final ReferenceListItem item,
+  required final String targetLang,
   required final VoidCallback onTap,
-}) extends StatelessWidget {
+}) extends ConsumerWidget {
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final displayName = targetLang == 'en'
+        ? item.displayName
+        : (ref
+                  .watch(
+                    referenceLocalizedLabelProvider((
+                      fallbackName: item.displayName,
+                      targetLang: targetLang,
+                    )),
+                  )
+                  .asData
+                  ?.value ??
+              item.displayName);
 
     return Material(
       color: colors.surface,
@@ -205,7 +228,7 @@ class const _AbilityIndexRow({
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  item.displayName,
+                  displayName,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),

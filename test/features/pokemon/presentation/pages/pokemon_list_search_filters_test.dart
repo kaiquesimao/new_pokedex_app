@@ -320,7 +320,7 @@ void main() {
       // Egg group chips are localized in PT inside Advanced Filters.
       expect(find.text('Monstro'), findsOneWidget);
       expect(find.text('Planta'), findsOneWidget);
-      expect(find.text('Não descoberto'), findsOneWidget);
+      expect(find.text('Sem ovo'), findsOneWidget);
       expect(find.text('Amorfo'), findsOneWidget);
       expect(find.text('Água 1'), findsOneWidget);
     },
@@ -357,7 +357,7 @@ void main() {
       initialFilters: const PokemonListFilters(eggGroup: 'no-eggs'),
     );
 
-    expect(find.text('Não descoberto'), findsOneWidget);
+    expect(find.text('Sem ovo'), findsOneWidget);
   });
 
   testWidgets('eggGroupDisplayLabel maps all 15 groups in PT and EN', (
@@ -372,9 +372,9 @@ void main() {
       'water3': 'Água 3',
       'bug': 'Inseto',
       'flying': 'Voador',
-      'ground': 'Terrestre',
+      'ground': 'Campo',
       'fairy': 'Fada',
-      'no-eggs': 'Não descoberto',
+      'no-eggs': 'Sem ovo',
       'humanshape': 'Humanoide',
       'mineral': 'Mineral',
       'indeterminate': 'Amorfo',
@@ -392,7 +392,7 @@ void main() {
       'flying': 'Flying',
       'ground': 'Field',
       'fairy': 'Fairy',
-      'no-eggs': 'Undiscovered',
+      'no-eggs': 'No Eggs Discovered',
       'humanshape': 'Human-Like',
       'mineral': 'Mineral',
       'indeterminate': 'Amorphous',

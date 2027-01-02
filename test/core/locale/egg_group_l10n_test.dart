@@ -17,7 +17,7 @@ void main() {
     'water2': (en: 'Water 2', pt: 'Água 2'),
     'ditto': (en: 'Ditto', pt: 'Ditto'),
     'dragon': (en: 'Dragon', pt: 'Dragão'),
-    'no-eggs': (en: 'No Eggs Discovered', pt: 'Sem Ovos'),
+    'no-eggs': (en: 'No Eggs Discovered', pt: 'Sem ovo'),
   };
 
   test('localizes all 15 egg groups in EN and PT-BR', () {

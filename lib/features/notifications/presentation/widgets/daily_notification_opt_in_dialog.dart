@@ -52,16 +52,16 @@ Future<bool> maybePromptNotificationPermission(
     context: context,
     builder: (dialogContext) => AlertDialog(
       icon: const Icon(Icons.notifications_active_outlined),
-      title: Text(l10n.notificationsDailyOptInTitle),
-      content: Text(l10n.notificationsDailyOptInBody),
+      title: Text(l10n.notificationsOptInTitle),
+      content: Text(l10n.notificationsOptInBody),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(false),
-          child: Text(l10n.notificationsDailyOptInLater),
+          child: Text(l10n.notificationsOptInLater),
         ),
         FilledButton(
           onPressed: () => Navigator.of(dialogContext).pop(true),
-          child: Text(l10n.notificationsDailyOptInEnable),
+          child: Text(l10n.notificationsOptInEnable),
         ),
       ],
     ),

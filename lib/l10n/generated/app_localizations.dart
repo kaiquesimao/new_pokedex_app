@@ -4340,6 +4340,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show less'**
   String get referenceDexShowLessLabel;
+
+  /// No description provided for @eggGroupMonster.
+  ///
+  /// In en, this message translates to:
+  /// **'Monster'**
+  String get eggGroupMonster;
+
+  /// No description provided for @eggGroupWater1.
+  ///
+  /// In en, this message translates to:
+  /// **'Water 1'**
+  String get eggGroupWater1;
+
+  /// No description provided for @eggGroupBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Bug'**
+  String get eggGroupBug;
+
+  /// No description provided for @eggGroupFlying.
+  ///
+  /// In en, this message translates to:
+  /// **'Flying'**
+  String get eggGroupFlying;
+
+  /// No description provided for @eggGroupGround.
+  ///
+  /// In en, this message translates to:
+  /// **'Field'**
+  String get eggGroupGround;
+
+  /// No description provided for @eggGroupFairy.
+  ///
+  /// In en, this message translates to:
+  /// **'Fairy'**
+  String get eggGroupFairy;
+
+  /// No description provided for @eggGroupPlant.
+  ///
+  /// In en, this message translates to:
+  /// **'Grass'**
+  String get eggGroupPlant;
+
+  /// No description provided for @eggGroupHumanshape.
+  ///
+  /// In en, this message translates to:
+  /// **'Human-Like'**
+  String get eggGroupHumanshape;
+
+  /// No description provided for @eggGroupWater3.
+  ///
+  /// In en, this message translates to:
+  /// **'Water 3'**
+  String get eggGroupWater3;
+
+  /// No description provided for @eggGroupMineral.
+  ///
+  /// In en, this message translates to:
+  /// **'Mineral'**
+  String get eggGroupMineral;
+
+  /// No description provided for @eggGroupIndeterminate.
+  ///
+  /// In en, this message translates to:
+  /// **'Amorphous'**
+  String get eggGroupIndeterminate;
+
+  /// No description provided for @eggGroupWater2.
+  ///
+  /// In en, this message translates to:
+  /// **'Water 2'**
+  String get eggGroupWater2;
+
+  /// No description provided for @eggGroupDitto.
+  ///
+  /// In en, this message translates to:
+  /// **'Ditto'**
+  String get eggGroupDitto;
+
+  /// No description provided for @eggGroupDragon.
+  ///
+  /// In en, this message translates to:
+  /// **'Dragon'**
+  String get eggGroupDragon;
+
+  /// No description provided for @eggGroupNoEggs.
+  ///
+  /// In en, this message translates to:
+  /// **'No Eggs Discovered'**
+  String get eggGroupNoEggs;
+
+  /// No description provided for @pokemonStatsLevelMode.
+  ///
+  /// In en, this message translates to:
+  /// **'By level'**
+  String get pokemonStatsLevelMode;
+
+  /// No description provided for @pokemonStatsLevelPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Lv.'**
+  String get pokemonStatsLevelPrefix;
+
+  /// No description provided for @pokemonStatsAssumptionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculation parameters'**
+  String get pokemonStatsAssumptionsTitle;
+
+  /// No description provided for @pokemonStatsAssumptionsMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Min: 0 IV · 0 EV'**
+  String get pokemonStatsAssumptionsMin;
+
+  /// No description provided for @pokemonStatsAssumptionsMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Max: 31 IV · 252 EV'**
+  String get pokemonStatsAssumptionsMax;
+
+  /// No description provided for @pokemonStatsAssumptionsNature.
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral nature (1.0×)'**
+  String get pokemonStatsAssumptionsNature;
+
+  /// No description provided for @movesetSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search move...'**
+  String get movesetSearchHint;
+
+  /// No description provided for @movesetSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No moves match your search.'**
+  String get movesetSearchEmpty;
+
+  /// No description provided for @movesetSortByLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level · A–Z'**
+  String get movesetSortByLevel;
+
+  /// No description provided for @movesetSortAlpha.
+  ///
+  /// In en, this message translates to:
+  /// **'A–Z'**
+  String get movesetSortAlpha;
+
+  /// No description provided for @detailAbilitiesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Abilities'**
+  String get detailAbilitiesTitle;
+
+  /// No description provided for @searchScopeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by...'**
+  String get searchScopeTitle;
+
+  /// No description provided for @searchScopePokemon.
+  ///
+  /// In en, this message translates to:
+  /// **'Pokémon'**
+  String get searchScopePokemon;
+
+  /// No description provided for @searchScopePokemonSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or Pokédex number'**
+  String get searchScopePokemonSubtitle;
+
+  /// No description provided for @searchScopeMovesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Power, accuracy, type, and learners'**
+  String get searchScopeMovesSubtitle;
+
+  /// No description provided for @searchScopeItemsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Effect, cost, and wild holders'**
+  String get searchScopeItemsSubtitle;
+
+  /// No description provided for @searchScopeAbilitiesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Effect and Pokémon with each ability'**
+  String get searchScopeAbilitiesSubtitle;
+
+  /// No description provided for @filterSortPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort:'**
+  String get filterSortPrefix;
+
+  /// No description provided for @filterCategoryChipLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get filterCategoryChipLabel;
+
+  /// No description provided for @notificationsOptInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications?'**
+  String get notificationsOptInTitle;
+
+  /// No description provided for @notificationsOptInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Get friendly reminders for the daily challenge, featured Pokémon, and app updates. No spam.'**
+  String get notificationsOptInBody;
+
+  /// No description provided for @notificationsOptInEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable notifications'**
+  String get notificationsOptInEnable;
+
+  /// No description provided for @notificationsOptInLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notificationsOptInLater;
 }
 
 class _AppLocalizationsDelegate

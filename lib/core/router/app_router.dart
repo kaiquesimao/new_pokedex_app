@@ -325,8 +325,9 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/abilities',
         parentNavigatorKey: appRootNavigatorKey,
-        builder: (context, _) => AbilitiesDexPage(
+        builder: (context, state) => AbilitiesDexPage(
           labels: _referenceDexLabels(AppLocalizations.of(context)),
+          initialQuery: state.uri.queryParameters['q'] ?? '',
         ),
       ),
 
@@ -356,8 +357,9 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/moves',
         parentNavigatorKey: appRootNavigatorKey,
-        builder: (context, _) => MovesDexPage(
+        builder: (context, state) => MovesDexPage(
           labels: _referenceDexLabels(AppLocalizations.of(context)),
+          initialQuery: state.uri.queryParameters['q'] ?? '',
         ),
       ),
 
@@ -373,8 +375,9 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/items',
         parentNavigatorKey: appRootNavigatorKey,
-        builder: (context, _) => ItemsDexPage(
+        builder: (context, state) => ItemsDexPage(
           labels: _referenceDexLabels(AppLocalizations.of(context)),
+          initialQuery: state.uri.queryParameters['q'] ?? '',
         ),
       ),
 

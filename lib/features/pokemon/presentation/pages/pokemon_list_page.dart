@@ -424,7 +424,7 @@ class const _PokemonListHeader({
                       const SizedBox(width: 8),
                       _FilterPillChip(
                         key: const Key('pokedex_category_filter_chip'),
-                        label: l10n.filterSpecialCategoryTitle,
+                        label: l10n.filterCategoryChipLabel,
                         icon: Icons.stars_rounded,
                         badgeCount: filters.specialCategories.length,
                         onTap: () => showPokemonCategorySheet(context),
@@ -588,8 +588,6 @@ Future<void> _showSearchScopeSheet(
   String currentQuery,
 ) {
   final l10n = AppLocalizations.of(context);
-  final isPt = Localizations.localeOf(context).languageCode == 'pt';
-  final title = isPt ? 'Buscar por...' : 'Search by...';
   final trimmed = currentQuery.trim();
   final queryParam = trimmed.isEmpty
       ? ''
@@ -613,7 +611,7 @@ Future<void> _showSearchScopeSheet(
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
               child: Text(
-                title,
+                l10n.searchScopeTitle,
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -623,7 +621,8 @@ Future<void> _showSearchScopeSheet(
               tileKey: const Key('pokedex_scope_option_pokemon'),
               icon: Icons.catching_pokemon,
               tint: colorScheme.primary,
-              label: 'Pokémon',
+              label: l10n.searchScopePokemon,
+              subtitle: l10n.searchScopePokemonSubtitle,
               selected: true,
               onTap: () => Navigator.pop(sheetContext),
             ),
@@ -632,6 +631,7 @@ Future<void> _showSearchScopeSheet(
               icon: Icons.flash_on_rounded,
               tint: Colors.amber.shade700,
               label: l10n.referenceDexMovesTitle,
+              subtitle: l10n.searchScopeMovesSubtitle,
               onTap: () {
                 Navigator.pop(sheetContext);
                 if (context.mounted) {
@@ -644,6 +644,7 @@ Future<void> _showSearchScopeSheet(
               icon: Icons.backpack_outlined,
               tint: Colors.teal.shade600,
               label: l10n.referenceDexItemsTitle,
+              subtitle: l10n.searchScopeItemsSubtitle,
               onTap: () {
                 Navigator.pop(sheetContext);
                 if (context.mounted) {
@@ -656,6 +657,7 @@ Future<void> _showSearchScopeSheet(
               icon: Icons.bolt_rounded,
               tint: Colors.deepPurple.shade400,
               label: l10n.referenceDexAbilitiesTitle,
+              subtitle: l10n.searchScopeAbilitiesSubtitle,
               onTap: () {
                 Navigator.pop(sheetContext);
                 if (context.mounted) {
@@ -677,8 +679,8 @@ class const _SearchScopeButton({
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final isPt = Localizations.localeOf(context).languageCode == 'pt';
-    final semanticLabel = isPt ? 'Buscar por: Pokémon' : 'Search by: Pokémon';
+    final l10n = AppLocalizations.of(context);
+    final semanticLabel = '${l10n.searchScopeTitle} ${l10n.searchScopePokemon}';
 
     return Semantics(
       button: true,
@@ -707,7 +709,7 @@ class const _SearchScopeButton({
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      'Pokémon',
+                      l10n.searchScopePokemon,
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: colorScheme.onSecondaryContainer,
                         fontWeight: FontWeight.w600,
@@ -736,6 +738,7 @@ class const _SearchScopeOptionTile({
   required final Color tint,
   required final String label,
   required final VoidCallback onTap,
+  final String? subtitle,
   final bool selected = false,
 }) extends StatelessWidget {
   @override
@@ -758,6 +761,7 @@ class const _SearchScopeOptionTile({
           fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
         ),
       ),
+      subtitle: subtitle == null ? null : Text(subtitle!),
       trailing: selected
           ? Icon(Icons.check_rounded, color: colorScheme.primary)
           : Icon(
@@ -778,8 +782,7 @@ class const _SortControl({
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
-    final isPt = Localizations.localeOf(context).languageCode == 'pt';
-    final prefix = isPt ? 'Ordenar: ' : 'Sort: ';
+    final prefix = '${l10n.filterSortPrefix} ';
 
     return Material(
       color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.65),

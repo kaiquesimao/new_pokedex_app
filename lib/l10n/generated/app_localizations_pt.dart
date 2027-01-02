@@ -2393,4 +2393,121 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get referenceDexShowLessLabel => 'Ver menos';
+
+  @override
+  String get eggGroupMonster => 'Monstro';
+
+  @override
+  String get eggGroupWater1 => 'Água 1';
+
+  @override
+  String get eggGroupBug => 'Inseto';
+
+  @override
+  String get eggGroupFlying => 'Voador';
+
+  @override
+  String get eggGroupGround => 'Campo';
+
+  @override
+  String get eggGroupFairy => 'Fada';
+
+  @override
+  String get eggGroupPlant => 'Planta';
+
+  @override
+  String get eggGroupHumanshape => 'Humanoide';
+
+  @override
+  String get eggGroupWater3 => 'Água 3';
+
+  @override
+  String get eggGroupMineral => 'Mineral';
+
+  @override
+  String get eggGroupIndeterminate => 'Amorfo';
+
+  @override
+  String get eggGroupWater2 => 'Água 2';
+
+  @override
+  String get eggGroupDitto => 'Ditto';
+
+  @override
+  String get eggGroupDragon => 'Dragão';
+
+  @override
+  String get eggGroupNoEggs => 'Sem ovo';
+
+  @override
+  String get pokemonStatsLevelMode => 'Por nível';
+
+  @override
+  String get pokemonStatsLevelPrefix => 'Nív.';
+
+  @override
+  String get pokemonStatsAssumptionsTitle => 'Parâmetros do cálculo';
+
+  @override
+  String get pokemonStatsAssumptionsMin => 'Mín.: 0 IV · 0 EV';
+
+  @override
+  String get pokemonStatsAssumptionsMax => 'Máx.: 31 IV · 252 EV';
+
+  @override
+  String get pokemonStatsAssumptionsNature => 'Natureza neutra (1,0×)';
+
+  @override
+  String get movesetSearchHint => 'Buscar golpe...';
+
+  @override
+  String get movesetSearchEmpty => 'Nenhum golpe encontrado para a busca.';
+
+  @override
+  String get movesetSortByLevel => 'Nível · A–Z';
+
+  @override
+  String get movesetSortAlpha => 'A–Z';
+
+  @override
+  String get detailAbilitiesTitle => 'Habilidades';
+
+  @override
+  String get searchScopeTitle => 'Buscar por...';
+
+  @override
+  String get searchScopePokemon => 'Pokémon';
+
+  @override
+  String get searchScopePokemonSubtitle =>
+      'Busque por nome ou número na Pokédex';
+
+  @override
+  String get searchScopeMovesSubtitle => 'Poder, precisão, tipo e quem aprende';
+
+  @override
+  String get searchScopeItemsSubtitle => 'Efeito, custo e Pokémon que seguram';
+
+  @override
+  String get searchScopeAbilitiesSubtitle =>
+      'Efeito e Pokémon com cada habilidade';
+
+  @override
+  String get filterSortPrefix => 'Ordenar:';
+
+  @override
+  String get filterCategoryChipLabel => 'Categoria';
+
+  @override
+  String get notificationsOptInTitle => 'Ativar notificações?';
+
+  @override
+  String get notificationsOptInBody =>
+      'Receba lembretes do desafio diário, destaques da Pokédex e novidades do app. Sem spam.';
+
+  @override
+  String get notificationsOptInEnable => 'Ativar notificações';
+
+  @override
+  String get notificationsOptInLater => 'Agora não';
 }

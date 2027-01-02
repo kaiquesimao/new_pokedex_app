@@ -276,10 +276,11 @@ class _PokemonDetailContentState extends ConsumerState<_PokemonDetailContent> {
                 ),
               ),
               SliverToBoxAdapter(
-                child: PokemonDetailAboutSection(
-                  pokemon: activePokemon,
-                  flavorTextEntries: activeFlavorEntries,
-                ),
+                  child: PokemonDetailAboutSection(
+                    pokemon: activePokemon,
+                    flavorTextEntries: activeFlavorEntries,
+                    abilitiesTitle: l10n.detailAbilitiesTitle,
+                  ),
               ),
               const SliverToBoxAdapter(child: SizedBox(height: 24)),
               SliverToBoxAdapter(
@@ -315,7 +316,13 @@ class _PokemonDetailContentState extends ConsumerState<_PokemonDetailContent> {
                     levelBase: l10n.pokemonStatsLevelBase,
                     level50: l10n.pokemonStatsLevel50,
                     level100: l10n.pokemonStatsLevel100,
+                    levelModeLabel: l10n.pokemonStatsLevelMode,
+                    levelShortPrefix: l10n.pokemonStatsLevelPrefix,
                     assumptionsCaption: l10n.pokemonStatsAssumptions,
+                    assumptionsTitle: l10n.pokemonStatsAssumptionsTitle,
+                    assumptionsMinLabel: l10n.pokemonStatsAssumptionsMin,
+                    assumptionsMaxLabel: l10n.pokemonStatsAssumptionsMax,
+                    assumptionsNatureLabel: l10n.pokemonStatsAssumptionsNature,
                     hp: l10n.statHp,
                     attack: l10n.statAttack,
                     defense: l10n.statDefense,
@@ -358,6 +365,10 @@ class _PokemonDetailContentState extends ConsumerState<_PokemonDetailContent> {
                           .movesetShowAll(0)
                           .replaceAll('0', '{count}'),
                       showLessLabel: l10n.movesetShowLess,
+                      searchHint: l10n.movesetSearchHint,
+                      emptySearchMessage: l10n.movesetSearchEmpty,
+                      sortByLevelLabel: l10n.movesetSortByLevel,
+                      sortAlphaLabel: l10n.movesetSortAlpha,
                     ),
                   ),
                 ),

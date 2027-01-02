@@ -2379,4 +2379,120 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get referenceDexShowLessLabel => 'Show less';
+
+  @override
+  String get eggGroupMonster => 'Monster';
+
+  @override
+  String get eggGroupWater1 => 'Water 1';
+
+  @override
+  String get eggGroupBug => 'Bug';
+
+  @override
+  String get eggGroupFlying => 'Flying';
+
+  @override
+  String get eggGroupGround => 'Field';
+
+  @override
+  String get eggGroupFairy => 'Fairy';
+
+  @override
+  String get eggGroupPlant => 'Grass';
+
+  @override
+  String get eggGroupHumanshape => 'Human-Like';
+
+  @override
+  String get eggGroupWater3 => 'Water 3';
+
+  @override
+  String get eggGroupMineral => 'Mineral';
+
+  @override
+  String get eggGroupIndeterminate => 'Amorphous';
+
+  @override
+  String get eggGroupWater2 => 'Water 2';
+
+  @override
+  String get eggGroupDitto => 'Ditto';
+
+  @override
+  String get eggGroupDragon => 'Dragon';
+
+  @override
+  String get eggGroupNoEggs => 'No Eggs Discovered';
+
+  @override
+  String get pokemonStatsLevelMode => 'By level';
+
+  @override
+  String get pokemonStatsLevelPrefix => 'Lv.';
+
+  @override
+  String get pokemonStatsAssumptionsTitle => 'Calculation parameters';
+
+  @override
+  String get pokemonStatsAssumptionsMin => 'Min: 0 IV · 0 EV';
+
+  @override
+  String get pokemonStatsAssumptionsMax => 'Max: 31 IV · 252 EV';
+
+  @override
+  String get pokemonStatsAssumptionsNature => 'Neutral nature (1.0×)';
+
+  @override
+  String get movesetSearchHint => 'Search move...';
+
+  @override
+  String get movesetSearchEmpty => 'No moves match your search.';
+
+  @override
+  String get movesetSortByLevel => 'Level · A–Z';
+
+  @override
+  String get movesetSortAlpha => 'A–Z';
+
+  @override
+  String get detailAbilitiesTitle => 'Abilities';
+
+  @override
+  String get searchScopeTitle => 'Search by...';
+
+  @override
+  String get searchScopePokemon => 'Pokémon';
+
+  @override
+  String get searchScopePokemonSubtitle => 'Search by name or Pokédex number';
+
+  @override
+  String get searchScopeMovesSubtitle => 'Power, accuracy, type, and learners';
+
+  @override
+  String get searchScopeItemsSubtitle => 'Effect, cost, and wild holders';
+
+  @override
+  String get searchScopeAbilitiesSubtitle =>
+      'Effect and Pokémon with each ability';
+
+  @override
+  String get filterSortPrefix => 'Sort:';
+
+  @override
+  String get filterCategoryChipLabel => 'Category';
+
+  @override
+  String get notificationsOptInTitle => 'Turn on notifications?';
+
+  @override
+  String get notificationsOptInBody =>
+      'Get friendly reminders for the daily challenge, featured Pokémon, and app updates. No spam.';
+
+  @override
+  String get notificationsOptInEnable => 'Enable notifications';
+
+  @override
+  String get notificationsOptInLater => 'Not now';
 }

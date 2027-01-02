@@ -39,8 +39,8 @@ void main() {
       await tester.tap(find.text('Finish daily'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Não perca sua sequência!'), findsOneWidget);
-      await tester.tap(find.text('Ativar lembretes'));
+      expect(find.text('Ativar notificações?'), findsOneWidget);
+      await tester.tap(find.text('Ativar notificações'));
       await tester.pumpAndSettle();
 
       expect(engine.requestPermissionCalls, 1);
@@ -49,10 +49,10 @@ void main() {
         isTrue,
       );
 
-      // Should not prompt a second time once permissionPrompted is true.
+      // Should not prompt a second time immediately after prompting (cooldown).
       await tester.tap(find.text('Finish daily'));
       await tester.pumpAndSettle();
-      expect(find.text('Não perca sua sequência!'), findsNothing);
+      expect(find.text('Ativar notificações?'), findsNothing);
     },
   );
 
@@ -88,7 +88,7 @@ void main() {
       // First prompt dismissed.
       await tester.tap(find.text('Check prompt'));
       await tester.pumpAndSettle();
-      expect(find.text('Não perca sua sequência!'), findsOneWidget);
+      expect(find.text('Ativar notificações?'), findsOneWidget);
       await tester.tap(find.text('Agora não'));
       await tester.pumpAndSettle();
 
@@ -103,13 +103,13 @@ void main() {
       currentTime = currentTime.add(const Duration(days: 6));
       await tester.tap(find.text('Check prompt'));
       await tester.pumpAndSettle();
-      expect(find.text('Não perca sua sequência!'), findsNothing);
+      expect(find.text('Ativar notificações?'), findsNothing);
 
       // After 7 days: re-prompts cleanly.
       currentTime = currentTime.add(const Duration(days: 2));
       await tester.tap(find.text('Check prompt'));
       await tester.pumpAndSettle();
-      expect(find.text('Não perca sua sequência!'), findsOneWidget);
+      expect(find.text('Ativar notificações?'), findsOneWidget);
     },
   );
 }
