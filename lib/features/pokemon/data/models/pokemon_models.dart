@@ -41,6 +41,8 @@ class const NamedApiResource({
     final match = RegExp(r'/(\d+)/?$').firstMatch(url);
     return match == null ? null : int.tryParse(match.group(1)!);
   }
+
+  Map<String, dynamic> toJson() => {'name': name, 'url': url};
 }
 
 class const PokemonCries({final String? latest, final String? legacy}) {
@@ -207,6 +209,16 @@ class const PokemonSpeciesVariety({
       pokemonName: pokemon.name,
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'is_default': isDefault,
+      'pokemon': {
+        'name': pokemonName,
+        'url': 'https://pokeapi.co/api/v2/pokemon/$pokemonId/',
+      },
+    };
+  }
 }
 
 class const PokemonSpeciesResponse({
@@ -277,6 +289,23 @@ class const PokemonSpeciesResponse({
           .toList(),
       genera: json['genera'] as List<dynamic>? ?? [],
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'names': names,
+      'flavor_text_entries': flavorTextEntries,
+      'gender_rate': genderRate,
+      'capture_rate': captureRate,
+      'base_happiness': baseHappiness,
+      'hatch_counter': hatchCounter,
+      'egg_groups': eggGroups.map((name) => {'name': name}).toList(),
+      if (evolutionChainUrl != null)
+        'evolution_chain': {'url': evolutionChainUrl},
+      'varieties': varieties.map((v) => v.toJson()).toList(),
+      'genera': genera,
+    };
   }
 
   String? localizedName(String pokeApiCode) {

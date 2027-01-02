@@ -17,6 +17,7 @@ class const PokemonAutocompleteSearchBar({
   final int maxSuggestions = 8,
   final String? hintText,
   final bool showRegionalNumber = false,
+  final Widget? scopeTrailing,
 }) extends StatefulWidget {
   @override
   State<PokemonAutocompleteSearchBar> createState() =>
@@ -243,40 +244,67 @@ class _PokemonAutocompleteSearchBarState
           }
         }
 
+        final hasScope = widget.scopeTrailing != null;
+        final colorScheme = Theme.of(context).colorScheme;
+        final textField = TextField(
+          controller: _controller,
+          focusNode: _focusNode,
+          textInputAction: TextInputAction.search,
+          onChanged: _onTextChanged,
+          onSubmitted: _onSubmitted,
+          onTapOutside: (_) {
+            _removeOverlay();
+            _focusNode.unfocus();
+          },
+          decoration: InputDecoration(
+            hintText: hint,
+            prefixIcon: const Icon(Icons.search, size: 20),
+            suffixIcon: ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _controller,
+              builder: (context, value, _) {
+                if (value.text.isEmpty) return const SizedBox.shrink();
+                return IconButton(
+                  icon: const Icon(Icons.close, size: 20),
+                  onPressed: _onClearPressed,
+                );
+              },
+            ),
+            filled: !hasScope,
+            fillColor: hasScope ? null : colorScheme.surface,
+            border: hasScope
+                ? InputBorder.none
+                : OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+            enabledBorder: hasScope ? InputBorder.none : null,
+            focusedBorder: hasScope ? InputBorder.none : null,
+            contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          ),
+        );
+
+        final fieldWidget = hasScope
+            ? Material(
+                color: colorScheme.surface,
+                borderRadius: BorderRadius.circular(12),
+                clipBehavior: Clip.antiAlias,
+                child: Row(
+                  children: [
+                    Expanded(child: textField),
+                    Container(
+                      height: 24,
+                      width: 1,
+                      color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+                    ),
+                    widget.scopeTrailing!,
+                  ],
+                ),
+              )
+            : textField;
+
         return CompositedTransformTarget(
           link: _layerLink,
-          child: TextField(
-            controller: _controller,
-            focusNode: _focusNode,
-            textInputAction: TextInputAction.search,
-            onChanged: _onTextChanged,
-            onSubmitted: _onSubmitted,
-            onTapOutside: (_) {
-              _removeOverlay();
-              _focusNode.unfocus();
-            },
-            decoration: InputDecoration(
-              hintText: hint,
-              prefixIcon: const Icon(Icons.search, size: 20),
-              suffixIcon: ValueListenableBuilder<TextEditingValue>(
-                valueListenable: _controller,
-                builder: (context, value, _) {
-                  if (value.text.isEmpty) return const SizedBox.shrink();
-                  return IconButton(
-                    icon: const Icon(Icons.close, size: 20),
-                    onPressed: _onClearPressed,
-                  );
-                },
-              ),
-              filled: true,
-              fillColor: Theme.of(context).colorScheme.surface,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none,
-              ),
-              contentPadding: const EdgeInsets.symmetric(vertical: 12),
-            ),
-          ),
+          child: fieldWidget,
         );
       },
     );

@@ -18,6 +18,9 @@ class const NotificationPreferences({
   final int quietHoursEndHour = 9,
   final bool permissionPrompted = false,
 }) {
+  bool get hasAnyCategoryEnabled =>
+      dailyGameReminders || discoveryAndReengagement || supportAndReview;
+
   bool isCategoryEnabled(NotificationCategory category) {
     return switch (category) {
       NotificationCategory.dailyGame => dailyGameReminders,
@@ -88,6 +91,11 @@ class NotificationPreferencesStore {
   static const permissionPromptedKey = 'notifications_permission_prompted';
   static const lastAppOpenAtKey = 'notifications_last_app_open_at';
   static const lastScheduledMapKey = 'notifications_last_scheduled_map';
+  static const appOpenCountKey = 'notifications_app_open_count';
+  static const lastPermissionPromptAtKey =
+      'notifications_last_permission_prompt_at';
+  static const permissionPromptDismissCountKey =
+      'notifications_permission_prompt_dismiss_count';
 
   // Legacy keys from profile_settings_provider.dart.
   static const legacyNotifyNewPokemonKey = 'profile_notify_new_pokemon';
@@ -138,6 +146,36 @@ class NotificationPreferencesStore {
 
   Future<void> recordAppOpen(DateTime timestamp) async {
     await _prefs.setString(lastAppOpenAtKey, timestamp.toIso8601String());
+  }
+
+  int readAppOpenCount() => _prefs.getInt(appOpenCountKey) ?? 0;
+
+  Future<int> incrementAppOpenCount() async {
+    final next = readAppOpenCount() + 1;
+    await _prefs.setInt(appOpenCountKey, next);
+    return next;
+  }
+
+  DateTime? readLastPermissionPromptAt() {
+    final raw = _prefs.getString(lastPermissionPromptAtKey);
+    if (raw == null || raw.isEmpty) return null;
+    return DateTime.tryParse(raw);
+  }
+
+  Future<void> recordPermissionPrompt(DateTime timestamp) async {
+    await _prefs.setString(
+      lastPermissionPromptAtKey,
+      timestamp.toIso8601String(),
+    );
+  }
+
+  int readPermissionPromptDismissCount() =>
+      _prefs.getInt(permissionPromptDismissCountKey) ?? 0;
+
+  Future<int> incrementPermissionPromptDismissCount() async {
+    final next = readPermissionPromptDismissCount() + 1;
+    await _prefs.setInt(permissionPromptDismissCountKey, next);
+    return next;
   }
 
   Map<NotificationCampaignId, DateTime> readLastScheduledByCampaign() {

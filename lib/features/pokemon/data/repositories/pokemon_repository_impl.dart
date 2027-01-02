@@ -168,7 +168,14 @@ class PokemonRepositoryImpl implements PokemonRepository {
         throw StateError('Invalid evolution chain URL');
       }
 
-      final chainResponse = await _remote.fetchEvolutionChain(chainId);
+      var chainResponse = await _local.getEvolutionChain(
+        chainId,
+        allowStale: true,
+      );
+      if (chainResponse == null) {
+        chainResponse = await _remote.fetchEvolutionChain(chainId);
+        await _local.saveEvolutionChain(chainId, chainResponse);
+      }
       final root = EvolutionMapper.toNode(chainResponse.chain);
       final pokeApiCode = _cachedLocale.pokeApiCode;
       final enrichedRoot = await _enrichEvolutionChain(root, pokeApiCode);
@@ -221,6 +228,7 @@ class PokemonRepositoryImpl implements PokemonRepository {
     );
 
     if (cachedResponse != null) {
+      var didMutateCachedResponse = false;
       if (cachedResponse.moves.isEmpty) {
         try {
           final refreshed = await _remote.fetchPokemon(id);
@@ -231,7 +239,11 @@ class PokemonRepositoryImpl implements PokemonRepository {
           if (isNetworkError(error)) _markOfflineFallback();
         }
       }
-      cachedResponse = await _enrichWithFormMetadata(cachedResponse!);
+      final prevIsMega = cachedResponse!.isMega;
+      cachedResponse = await _enrichWithFormMetadata(cachedResponse);
+      if (cachedResponse.isMega != prevIsMega) {
+        didMutateCachedResponse = true;
+      }
       PokemonSpeciesResponse? species;
       try {
         final speciesId = await _resolveSpeciesId(
@@ -269,7 +281,9 @@ class PokemonRepositoryImpl implements PokemonRepository {
             pokeApiCode: pokeApiCode,
           ),
         );
-        await _local.savePokemonResponse(cachedResponse);
+        if (didMutateCachedResponse) {
+          await _local.savePokemonResponse(cachedResponse);
+        }
       }
 
       return detail;
@@ -835,8 +849,15 @@ class PokemonRepositoryImpl implements PokemonRepository {
     final cached = _speciesCache[speciesId];
     if (cached != null) return cached;
 
+    final diskCached = await _local.getSpecies(speciesId, allowStale: true);
+    if (diskCached != null) {
+      _speciesCache[speciesId] = diskCached;
+      return diskCached;
+    }
+
     final species = await _remote.fetchPokemonSpecies(speciesId);
     _speciesCache[speciesId] = species;
+    await _local.saveSpecies(species);
     return species;
   }
 

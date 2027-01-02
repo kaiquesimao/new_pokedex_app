@@ -7,7 +7,7 @@ import 'package:pokedex_app/features/favorites/presentation/providers/favorites_
 import 'package:pokedex_app/features/profile/presentation/widgets/delete_account_bottom_sheet.dart';
 import 'package:pokedex_app/features/profile/presentation/widgets/logout_bottom_sheet.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
-import 'package:pokedex_app/shared/widgets/safe_page_body.dart';
+import 'package:pokedex_app/shared/widgets/app_floating_header.dart';
 
 class const AccountPage({super.key}) extends ConsumerWidget {
   @override
@@ -18,26 +18,40 @@ class const AccountPage({super.key}) extends ConsumerWidget {
     final displayName = auth.displayName ?? l10n.authDefaultTrainerName;
     final email = auth.email ?? '';
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.profileAccountTitle)),
-      body: SafePageBody.belowAppBar(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-          children: [
-            Material(
-              color: theme.colorScheme.surface,
-              borderRadius: BorderRadius.circular(16),
-              clipBehavior: Clip.antiAlias,
-              child: Column(
-                children: [
-                  _AccountRow(
-                    label: l10n.authNameLabel,
-                    value: displayName,
-                    onTap: auth.canEditCredentials
-                        ? () => context.push('/profile/edit-name')
-                        : null,
-                    showChevron: auth.canEditCredentials,
-                  ),
+    return AppFloatingHeaderScaffold(
+      title: l10n.profileAccountTitle,
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        children: [
+          Material(
+            color: theme.colorScheme.surface,
+            borderRadius: BorderRadius.circular(16),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                _AccountRow(
+                  label: l10n.authNameLabel,
+                  value: displayName,
+                  onTap: auth.canEditCredentials
+                      ? () => context.push('/profile/edit-name')
+                      : null,
+                  showChevron: auth.canEditCredentials,
+                ),
+                Divider(
+                  height: 1,
+                  indent: 16,
+                  endIndent: 16,
+                  color: theme.dividerColor,
+                ),
+                _AccountRow(
+                  label: l10n.authEmailLabel,
+                  value: email,
+                  onTap: auth.canEditCredentials
+                      ? () => context.push('/profile/change-email')
+                      : null,
+                  showChevron: auth.canEditCredentials,
+                ),
+                if (auth.canEditCredentials) ...[
                   Divider(
                     height: 1,
                     indent: 16,
@@ -45,52 +59,36 @@ class const AccountPage({super.key}) extends ConsumerWidget {
                     color: theme.dividerColor,
                   ),
                   _AccountRow(
-                    label: l10n.authEmailLabel,
-                    value: email,
-                    onTap: auth.canEditCredentials
-                        ? () => context.push('/profile/change-email')
-                        : null,
-                    showChevron: auth.canEditCredentials,
+                    label: l10n.authPasswordLabel,
+                    value: '••••••••',
+                    onTap: () => context.push('/profile/change-password'),
                   ),
-                  if (auth.canEditCredentials) ...[
-                    Divider(
-                      height: 1,
-                      indent: 16,
-                      endIndent: 16,
-                      color: theme.dividerColor,
-                    ),
-                    _AccountRow(
-                      label: l10n.authPasswordLabel,
-                      value: '••••••••',
-                      onTap: () => context.push('/profile/change-password'),
-                    ),
-                  ],
                 ],
-              ),
+              ],
             ),
-            if (!auth.canEditCredentials) ...[
-              const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Text(
-                  l10n.profileSocialAccountCredentials,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
-                    height: 1.4,
-                  ),
+          ),
+          if (!auth.canEditCredentials) ...[
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                l10n.profileSocialAccountCredentials,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
+                  height: 1.4,
                 ),
               ),
-            ],
-            const SizedBox(height: 32),
-            _AccountDangerSection(
-              displayName: displayName,
-              onLogout: () => _handleLogout(context, ref),
-              onDeleteAccount: () => _handleDeleteAccount(context, ref),
-              onAccountDeletionInfo: () =>
-                  context.push('/legal/account-deletion'),
             ),
           ],
-        ),
+          const SizedBox(height: 32),
+          _AccountDangerSection(
+            displayName: displayName,
+            onLogout: () => _handleLogout(context, ref),
+            onDeleteAccount: () => _handleDeleteAccount(context, ref),
+            onAccountDeletionInfo: () =>
+                context.push('/legal/account-deletion'),
+          ),
+        ],
       ),
     );
   }

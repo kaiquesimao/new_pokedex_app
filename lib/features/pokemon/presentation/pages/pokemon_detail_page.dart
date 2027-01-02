@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/analytics/app_analytics.dart';
 import 'package:pokedex_app/core/network/network_errors.dart';
@@ -12,7 +13,9 @@ import 'package:pokedex_app/features/auth/presentation/providers/auth_provider.d
 import 'package:pokedex_app/features/auth/presentation/widgets/login_required_bottom_sheet.dart';
 import 'package:pokedex_app/features/favorites/presentation/favorite_toggle.dart';
 import 'package:pokedex_app/features/favorites/presentation/providers/favorites_provider.dart';
+import 'package:pokedex_app/features/home_tutorial/domain/home_tutorial_step.dart';
 import 'package:pokedex_app/features/home_tutorial/presentation/providers/home_tutorial_provider.dart';
+import 'package:pokedex_app/features/home_tutorial/presentation/widgets/home_tutorial_target.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/evolution_chain.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex_app/features/pokemon/presentation/navigation/open_pokemon_detail.dart';
@@ -110,10 +113,14 @@ class const _PokemonDetailContent({
 class _PokemonDetailContentState extends ConsumerState<_PokemonDetailContent> {
   PokemonCryPlayerNotifier? _cryPlayer;
   PokemonDescriptionTtsNotifier? _descriptionTts;
+  late int _activePokemonId;
+  PokemonDetail? _lastLoadedFormDetail;
+  List<dynamic>? _lastLoadedFlavorEntries;
 
   @override
   void initState() {
     super.initState();
+    _activePokemonId = widget.pokemonId;
     _cryPlayer = ref.read(pokemonCryPlayerProvider.notifier);
     _descriptionTts = ref.read(pokemonDescriptionTtsProvider.notifier);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -136,6 +143,9 @@ class _PokemonDetailContentState extends ConsumerState<_PokemonDetailContent> {
   void didUpdateWidget(covariant _PokemonDetailContent oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.pokemonId != widget.pokemonId) {
+      _activePokemonId = widget.pokemonId;
+      _lastLoadedFormDetail = null;
+      _lastLoadedFlavorEntries = null;
       unawaited(_cryPlayer?.stop());
       unawaited(_descriptionTts?.stop());
       final pokemonId = widget.pokemon.id;
@@ -146,6 +156,23 @@ class _PokemonDetailContentState extends ConsumerState<_PokemonDetailContent> {
         _recordSupportPromptDetailOpen();
       });
     }
+  }
+
+  void _onVariantChanged(int newPokemonId) {
+    if (newPokemonId == _activePokemonId) return;
+    final currentBundle = _activePokemonId == widget.pokemonId
+        ? null
+        : ref.read(pokemonDetailBundleProvider(_activePokemonId)).asData?.value;
+    setState(() {
+      if (_activePokemonId == widget.pokemonId) {
+        _lastLoadedFormDetail = widget.pokemon;
+        _lastLoadedFlavorEntries = widget.flavorTextEntries;
+      } else if (currentBundle != null) {
+        _lastLoadedFormDetail = currentBundle.detail;
+        _lastLoadedFlavorEntries = currentBundle.flavorTextEntries;
+      }
+      _activePokemonId = newPokemonId;
+    });
   }
 
   void _recordSupportPromptDetailOpen() {
@@ -170,10 +197,26 @@ class _PokemonDetailContentState extends ConsumerState<_PokemonDetailContent> {
       ..watch(pokemonDescriptionTtsProvider);
     final favorites = ref.watch(favoritesProvider);
     final isFavorite = favorites.contains(widget.pokemonId);
-    final pokemon = widget.pokemon;
+    final isAlternateForm = _activePokemonId != widget.pokemonId;
+    final formBundleAsync = isAlternateForm
+        ? ref.watch(pokemonDetailBundleProvider(_activePokemonId))
+        : null;
+    final loadedFormBundle = formBundleAsync?.asData?.value;
+    final activePokemon = !isAlternateForm
+        ? widget.pokemon
+        : (loadedFormBundle?.detail ?? _lastLoadedFormDetail ?? widget.pokemon);
+    final activeFlavorEntries = !isAlternateForm
+        ? widget.flavorTextEntries
+        : (loadedFormBundle?.flavorTextEntries ??
+              _lastLoadedFlavorEntries ??
+              widget.flavorTextEntries);
+    final isLoadingForm =
+        isAlternateForm && (formBundleAsync?.isLoading ?? false);
     final l10n = AppLocalizations.of(context);
 
-    final primaryType = pokemon.types.isNotEmpty ? pokemon.types.first : null;
+    final primaryType = activePokemon.types.isNotEmpty
+        ? activePokemon.types.first
+        : null;
     final headerColor = primaryType != null
         ? PokemonTypeColors.forType(
             primaryType,
@@ -198,33 +241,51 @@ class _PokemonDetailContentState extends ConsumerState<_PokemonDetailContent> {
                   onShareTap: () => unawaited(
                     showPokemonShareSheet(
                       context,
-                      pokemon: pokemon,
+                      pokemon: activePokemon,
                       onShared: null,
                     ),
                   ),
                   sprite: PokemonDetailHeroSprite(
                     pokemonId: widget.pokemonId,
-                    pokemon: pokemon,
+                    pokemon: widget.pokemon,
+                    onVariantChanged: (variant) =>
+                        _onVariantChanged(variant.pokemonId),
                   ),
                 ),
               ),
               SliverToBoxAdapter(
                 child: PokemonDetailIdentityCard(
-                  displayName: pokemon.displayName,
-                  pokemonId: pokemon.id,
-                  types: pokemon.types,
+                  displayName: activePokemon.displayName,
+                  pokemonId: widget.pokemon.id,
+                  types: activePokemon.types,
+                  isLoadingForm: isLoadingForm,
+                  trailing: HomeTutorialTarget(
+                    step: HomeTutorialStepId.detailCry,
+                    child: PokemonCryButton(
+                      onPressed: () => unawaited(
+                        ref
+                            .read(pokemonCryPlayerProvider.notifier)
+                            .playCry(
+                              cryUrl: activePokemon.cryUrl,
+                              legacyCryUrl: activePokemon.legacyCryUrl,
+                              pokemonId: activePokemon.id,
+                            ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
               SliverToBoxAdapter(
-                child: PokemonDetailAboutSection(
-                  pokemon: pokemon,
-                  flavorTextEntries: widget.flavorTextEntries,
-                ),
+                  child: PokemonDetailAboutSection(
+                    pokemon: activePokemon,
+                    flavorTextEntries: activeFlavorEntries,
+                    abilitiesTitle: l10n.detailAbilitiesTitle,
+                  ),
               ),
               const SliverToBoxAdapter(child: SizedBox(height: 24)),
               SliverToBoxAdapter(
                 child: PokemonWeaknessSection(
-                  types: pokemon.types,
+                  types: activePokemon.types,
                   labels: TypeEffectivenessLabels(
                     title: l10n.pokemonDetailTypeEffectiveness,
                     quadWeak: l10n.pokemonDetailEffectivenessQuadWeak,
@@ -245,7 +306,7 @@ class _PokemonDetailContentState extends ConsumerState<_PokemonDetailContent> {
               const SliverToBoxAdapter(child: SizedBox(height: 24)),
               SliverToBoxAdapter(
                 child: PokemonStatsSection(
-                  pokemon: pokemon,
+                  pokemon: activePokemon,
                   accentColor: headerColor,
                   labels: PokemonStatsLabels(
                     title: l10n.pokemonDetailStats,
@@ -255,7 +316,13 @@ class _PokemonDetailContentState extends ConsumerState<_PokemonDetailContent> {
                     levelBase: l10n.pokemonStatsLevelBase,
                     level50: l10n.pokemonStatsLevel50,
                     level100: l10n.pokemonStatsLevel100,
+                    levelModeLabel: l10n.pokemonStatsLevelMode,
+                    levelShortPrefix: l10n.pokemonStatsLevelPrefix,
                     assumptionsCaption: l10n.pokemonStatsAssumptions,
+                    assumptionsTitle: l10n.pokemonStatsAssumptionsTitle,
+                    assumptionsMinLabel: l10n.pokemonStatsAssumptionsMin,
+                    assumptionsMaxLabel: l10n.pokemonStatsAssumptionsMax,
+                    assumptionsNatureLabel: l10n.pokemonStatsAssumptionsNature,
                     hp: l10n.statHp,
                     attack: l10n.statAttack,
                     defense: l10n.statDefense,
@@ -265,12 +332,16 @@ class _PokemonDetailContentState extends ConsumerState<_PokemonDetailContent> {
                   ),
                 ),
               ),
-              if (pokemon.moves.isNotEmpty) ...[
+              if (activePokemon.moves.isNotEmpty) ...[
                 const SliverToBoxAdapter(child: SizedBox(height: 24)),
                 SliverToBoxAdapter(
                   child: PokemonMovesetSection(
-                    moves: pokemon.moves,
+                    key: ValueKey('moveset_${activePokemon.id}'),
+                    moves: activePokemon.moves,
                     accentColor: headerColor,
+                    onMoveTap: (slug) => unawaited(
+                      context.push('/moves/${Uri.encodeComponent(slug)}'),
+                    ),
                     labels: PokemonMovesetLabels(
                       title: l10n.movesetTitle,
                       allFilter: l10n.movesetFilterAll,
@@ -294,6 +365,10 @@ class _PokemonDetailContentState extends ConsumerState<_PokemonDetailContent> {
                           .movesetShowAll(0)
                           .replaceAll('0', '{count}'),
                       showLessLabel: l10n.movesetShowLess,
+                      searchHint: l10n.movesetSearchHint,
+                      emptySearchMessage: l10n.movesetSearchEmpty,
+                      sortByLevelLabel: l10n.movesetSortByLevel,
+                      sortAlphaLabel: l10n.movesetSortAlpha,
                     ),
                   ),
                 ),

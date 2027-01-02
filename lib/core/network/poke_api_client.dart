@@ -114,6 +114,51 @@ class PokeApiClient(final Dio _dio) {
     }
   }
 
+  Future<Map<String, dynamic>> getMoveList({
+    int offset = 0,
+    int limit = 1000,
+  }) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/move',
+        queryParameters: {'offset': offset, 'limit': limit},
+      );
+      return response.data ?? const {};
+    } on DioException catch (e) {
+      mapDioException(e, loadTarget: ApiLoadTarget.move);
+    }
+  }
+
+  Future<Map<String, dynamic>> getItemList({
+    int offset = 0,
+    int limit = 2500,
+  }) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/item',
+        queryParameters: {'offset': offset, 'limit': limit},
+      );
+      return response.data ?? const {};
+    } on DioException catch (e) {
+      mapDioException(e, loadTarget: ApiLoadTarget.item);
+    }
+  }
+
+  Future<Map<String, dynamic>> getAbilityList({
+    int offset = 0,
+    int limit = 500,
+  }) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/ability',
+        queryParameters: {'offset': offset, 'limit': limit},
+      );
+      return response.data ?? const {};
+    } on DioException catch (e) {
+      mapDioException(e, loadTarget: ApiLoadTarget.ability);
+    }
+  }
+
   Future<EvolutionChainResponse> getEvolutionChain(int id) async {
     try {
       final response = await _dio.get<Map<String, dynamic>>(

@@ -1,6 +1,25 @@
 {
   "releases": [
     {
+      "version": "1.9.3",
+      "versionCode": 49,
+      "date": "2027-01-01",
+      "notes": {
+        "pt": [
+          "Pack offline da Pokédex em Ajustes e aviso discreto para baixar o catálogo",
+          "Golpes, Itens e Habilidades no seletor \"Buscar por...\" com traduções e cabeçalhos flutuantes",
+          "Filtros reorganizados com Categoria em destaque, grupos de ovo traduzidos e Ordenar separado",
+          "Ficha com slider de nível (1–100), busca de golpes, formas com setas e dados dinâmicos, cache persistente e lembretes"
+        ],
+        "en": [
+          "Offline Pokédex pack in Settings with progress controls and a dismissible download banner",
+          "Moves, Items, and Abilities integrated into \"Search by...\" with translations and floating headers",
+          "Reorganized filters with Category promoted, localized egg groups, and a distinct Sort control",
+          "Detail page adds a Lv. 1–100 slider, move search, form arrows with live stats, persistent cache, and reminder prompts"
+        ]
+      }
+    },
+    {
       "version": "1.9.2",
       "versionCode": 48,
       "date": "2027-01-01",

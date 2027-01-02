@@ -4,7 +4,6 @@ import 'package:pokedex_app/core/constants/pokemon_types.dart';
 import 'package:pokedex_app/core/constants/region_labels.dart';
 import 'package:pokedex_app/core/locale/pokemon_filters_l10n.dart';
 import 'package:pokedex_app/core/locale/pokemon_type_l10n.dart';
-import 'package:pokedex_app/core/router/navigation_helpers.dart';
 import 'package:pokedex_app/core/theme/app_colors.dart';
 import 'package:pokedex_app/features/pokemon/data/datasources/pokedex_catalog_index_datasource.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_filters.dart';
@@ -16,13 +15,12 @@ import 'package:pokedex_app/features/regions/presentation/providers/regional_pok
 import 'package:pokedex_app/features/regions/presentation/providers/regional_pokedex_provider.dart';
 import 'package:pokedex_app/features/regions/presentation/widgets/regional_filter_sheets.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
+import 'package:pokedex_app/shared/widgets/app_floating_header.dart';
 import 'package:pokedex_app/shared/widgets/offline_banner.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_autocomplete_search_bar.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_list_row_card.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_list_row_skeleton.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_list_skeleton.dart';
-import 'package:pokedex_app/shared/widgets/responsive_content_frame.dart';
-import 'package:pokedex_app/shared/widgets/safe_page_body.dart';
 
 class const RegionalPokedexPage({required final String regionName, super.key})
     extends ConsumerWidget {
@@ -32,76 +30,65 @@ class const RegionalPokedexPage({required final String regionName, super.key})
     final filters = ref.watch(regionalPokedexFiltersProvider(regionName));
     final title = RegionLabels.label(regionName);
 
-    return ResponsiveContentFrame(
-      expandHeight: true,
-      child: Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () => popOrGoHome(context),
-          ),
-          title: Text(title),
-        ),
-        body: SafePageBody.belowAppBar(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                child: PokemonAutocompleteSearchBar(
-                  initialValue: filters.searchQuery,
-                  showRegionalNumber: true,
-                  suggestionsSource: state.items
-                      .map(
-                        (entry) => PokemonSearchCandidate(
-                          pokemonId: entry.pokemonId,
-                          slug: entry.name,
-                          localizedName: entry.displayName,
-                          regionalNumber: entry.regionalNumber,
-                          spriteUrl: entry.spriteUrl,
-                        ),
-                      )
-                      .toList(growable: false),
-                  onChanged: (query) => ref
-                      .read(regionalPokedexFiltersProvider(regionName).notifier)
-                      .update(
-                        (current) => current.copyWith(searchQuery: query),
-                      ),
-                  onSuggestionSelected: (candidate) {
-                    final match = state.items
-                        .where((e) => e.pokemonId == candidate.pokemonId)
-                        .firstOrNull;
-                    openPokemonDetail(
-                      context,
-                      PokemonDetailPreview(
-                        id: candidate.pokemonId,
-                        displayName: candidate.displayName,
-                        spriteUrl: candidate.spriteUrl,
-                        types: match?.types ?? const [],
-                      ),
-                    );
-                  },
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Row(
-                  children: [
-                    _TypeFilterChip(
-                      typeFilter: filters.typeFilter,
-                      onTap: () => showRegionalTypeSheet(context, regionName),
+    return AppFloatingHeaderScaffold(
+      title: title,
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: PokemonAutocompleteSearchBar(
+              initialValue: filters.searchQuery,
+              showRegionalNumber: true,
+              suggestionsSource: state.items
+                  .map(
+                    (entry) => PokemonSearchCandidate(
+                      pokemonId: entry.pokemonId,
+                      slug: entry.name,
+                      localizedName: entry.displayName,
+                      regionalNumber: entry.regionalNumber,
+                      spriteUrl: entry.spriteUrl,
                     ),
-                    const SizedBox(width: 8),
-                    _SortFilterChip(
-                      sort: filters.sort,
-                      onTap: () => showRegionalSortSheet(context, regionName),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(child: _buildBody(context, ref, state, filters)),
-            ],
+                  )
+                  .toList(growable: false),
+              onChanged: (query) => ref
+                  .read(regionalPokedexFiltersProvider(regionName).notifier)
+                  .update(
+                    (current) => current.copyWith(searchQuery: query),
+                  ),
+              onSuggestionSelected: (candidate) {
+                final match = state.items
+                    .where((e) => e.pokemonId == candidate.pokemonId)
+                    .firstOrNull;
+                openPokemonDetail(
+                  context,
+                  PokemonDetailPreview(
+                    id: candidate.pokemonId,
+                    displayName: candidate.displayName,
+                    spriteUrl: candidate.spriteUrl,
+                    types: match?.types ?? const [],
+                  ),
+                );
+              },
+            ),
           ),
-        ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Row(
+              children: [
+                _TypeFilterChip(
+                  typeFilter: filters.typeFilter,
+                  onTap: () => showRegionalTypeSheet(context, regionName),
+                ),
+                const SizedBox(width: 8),
+                _SortFilterChip(
+                  sort: filters.sort,
+                  onTap: () => showRegionalSortSheet(context, regionName),
+                ),
+              ],
+            ),
+          ),
+          Expanded(child: _buildBody(context, ref, state, filters)),
+        ],
       ),
     );
   }
@@ -228,31 +215,44 @@ class const _SortFilterChip({
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
           decoration: BoxDecoration(
-            color: AppColorsLight.sortPillDark,
+            color: isDark
+                ? scheme.surfaceContainerHighest.withValues(alpha: 0.65)
+                : scheme.surface,
             borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: scheme.outline.withValues(alpha: isDark ? 0.5 : 0.4),
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              Icon(
+                Icons.swap_vert_rounded,
+                color: scheme.onSurface,
+                size: 17,
+              ),
+              const SizedBox(width: 5),
               Text(
                 sort.label(l10n),
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: scheme.onSurface,
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),
               ),
               const SizedBox(width: 4),
-              const Icon(
+              Icon(
                 Icons.keyboard_arrow_down,
-                color: Colors.white,
+                color: scheme.onSurfaceVariant,
                 size: 18,
               ),
             ],

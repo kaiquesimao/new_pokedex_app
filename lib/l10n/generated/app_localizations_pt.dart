@@ -2269,4 +2269,245 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get filterTypesUpToTwoHint => 'Selecione até 2 tipos';
+
+  @override
+  String get offlinePackTitle => 'Pokédex offline';
+
+  @override
+  String get offlinePackStatusReady => 'Pronto offline';
+
+  @override
+  String get offlinePackStatusPaused => 'Pausado';
+
+  @override
+  String get offlinePackStatusDownloading => 'Baixando…';
+
+  @override
+  String get offlinePackStatusError => 'Erro';
+
+  @override
+  String offlinePackCoverage(int cached, int total, int percent) {
+    return '$cached / $total · $percent%';
+  }
+
+  @override
+  String get offlinePackIncludeDetailsLabel =>
+      'Baixar também detalhes completos (mais lento)';
+
+  @override
+  String get offlinePackDownloadLabel => 'Baixar';
+
+  @override
+  String get offlinePackResumeLabel => 'Continuar';
+
+  @override
+  String get offlinePackPauseLabel => 'Pausar';
+
+  @override
+  String get offlinePackRetryLabel => 'Tentar novamente';
+
+  @override
+  String get offlinePackClearLabel => 'Limpar pacote';
+
+  @override
+  String get offlinePackBannerPrompt => 'Baixe a Pokédex para usar offline';
+
+  @override
+  String offlinePackBannerDownloading(int percent) {
+    return 'Baixando pacote offline… $percent%';
+  }
+
+  @override
+  String get offlinePackBannerDismissSemantics =>
+      'Dispensar aviso de download offline';
+
+  @override
+  String get referenceDexMovesTitle => 'Golpes';
+
+  @override
+  String get referenceDexItemsTitle => 'Itens';
+
+  @override
+  String get referenceDexAbilitiesTitle => 'Habilidades';
+
+  @override
+  String get referenceDexSearchMovesHint => 'Buscar golpes...';
+
+  @override
+  String get referenceDexSearchItemsHint => 'Buscar itens...';
+
+  @override
+  String get referenceDexSearchAbilitiesHint => 'Buscar habilidades...';
+
+  @override
+  String get referenceDexEmptySearchMessage =>
+      'Nenhum resultado corresponde à busca.';
+
+  @override
+  String get referenceDexEmptyListMessage => 'Nenhum registro encontrado.';
+
+  @override
+  String get referenceDexEffectTitle => 'Efeito';
+
+  @override
+  String get referenceDexPowerLabel => 'Poder';
+
+  @override
+  String get referenceDexAccuracyLabel => 'Precisão';
+
+  @override
+  String get referenceDexPpLabel => 'PP';
+
+  @override
+  String get referenceDexPriorityLabel => 'Prioridade';
+
+  @override
+  String get referenceDexPhysicalLabel => 'Físico';
+
+  @override
+  String get referenceDexSpecialLabel => 'Especial';
+
+  @override
+  String get referenceDexStatusLabel => 'Status';
+
+  @override
+  String get referenceDexLearnedByTitle => 'Aprendido por';
+
+  @override
+  String get referenceDexHeldByTitle => 'Segurado por';
+
+  @override
+  String get referenceDexCostLabel => 'Custo';
+
+  @override
+  String get referenceDexCategoryLabel => 'Categoria';
+
+  @override
+  String get referenceDexFreeLabel => 'Grátis';
+
+  @override
+  String get referenceDexNoPokemonMessage => 'Nenhum Pokémon encontrado.';
+
+  @override
+  String get referenceDexShowMoreLabel => 'Ver mais';
+
+  @override
+  String get referenceDexShowLessLabel => 'Ver menos';
+
+  @override
+  String get eggGroupMonster => 'Monstro';
+
+  @override
+  String get eggGroupWater1 => 'Água 1';
+
+  @override
+  String get eggGroupBug => 'Inseto';
+
+  @override
+  String get eggGroupFlying => 'Voador';
+
+  @override
+  String get eggGroupGround => 'Campo';
+
+  @override
+  String get eggGroupFairy => 'Fada';
+
+  @override
+  String get eggGroupPlant => 'Planta';
+
+  @override
+  String get eggGroupHumanshape => 'Humanoide';
+
+  @override
+  String get eggGroupWater3 => 'Água 3';
+
+  @override
+  String get eggGroupMineral => 'Mineral';
+
+  @override
+  String get eggGroupIndeterminate => 'Amorfo';
+
+  @override
+  String get eggGroupWater2 => 'Água 2';
+
+  @override
+  String get eggGroupDitto => 'Ditto';
+
+  @override
+  String get eggGroupDragon => 'Dragão';
+
+  @override
+  String get eggGroupNoEggs => 'Sem ovo';
+
+  @override
+  String get pokemonStatsLevelMode => 'Por nível';
+
+  @override
+  String get pokemonStatsLevelPrefix => 'Nív.';
+
+  @override
+  String get pokemonStatsAssumptionsTitle => 'Parâmetros do cálculo';
+
+  @override
+  String get pokemonStatsAssumptionsMin => 'Mín.: 0 IV · 0 EV';
+
+  @override
+  String get pokemonStatsAssumptionsMax => 'Máx.: 31 IV · 252 EV';
+
+  @override
+  String get pokemonStatsAssumptionsNature => 'Natureza neutra (1,0×)';
+
+  @override
+  String get movesetSearchHint => 'Buscar golpe...';
+
+  @override
+  String get movesetSearchEmpty => 'Nenhum golpe encontrado para a busca.';
+
+  @override
+  String get movesetSortByLevel => 'Nível · A–Z';
+
+  @override
+  String get movesetSortAlpha => 'A–Z';
+
+  @override
+  String get detailAbilitiesTitle => 'Habilidades';
+
+  @override
+  String get searchScopeTitle => 'Buscar por...';
+
+  @override
+  String get searchScopePokemon => 'Pokémon';
+
+  @override
+  String get searchScopePokemonSubtitle =>
+      'Busque por nome ou número na Pokédex';
+
+  @override
+  String get searchScopeMovesSubtitle => 'Poder, precisão, tipo e quem aprende';
+
+  @override
+  String get searchScopeItemsSubtitle => 'Efeito, custo e Pokémon que seguram';
+
+  @override
+  String get searchScopeAbilitiesSubtitle =>
+      'Efeito e Pokémon com cada habilidade';
+
+  @override
+  String get filterSortPrefix => 'Ordenar:';
+
+  @override
+  String get filterCategoryChipLabel => 'Categoria';
+
+  @override
+  String get notificationsOptInTitle => 'Ativar notificações?';
+
+  @override
+  String get notificationsOptInBody =>
+      'Receba lembretes do desafio diário, destaques da Pokédex e novidades do app. Sem spam.';
+
+  @override
+  String get notificationsOptInEnable => 'Ativar notificações';
+
+  @override
+  String get notificationsOptInLater => 'Agora não';
 }

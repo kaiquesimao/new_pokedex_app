@@ -41,33 +41,34 @@ class PokemonDetailHeader extends StatelessWidget {
     final circleTop = PokemonSpriteLayoutSizes.detailHeaderCircleTop(
       headerHeight,
     );
-    final circleGradientColors = isDark
-        ? [
-            headerColor.withValues(alpha: 0.55),
-            headerColor.withValues(alpha: 0.18),
-          ]
-        : [headerColor, Color.lerp(headerColor, Colors.white, 0.28)!];
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final circleLeft = (constraints.maxWidth - circleSize) / 2;
-
-        return SizedBox(
-          height: headerHeight,
-          child: Stack(
-            fit: StackFit.expand,
-            clipBehavior: Clip.none,
-            children: [
-              Positioned(
-                top: circleTop,
-                left: circleLeft,
-                width: circleSize,
-                height: circleSize,
-                child: Stack(
-                  alignment: Alignment.center,
-                  clipBehavior: Clip.none,
-                  children: [
-                    Container(
+    return SizedBox(
+      height: headerHeight,
+      child: Stack(
+        fit: StackFit.expand,
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            top: circleTop,
+            left: 0,
+            right: 0,
+            height: circleSize,
+            child: Stack(
+              alignment: Alignment.center,
+              clipBehavior: Clip.none,
+              children: [
+                TweenAnimationBuilder<Color?>(
+                  tween: ColorTween(end: headerColor),
+                  duration: const Duration(milliseconds: 250),
+                  builder: (context, animatedColor, _) {
+                    final color = animatedColor ?? headerColor;
+                    final circleGradientColors = isDark
+                        ? [
+                            color.withValues(alpha: 0.55),
+                            color.withValues(alpha: 0.18),
+                          ]
+                        : [color, Color.lerp(color, Colors.white, 0.28)!];
+                    return Container(
                       width: circleSize,
                       height: circleSize,
                       decoration: BoxDecoration(
@@ -78,87 +79,87 @@ class PokemonDetailHeader extends StatelessWidget {
                           colors: circleGradientColors,
                         ),
                       ),
-                    ),
-                    if (primaryType != null)
-                      PokemonPrimaryTypeBackdrop(
-                        type: primaryType!,
-                        size: typeIconSize,
-                        opacity: isDark
-                            ? PokemonPrimaryTypeBackdrop.detailOpacity
-                            : PokemonPrimaryTypeBackdrop.detailLightOpacity,
-                      ),
-                    sprite,
-                  ],
+                    );
+                  },
                 ),
-              ),
-              Positioned(
-                top: 4,
-                left: 4,
-                child: IconButton(
-                  style: IconButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.surface,
-                    sizeVariant: ButtonSizeVariant.medium,
-                    shapeVariant: ButtonShapeVariant.round,
+                if (primaryType != null)
+                  PokemonPrimaryTypeBackdrop(
+                    type: primaryType!,
+                    size: typeIconSize,
+                    opacity: isDark
+                        ? PokemonPrimaryTypeBackdrop.detailOpacity
+                        : PokemonPrimaryTypeBackdrop.detailLightOpacity,
                   ),
-                  icon: Icon(
-                    Icons.arrow_back_ios_new_rounded,
-                    color: headerActionColor,
-                  ),
-                  onPressed: onBack,
-                ),
+                sprite,
+              ],
+            ),
+          ),
+          Positioned(
+            top: 4,
+            left: 4,
+            child: IconButton(
+              style: IconButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.surface,
+                sizeVariant: ButtonSizeVariant.medium,
+                shapeVariant: ButtonShapeVariant.round,
               ),
-              Positioned(
-                top: 4,
-                right: 4,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (onShareTap != null) ...[
-                      Semantics(
-                        button: true,
-                        label: AppLocalizations.of(
-                          context,
-                        ).pokemonShareButtonSemantics,
-                        child: IconButton(
-                          key: const Key('pokemon_detail_share_button'),
-                          tooltip: AppLocalizations.of(
-                            context,
-                          ).pokemonShareButtonSemantics,
-                          style: IconButton.styleFrom(
-                            backgroundColor: Colors.transparent,
-                            sizeVariant: ButtonSizeVariant.medium,
-                            shapeVariant: ButtonShapeVariant.round,
-                          ),
-                          icon: Icon(
-                            Icons.share_rounded,
-                            color: headerActionColor,
-                            size: 24,
-                          ),
-                          onPressed: onShareTap,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                    ],
-                    IconButton(
+              icon: Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: headerActionColor,
+              ),
+              onPressed: onBack,
+            ),
+          ),
+          Positioned(
+            top: 4,
+            right: 4,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (onShareTap != null) ...[
+                  Semantics(
+                    button: true,
+                    label: AppLocalizations.of(
+                      context,
+                    ).pokemonShareButtonSemantics,
+                    child: IconButton(
+                      key: const Key('pokemon_detail_share_button'),
+                      tooltip: AppLocalizations.of(
+                        context,
+                      ).pokemonShareButtonSemantics,
                       style: IconButton.styleFrom(
                         backgroundColor: Colors.transparent,
                         sizeVariant: ButtonSizeVariant.medium,
                         shapeVariant: ButtonShapeVariant.round,
                       ),
                       icon: Icon(
-                        isFavorite ? Icons.favorite : Icons.favorite_border,
-                        color: isFavorite ? Colors.red : headerActionColor,
-                        size: 28,
+                        Icons.share_rounded,
+                        color: headerActionColor,
+                        size: 24,
                       ),
-                      onPressed: onFavoriteTap,
+                      onPressed: onShareTap,
                     ),
-                  ],
+                  ),
+                  const SizedBox(width: 4),
+                ],
+                IconButton(
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    sizeVariant: ButtonSizeVariant.medium,
+                    shapeVariant: ButtonShapeVariant.round,
+                  ),
+                  icon: Icon(
+                    isFavorite ? Icons.favorite : Icons.favorite_border,
+                    color: isFavorite ? Colors.red : headerActionColor,
+                    size: 28,
+                  ),
+                  onPressed: onFavoriteTap,
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 }
@@ -168,46 +169,90 @@ class PokemonDetailIdentityCard extends StatelessWidget {
     required this.displayName,
     required this.pokemonId,
     required this.types,
+    this.trailing,
+    this.isLoadingForm = false,
     super.key,
   });
 
   final String displayName;
   final int pokemonId;
   final List<PokemonType> types;
+  final Widget? trailing;
+  final bool isLoadingForm;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 44, 16, 8),
       child: DetailSurfaceCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              displayName,
-              style: Theme.of(context).textTheme.headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              PokemonFormatters.displayNumber(pokemonId),
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface
-                    .withValues(alpha: 0.6),
-                fontWeight: FontWeight.w600,
+        padding: EdgeInsets.zero,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(15),
+          child: Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                displayName,
+                                style: Theme.of(context).textTheme.headlineSmall
+                                    ?.copyWith(fontWeight: FontWeight.w800),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                PokemonFormatters.displayNumber(pokemonId),
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface
+                                          .withValues(alpha: 0.6),
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (trailing != null) ...[
+                          const SizedBox(width: 12),
+                          trailing!,
+                        ],
+                      ],
+                    ),
+                    if (types.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: types
+                            .map((type) => PokemonTypeChip(type: type))
+                            .toList(),
+                      ),
+                    ],
+                  ],
+                ),
               ),
-            ),
-            if (types.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 6,
-                runSpacing: 4,
-                children: types
-                    .map((type) => PokemonTypeChip(type: type))
-                    .toList(),
-              ),
+              if (isLoadingForm)
+                const Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: LinearProgressIndicator(
+                    key: Key('pokemon_form_loading_indicator'),
+                    minHeight: 3,
+                  ),
+                ),
             ],
-          ],
+          ),
         ),
       ),
     );

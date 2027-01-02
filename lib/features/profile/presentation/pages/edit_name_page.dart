@@ -8,8 +8,8 @@ import 'package:pokedex_app/features/auth/domain/display_name_policy.dart';
 import 'package:pokedex_app/features/auth/presentation/providers/auth_provider.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/app_button.dart';
+import 'package:pokedex_app/shared/widgets/app_floating_header.dart';
 import 'package:pokedex_app/shared/widgets/app_text_field.dart';
-import 'package:pokedex_app/shared/widgets/safe_page_body.dart';
 
 class const EditNamePage({super.key}) extends ConsumerStatefulWidget {
   @override
@@ -94,41 +94,39 @@ class _EditNamePageState extends ConsumerState<EditNamePage> {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.profileEditNameTitle)),
-      body: SafePageBody.belowAppBar(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l10n.authRegisterHeadlineName,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+    return AppFloatingHeaderScaffold(
+      title: l10n.profileEditNameTitle,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.authRegisterHeadlineName,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w700,
               ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.profileEditNameSubtitle,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.profileEditNameSubtitle,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
               ),
-              const SizedBox(height: 32),
-              AppTextField(
-                label: l10n.authNameLabel,
-                controller: _controller,
-                errorText: _error,
-              ),
-              const SizedBox(height: 32),
-              AppButton(
-                label: l10n.profileSaveButton,
-                isLoading: _loading,
-                onPressed: _loading ? null : _submit,
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 32),
+            AppTextField(
+              label: l10n.authNameLabel,
+              controller: _controller,
+              errorText: _error,
+            ),
+            const SizedBox(height: 32),
+            AppButton(
+              label: l10n.profileSaveButton,
+              isLoading: _loading,
+              onPressed: _loading ? null : _submit,
+            ),
+          ],
         ),
       ),
     );

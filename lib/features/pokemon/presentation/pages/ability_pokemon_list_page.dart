@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/network/network_errors.dart';
-import 'package:pokedex_app/core/router/navigation_helpers.dart';
 import 'package:pokedex_app/core/utils/image_cache_dimensions.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/ability_detail.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon.dart';
@@ -12,13 +11,12 @@ import 'package:pokedex_app/features/pokemon/presentation/navigation/open_pokemo
 import 'package:pokedex_app/features/pokemon/presentation/pokemon_detail_preview.dart';
 import 'package:pokedex_app/features/pokemon/presentation/providers/ability_detail_provider.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
+import 'package:pokedex_app/shared/widgets/app_floating_header.dart';
 import 'package:pokedex_app/shared/widgets/detail_surface_card.dart';
 import 'package:pokedex_app/shared/widgets/offline_banner.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_list_row_card.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_list_row_skeleton.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_list_skeleton.dart';
-import 'package:pokedex_app/shared/widgets/responsive_content_frame.dart';
-import 'package:pokedex_app/shared/widgets/safe_page_body.dart';
 
 /// Optional localized copy overrides for [AbilityPokemonListPage].
 class const AbilityPokemonListLabels({
@@ -50,34 +48,23 @@ class const AbilityPokemonListPage({
         detailAsync.asData?.value.displayName ??
         AbilityDetail.formatSlug(abilitySlug);
 
-    return ResponsiveContentFrame(
-      expandHeight: true,
-      child: Scaffold(
-        appBar: AppBar(
-          leading: BackButton(
-            onPressed: () => popOrGoHome(context),
-          ),
-          title: Text(title),
-        ),
-        body: SafePageBody.belowAppBar(
-          child: detailAsync.when(
-            loading: () => const PokemonListSkeleton(),
-            error: (error, _) {
-              final l10n = AppLocalizations.of(context);
-              return OfflineEmptyState(
-                message: friendlyErrorMessage(l10n, error),
-                isConnectivityFailure: isConnectivityFailure(error),
-                onRetry: () =>
-                    ref.invalidate(abilityDetailProvider(abilitySlug)),
-              );
-            },
-            data: (detail) => _AbilityDetailBody(
-              abilitySlug: abilitySlug,
-              detail: detail,
-              labels: copy,
-              onPokemonTap: onPokemonTap,
-            ),
-          ),
+    return AppFloatingHeaderScaffold(
+      title: title,
+      body: detailAsync.when(
+        loading: () => const PokemonListSkeleton(),
+        error: (error, _) {
+          final l10n = AppLocalizations.of(context);
+          return OfflineEmptyState(
+            message: friendlyErrorMessage(l10n, error),
+            isConnectivityFailure: isConnectivityFailure(error),
+            onRetry: () => ref.invalidate(abilityDetailProvider(abilitySlug)),
+          );
+        },
+        data: (detail) => _AbilityDetailBody(
+          abilitySlug: abilitySlug,
+          detail: detail,
+          labels: copy,
+          onPokemonTap: onPokemonTap,
         ),
       ),
     );

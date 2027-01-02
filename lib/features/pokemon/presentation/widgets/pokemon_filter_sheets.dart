@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/analytics/app_analytics.dart';
 import 'package:pokedex_app/core/constants/pokemon_types.dart';
+import 'package:pokedex_app/core/locale/app_locale_provider.dart';
 import 'package:pokedex_app/core/locale/pokemon_filters_l10n.dart';
 import 'package:pokedex_app/core/locale/pokemon_type_l10n.dart';
 import 'package:pokedex_app/core/theme/app_colors.dart';
@@ -11,11 +12,17 @@ import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_special_cat
 import 'package:pokedex_app/features/pokemon/domain/utils/pokedex_catalog_filter_engine.dart';
 import 'package:pokedex_app/features/pokemon/presentation/providers/pokemon_filters_provider.dart';
 import 'package:pokedex_app/features/pokemon/presentation/widgets/ability_picker_sheet.dart';
+import 'package:pokedex_app/features/reference_dex/presentation/providers/reference_dex_providers.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/all_types_chip.dart';
 import 'package:pokedex_app/shared/widgets/bottom_sheet_header.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_type_chip.dart';
 import 'package:pokedex_app/shared/widgets/sort_option_chip.dart';
+
+/// Localized label for PokéAPI egg-group slugs backed by [AppLocalizations].
+String eggGroupDisplayLabel(BuildContext context, String slug) {
+  return localizeEggGroupSlug(slug, AppLocalizations.of(context));
+}
 
 Future<void> showPokemonTypeSheet(BuildContext context) {
   return showModalBottomSheet<void>(
@@ -54,6 +61,16 @@ Future<void> showPokemonGenerationSheet(BuildContext context) {
     isScrollControlled: true,
     useSafeArea: true,
     builder: (context) => const _PokemonGenerationSheet(),
+  );
+}
+
+Future<void> showPokemonCategorySheet(BuildContext context) {
+  return showModalBottomSheet<void>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (context) => const _PokemonCategorySheet(),
   );
 }
 
@@ -155,6 +172,10 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final eggGroups = catalogIndex?.eggGroups ?? const <String>[];
     final abilities = catalogIndex?.abilities ?? const <String>[];
+    final targetLang = ref.watch(appLocaleProvider).pokeApiCode;
+    final cachedAbilityNames =
+        ref.watch(cachedTranslationsMapProvider(targetLang)).asData?.value ??
+        const <String, String>{};
 
     return DraggableScrollableSheet(
       expand: false,
@@ -173,23 +194,6 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
                 Navigator.pop(context);
               },
             ),
-            _SectionTitle(title: l10n.filterSpecialCategoryTitle),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: PokemonSpecialCategory.values.map((category) {
-                  final selected = filters.specialCategories.contains(category);
-                  return SortOptionChip(
-                    label: category.label(l10n),
-                    selected: selected,
-                    onTap: () => notifier.toggleSpecialCategory(category),
-                  );
-                }).toList(),
-              ),
-            ),
-            const SizedBox(height: 20),
             if (abilities.isNotEmpty) ...[
               _SectionTitle(title: l10n.filterAbilityTitle),
               Padding(
@@ -202,9 +206,11 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
                   leading: const Icon(Icons.bolt_rounded),
                   title: Text(
                     filters.abilitySlug != null
-                        ? PokedexCatalogFilterEngine.formatSlugLabel(
-                            filters.abilitySlug!,
-                          )
+                        ? (cachedAbilityNames[PokedexCatalogFilterEngine
+                                  .formatSlugLabel(filters.abilitySlug!)] ??
+                              PokedexCatalogFilterEngine.formatSlugLabel(
+                                filters.abilitySlug!,
+                              ))
                         : l10n.filterAbilityAny,
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
@@ -212,6 +218,7 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
                     context,
                     abilities: abilities,
                     selectedAbility: filters.abilitySlug,
+                    localizedNames: cachedAbilityNames,
                     labels: AbilityPickerLabels(
                       title: l10n.filterAbilityTitle,
                       searchHint: l10n.filterAbilitySearchHint,
@@ -234,7 +241,7 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
                   children: eggGroups.map((group) {
                     final selected = filters.eggGroup == group;
                     return SortOptionChip(
-                      label: PokedexCatalogFilterEngine.formatSlugLabel(group),
+                      label: eggGroupDisplayLabel(context, group),
                       selected: selected,
                       onTap: () => notifier.setEggGroup(selected ? null : group),
                     );
@@ -298,6 +305,50 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
           ],
         );
       },
+    );
+  }
+}
+
+class const _PokemonCategorySheet() extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final filters = ref.watch(pokemonFiltersProvider);
+    final notifier = ref.read(pokemonFiltersProvider.notifier);
+    final l10n = AppLocalizations.of(context);
+
+    return Semantics(
+      label: l10n.filterSpecialCategoryTitle,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BottomSheetHeader(
+              title: l10n.filterSpecialCategoryTitle,
+              onClear: () {
+                notifier.clearSpecialCategories();
+                Navigator.pop(context);
+              },
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: PokemonSpecialCategory.values.map((category) {
+                  final selected = filters.specialCategories.contains(category);
+                  return SortOptionChip(
+                    label: category.label(l10n),
+                    selected: selected,
+                    onTap: () => notifier.toggleSpecialCategory(category),
+                  );
+                }).toList(),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

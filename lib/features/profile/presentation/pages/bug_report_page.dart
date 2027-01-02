@@ -8,8 +8,8 @@ import 'package:pokedex_app/core/theme/app_colors.dart';
 import 'package:pokedex_app/features/auth/presentation/providers/auth_provider.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/app_button.dart';
+import 'package:pokedex_app/shared/widgets/app_floating_header.dart';
 import 'package:pokedex_app/shared/widgets/app_text_field.dart';
-import 'package:pokedex_app/shared/widgets/safe_page_body.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 class const BugReportPage({super.key}) extends ConsumerStatefulWidget {
@@ -159,11 +159,10 @@ class _BugReportPageState extends ConsumerState<BugReportPage> {
       }
     }
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.helpBugReportTitle)),
-      body: SafePageBody.belowAppBar(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+    return AppFloatingHeaderScaffold(
+      title: l10n.helpBugReportTitle,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -246,7 +245,6 @@ class _BugReportPageState extends ConsumerState<BugReportPage> {
               ),
             ],
           ),
-        ),
       ),
     );
   }

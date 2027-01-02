@@ -12,6 +12,13 @@ class const EvolutionChainResponse({
       ),
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'chain': chain.toJson(),
+    };
+  }
 }
 
 class const ChainLinkResponse({
@@ -33,6 +40,14 @@ class const ChainLinkResponse({
           )
           .toList(),
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'species': species.toJson(),
+      'evolves_to': evolvesTo.map((e) => e.toJson()).toList(),
+      'evolution_details': evolutionDetails.map((e) => e.toJson()).toList(),
+    };
   }
 }
 
@@ -77,6 +92,29 @@ class const EvolutionDetailResponse({
       partySpecies: _parseResource(json['party_species']),
       partyType: _parseResource(json['party_type']),
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'min_level': minLevel,
+      'trigger': trigger?.toJson(),
+      'item': item?.toJson(),
+      'time_of_day': timeOfDay,
+      'held_item': heldItem?.toJson(),
+      'min_happiness': minHappiness,
+      'min_affection': minAffection,
+      'min_beauty': minBeauty,
+      'known_move': knownMove?.toJson(),
+      'known_move_type': knownMoveType?.toJson(),
+      'trade_species': tradeSpecies?.toJson(),
+      'location': location?.toJson(),
+      'needs_overworld_rain': needsOverworldRain,
+      'turn_upside_down': turnUpsideDown,
+      'gender': gender,
+      'relative_physical_stats': relativePhysicalStats,
+      'party_species': partySpecies?.toJson(),
+      'party_type': partyType?.toJson(),
+    };
   }
 
   static NamedApiResource? _parseResource(Object? value) {

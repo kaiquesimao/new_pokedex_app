@@ -1,0 +1,4 @@
+• Offline Pokédex pack in Settings with progress controls and a dismissible download banner
+• Moves, Items, and Abilities integrated into "Search by..." with translations and floating headers
+• Reorganized filters with Category promoted, localized egg groups, and a distinct Sort control
+• Detail page adds a Lv. 1–100 slider, move search, form arrows with live stats, persistent cache, and reminder prompts

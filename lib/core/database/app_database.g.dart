@@ -942,6 +942,750 @@ class CachedRegionalPokedexEntriesCompanion
   }
 }
 
+class $CachedReferenceEntriesTable extends CachedReferenceEntries
+    with TableInfo<$CachedReferenceEntriesTable, CachedReferenceEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedReferenceEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _slugMeta = const VerificationMeta('slug');
+  @override
+  late final GeneratedColumn<String> slug = GeneratedColumn<String>(
+    'slug',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadJsonMeta = const VerificationMeta(
+    'payloadJson',
+  );
+  @override
+  late final GeneratedColumn<String> payloadJson = GeneratedColumn<String>(
+    'payload_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cachedAtMeta = const VerificationMeta(
+    'cachedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> cachedAt = GeneratedColumn<DateTime>(
+    'cached_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    category,
+    slug,
+    name,
+    payloadJson,
+    cachedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_reference_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedReferenceEntry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('slug')) {
+      context.handle(
+        _slugMeta,
+        slug.isAcceptableOrUnknown(data['slug']!, _slugMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_slugMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('payload_json')) {
+      context.handle(
+        _payloadJsonMeta,
+        payloadJson.isAcceptableOrUnknown(
+          data['payload_json']!,
+          _payloadJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadJsonMeta);
+    }
+    if (data.containsKey('cached_at')) {
+      context.handle(
+        _cachedAtMeta,
+        cachedAt.isAcceptableOrUnknown(data['cached_at']!, _cachedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cachedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {category, slug};
+  @override
+  CachedReferenceEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedReferenceEntry(
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      slug: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}slug'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      payloadJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload_json'],
+      )!,
+      cachedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}cached_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedReferenceEntriesTable createAlias(String alias) {
+    return $CachedReferenceEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class CachedReferenceEntry extends DataClass
+    implements Insertable<CachedReferenceEntry> {
+  final String category;
+  final String slug;
+  final String name;
+  final String payloadJson;
+  final DateTime cachedAt;
+  const CachedReferenceEntry({
+    required this.category,
+    required this.slug,
+    required this.name,
+    required this.payloadJson,
+    required this.cachedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['category'] = Variable<String>(category);
+    map['slug'] = Variable<String>(slug);
+    map['name'] = Variable<String>(name);
+    map['payload_json'] = Variable<String>(payloadJson);
+    map['cached_at'] = Variable<DateTime>(cachedAt);
+    return map;
+  }
+
+  CachedReferenceEntriesCompanion toCompanion(bool nullToAbsent) {
+    return CachedReferenceEntriesCompanion(
+      category: Value(category),
+      slug: Value(slug),
+      name: Value(name),
+      payloadJson: Value(payloadJson),
+      cachedAt: Value(cachedAt),
+    );
+  }
+
+  factory CachedReferenceEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedReferenceEntry(
+      category: serializer.fromJson<String>(json['category']),
+      slug: serializer.fromJson<String>(json['slug']),
+      name: serializer.fromJson<String>(json['name']),
+      payloadJson: serializer.fromJson<String>(json['payloadJson']),
+      cachedAt: serializer.fromJson<DateTime>(json['cachedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'category': serializer.toJson<String>(category),
+      'slug': serializer.toJson<String>(slug),
+      'name': serializer.toJson<String>(name),
+      'payloadJson': serializer.toJson<String>(payloadJson),
+      'cachedAt': serializer.toJson<DateTime>(cachedAt),
+    };
+  }
+
+  CachedReferenceEntry copyWith({
+    String? category,
+    String? slug,
+    String? name,
+    String? payloadJson,
+    DateTime? cachedAt,
+  }) => CachedReferenceEntry(
+    category: category ?? this.category,
+    slug: slug ?? this.slug,
+    name: name ?? this.name,
+    payloadJson: payloadJson ?? this.payloadJson,
+    cachedAt: cachedAt ?? this.cachedAt,
+  );
+  CachedReferenceEntry copyWithCompanion(CachedReferenceEntriesCompanion data) {
+    return CachedReferenceEntry(
+      category: data.category.present ? data.category.value : this.category,
+      slug: data.slug.present ? data.slug.value : this.slug,
+      name: data.name.present ? data.name.value : this.name,
+      payloadJson: data.payloadJson.present
+          ? data.payloadJson.value
+          : this.payloadJson,
+      cachedAt: data.cachedAt.present ? data.cachedAt.value : this.cachedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedReferenceEntry(')
+          ..write('category: $category, ')
+          ..write('slug: $slug, ')
+          ..write('name: $name, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('cachedAt: $cachedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(category, slug, name, payloadJson, cachedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedReferenceEntry &&
+          other.category == this.category &&
+          other.slug == this.slug &&
+          other.name == this.name &&
+          other.payloadJson == this.payloadJson &&
+          other.cachedAt == this.cachedAt);
+}
+
+class CachedReferenceEntriesCompanion
+    extends UpdateCompanion<CachedReferenceEntry> {
+  final Value<String> category;
+  final Value<String> slug;
+  final Value<String> name;
+  final Value<String> payloadJson;
+  final Value<DateTime> cachedAt;
+  final Value<int> rowid;
+  const CachedReferenceEntriesCompanion({
+    this.category = const Value.absent(),
+    this.slug = const Value.absent(),
+    this.name = const Value.absent(),
+    this.payloadJson = const Value.absent(),
+    this.cachedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedReferenceEntriesCompanion.insert({
+    required String category,
+    required String slug,
+    required String name,
+    required String payloadJson,
+    required DateTime cachedAt,
+    this.rowid = const Value.absent(),
+  }) : category = Value(category),
+       slug = Value(slug),
+       name = Value(name),
+       payloadJson = Value(payloadJson),
+       cachedAt = Value(cachedAt);
+  static Insertable<CachedReferenceEntry> custom({
+    Expression<String>? category,
+    Expression<String>? slug,
+    Expression<String>? name,
+    Expression<String>? payloadJson,
+    Expression<DateTime>? cachedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (category != null) 'category': category,
+      if (slug != null) 'slug': slug,
+      if (name != null) 'name': name,
+      if (payloadJson != null) 'payload_json': payloadJson,
+      if (cachedAt != null) 'cached_at': cachedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedReferenceEntriesCompanion copyWith({
+    Value<String>? category,
+    Value<String>? slug,
+    Value<String>? name,
+    Value<String>? payloadJson,
+    Value<DateTime>? cachedAt,
+    Value<int>? rowid,
+  }) {
+    return CachedReferenceEntriesCompanion(
+      category: category ?? this.category,
+      slug: slug ?? this.slug,
+      name: name ?? this.name,
+      payloadJson: payloadJson ?? this.payloadJson,
+      cachedAt: cachedAt ?? this.cachedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (slug.present) {
+      map['slug'] = Variable<String>(slug.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (payloadJson.present) {
+      map['payload_json'] = Variable<String>(payloadJson.value);
+    }
+    if (cachedAt.present) {
+      map['cached_at'] = Variable<DateTime>(cachedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedReferenceEntriesCompanion(')
+          ..write('category: $category, ')
+          ..write('slug: $slug, ')
+          ..write('name: $name, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('cachedAt: $cachedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedTranslationsTable extends CachedTranslations
+    with TableInfo<$CachedTranslationsTable, CachedTranslation> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedTranslationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _fromLangMeta = const VerificationMeta(
+    'fromLang',
+  );
+  @override
+  late final GeneratedColumn<String> fromLang = GeneratedColumn<String>(
+    'from_lang',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _toLangMeta = const VerificationMeta('toLang');
+  @override
+  late final GeneratedColumn<String> toLang = GeneratedColumn<String>(
+    'to_lang',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceTextMeta = const VerificationMeta(
+    'sourceText',
+  );
+  @override
+  late final GeneratedColumn<String> sourceText = GeneratedColumn<String>(
+    'source_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _translatedTextMeta = const VerificationMeta(
+    'translatedText',
+  );
+  @override
+  late final GeneratedColumn<String> translatedText = GeneratedColumn<String>(
+    'translated_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cachedAtMeta = const VerificationMeta(
+    'cachedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> cachedAt = GeneratedColumn<DateTime>(
+    'cached_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    fromLang,
+    toLang,
+    sourceText,
+    translatedText,
+    cachedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_translations';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedTranslation> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('from_lang')) {
+      context.handle(
+        _fromLangMeta,
+        fromLang.isAcceptableOrUnknown(data['from_lang']!, _fromLangMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fromLangMeta);
+    }
+    if (data.containsKey('to_lang')) {
+      context.handle(
+        _toLangMeta,
+        toLang.isAcceptableOrUnknown(data['to_lang']!, _toLangMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_toLangMeta);
+    }
+    if (data.containsKey('source_text')) {
+      context.handle(
+        _sourceTextMeta,
+        sourceText.isAcceptableOrUnknown(data['source_text']!, _sourceTextMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceTextMeta);
+    }
+    if (data.containsKey('translated_text')) {
+      context.handle(
+        _translatedTextMeta,
+        translatedText.isAcceptableOrUnknown(
+          data['translated_text']!,
+          _translatedTextMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_translatedTextMeta);
+    }
+    if (data.containsKey('cached_at')) {
+      context.handle(
+        _cachedAtMeta,
+        cachedAt.isAcceptableOrUnknown(data['cached_at']!, _cachedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cachedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {fromLang, toLang, sourceText};
+  @override
+  CachedTranslation map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedTranslation(
+      fromLang: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}from_lang'],
+      )!,
+      toLang: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}to_lang'],
+      )!,
+      sourceText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_text'],
+      )!,
+      translatedText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}translated_text'],
+      )!,
+      cachedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}cached_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedTranslationsTable createAlias(String alias) {
+    return $CachedTranslationsTable(attachedDatabase, alias);
+  }
+}
+
+class CachedTranslation extends DataClass
+    implements Insertable<CachedTranslation> {
+  final String fromLang;
+  final String toLang;
+  final String sourceText;
+  final String translatedText;
+  final DateTime cachedAt;
+  const CachedTranslation({
+    required this.fromLang,
+    required this.toLang,
+    required this.sourceText,
+    required this.translatedText,
+    required this.cachedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['from_lang'] = Variable<String>(fromLang);
+    map['to_lang'] = Variable<String>(toLang);
+    map['source_text'] = Variable<String>(sourceText);
+    map['translated_text'] = Variable<String>(translatedText);
+    map['cached_at'] = Variable<DateTime>(cachedAt);
+    return map;
+  }
+
+  CachedTranslationsCompanion toCompanion(bool nullToAbsent) {
+    return CachedTranslationsCompanion(
+      fromLang: Value(fromLang),
+      toLang: Value(toLang),
+      sourceText: Value(sourceText),
+      translatedText: Value(translatedText),
+      cachedAt: Value(cachedAt),
+    );
+  }
+
+  factory CachedTranslation.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedTranslation(
+      fromLang: serializer.fromJson<String>(json['fromLang']),
+      toLang: serializer.fromJson<String>(json['toLang']),
+      sourceText: serializer.fromJson<String>(json['sourceText']),
+      translatedText: serializer.fromJson<String>(json['translatedText']),
+      cachedAt: serializer.fromJson<DateTime>(json['cachedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'fromLang': serializer.toJson<String>(fromLang),
+      'toLang': serializer.toJson<String>(toLang),
+      'sourceText': serializer.toJson<String>(sourceText),
+      'translatedText': serializer.toJson<String>(translatedText),
+      'cachedAt': serializer.toJson<DateTime>(cachedAt),
+    };
+  }
+
+  CachedTranslation copyWith({
+    String? fromLang,
+    String? toLang,
+    String? sourceText,
+    String? translatedText,
+    DateTime? cachedAt,
+  }) => CachedTranslation(
+    fromLang: fromLang ?? this.fromLang,
+    toLang: toLang ?? this.toLang,
+    sourceText: sourceText ?? this.sourceText,
+    translatedText: translatedText ?? this.translatedText,
+    cachedAt: cachedAt ?? this.cachedAt,
+  );
+  CachedTranslation copyWithCompanion(CachedTranslationsCompanion data) {
+    return CachedTranslation(
+      fromLang: data.fromLang.present ? data.fromLang.value : this.fromLang,
+      toLang: data.toLang.present ? data.toLang.value : this.toLang,
+      sourceText: data.sourceText.present
+          ? data.sourceText.value
+          : this.sourceText,
+      translatedText: data.translatedText.present
+          ? data.translatedText.value
+          : this.translatedText,
+      cachedAt: data.cachedAt.present ? data.cachedAt.value : this.cachedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedTranslation(')
+          ..write('fromLang: $fromLang, ')
+          ..write('toLang: $toLang, ')
+          ..write('sourceText: $sourceText, ')
+          ..write('translatedText: $translatedText, ')
+          ..write('cachedAt: $cachedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(fromLang, toLang, sourceText, translatedText, cachedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedTranslation &&
+          other.fromLang == this.fromLang &&
+          other.toLang == this.toLang &&
+          other.sourceText == this.sourceText &&
+          other.translatedText == this.translatedText &&
+          other.cachedAt == this.cachedAt);
+}
+
+class CachedTranslationsCompanion extends UpdateCompanion<CachedTranslation> {
+  final Value<String> fromLang;
+  final Value<String> toLang;
+  final Value<String> sourceText;
+  final Value<String> translatedText;
+  final Value<DateTime> cachedAt;
+  final Value<int> rowid;
+  const CachedTranslationsCompanion({
+    this.fromLang = const Value.absent(),
+    this.toLang = const Value.absent(),
+    this.sourceText = const Value.absent(),
+    this.translatedText = const Value.absent(),
+    this.cachedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedTranslationsCompanion.insert({
+    required String fromLang,
+    required String toLang,
+    required String sourceText,
+    required String translatedText,
+    required DateTime cachedAt,
+    this.rowid = const Value.absent(),
+  }) : fromLang = Value(fromLang),
+       toLang = Value(toLang),
+       sourceText = Value(sourceText),
+       translatedText = Value(translatedText),
+       cachedAt = Value(cachedAt);
+  static Insertable<CachedTranslation> custom({
+    Expression<String>? fromLang,
+    Expression<String>? toLang,
+    Expression<String>? sourceText,
+    Expression<String>? translatedText,
+    Expression<DateTime>? cachedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (fromLang != null) 'from_lang': fromLang,
+      if (toLang != null) 'to_lang': toLang,
+      if (sourceText != null) 'source_text': sourceText,
+      if (translatedText != null) 'translated_text': translatedText,
+      if (cachedAt != null) 'cached_at': cachedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedTranslationsCompanion copyWith({
+    Value<String>? fromLang,
+    Value<String>? toLang,
+    Value<String>? sourceText,
+    Value<String>? translatedText,
+    Value<DateTime>? cachedAt,
+    Value<int>? rowid,
+  }) {
+    return CachedTranslationsCompanion(
+      fromLang: fromLang ?? this.fromLang,
+      toLang: toLang ?? this.toLang,
+      sourceText: sourceText ?? this.sourceText,
+      translatedText: translatedText ?? this.translatedText,
+      cachedAt: cachedAt ?? this.cachedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (fromLang.present) {
+      map['from_lang'] = Variable<String>(fromLang.value);
+    }
+    if (toLang.present) {
+      map['to_lang'] = Variable<String>(toLang.value);
+    }
+    if (sourceText.present) {
+      map['source_text'] = Variable<String>(sourceText.value);
+    }
+    if (translatedText.present) {
+      map['translated_text'] = Variable<String>(translatedText.value);
+    }
+    if (cachedAt.present) {
+      map['cached_at'] = Variable<DateTime>(cachedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedTranslationsCompanion(')
+          ..write('fromLang: $fromLang, ')
+          ..write('toLang: $toLang, ')
+          ..write('sourceText: $sourceText, ')
+          ..write('translatedText: $translatedText, ')
+          ..write('cachedAt: $cachedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -952,6 +1696,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $CachedRegionalPokedexEntriesTable cachedRegionalPokedexEntries =
       $CachedRegionalPokedexEntriesTable(this);
+  late final $CachedReferenceEntriesTable cachedReferenceEntries =
+      $CachedReferenceEntriesTable(this);
+  late final $CachedTranslationsTable cachedTranslations =
+      $CachedTranslationsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -960,6 +1708,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     cachedPokemonEntries,
     pokemonNameIndex,
     cachedRegionalPokedexEntries,
+    cachedReferenceEntries,
+    cachedTranslations,
   ];
 }
 
@@ -1581,6 +2331,467 @@ typedef $$CachedRegionalPokedexEntriesTableProcessedTableManager =
       CachedRegionalPokedexEntry,
       PrefetchHooks Function()
     >;
+typedef $$CachedReferenceEntriesTableCreateCompanionBuilder =
+    CachedReferenceEntriesCompanion Function({
+      required String category,
+      required String slug,
+      required String name,
+      required String payloadJson,
+      required DateTime cachedAt,
+      Value<int> rowid,
+    });
+typedef $$CachedReferenceEntriesTableUpdateCompanionBuilder =
+    CachedReferenceEntriesCompanion Function({
+      Value<String> category,
+      Value<String> slug,
+      Value<String> name,
+      Value<String> payloadJson,
+      Value<DateTime> cachedAt,
+      Value<int> rowid,
+    });
+
+class $$CachedReferenceEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedReferenceEntriesTable> {
+  $$CachedReferenceEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get slug => $composableBuilder(
+    column: $table.slug,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get cachedAt => $composableBuilder(
+    column: $table.cachedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedReferenceEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedReferenceEntriesTable> {
+  $$CachedReferenceEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get slug => $composableBuilder(
+    column: $table.slug,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get cachedAt => $composableBuilder(
+    column: $table.cachedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedReferenceEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedReferenceEntriesTable> {
+  $$CachedReferenceEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<String> get slug =>
+      $composableBuilder(column: $table.slug, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get cachedAt =>
+      $composableBuilder(column: $table.cachedAt, builder: (column) => column);
+}
+
+class $$CachedReferenceEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedReferenceEntriesTable,
+          CachedReferenceEntry,
+          $$CachedReferenceEntriesTableFilterComposer,
+          $$CachedReferenceEntriesTableOrderingComposer,
+          $$CachedReferenceEntriesTableAnnotationComposer,
+          $$CachedReferenceEntriesTableCreateCompanionBuilder,
+          $$CachedReferenceEntriesTableUpdateCompanionBuilder,
+          (
+            CachedReferenceEntry,
+            BaseReferences<
+              _$AppDatabase,
+              $CachedReferenceEntriesTable,
+              CachedReferenceEntry
+            >,
+          ),
+          CachedReferenceEntry,
+          PrefetchHooks Function()
+        > {
+  $$CachedReferenceEntriesTableTableManager(
+    _$AppDatabase db,
+    $CachedReferenceEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedReferenceEntriesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$CachedReferenceEntriesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$CachedReferenceEntriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> category = const Value.absent(),
+                Value<String> slug = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> payloadJson = const Value.absent(),
+                Value<DateTime> cachedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedReferenceEntriesCompanion(
+                category: category,
+                slug: slug,
+                name: name,
+                payloadJson: payloadJson,
+                cachedAt: cachedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String category,
+                required String slug,
+                required String name,
+                required String payloadJson,
+                required DateTime cachedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CachedReferenceEntriesCompanion.insert(
+                category: category,
+                slug: slug,
+                name: name,
+                payloadJson: payloadJson,
+                cachedAt: cachedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $CachedReferenceEntriesTable,
+                    CachedReferenceEntry
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $CachedReferenceEntriesTable,
+                    CachedReferenceEntry
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedReferenceEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedReferenceEntriesTable,
+      CachedReferenceEntry,
+      $$CachedReferenceEntriesTableFilterComposer,
+      $$CachedReferenceEntriesTableOrderingComposer,
+      $$CachedReferenceEntriesTableAnnotationComposer,
+      $$CachedReferenceEntriesTableCreateCompanionBuilder,
+      $$CachedReferenceEntriesTableUpdateCompanionBuilder,
+      (
+        CachedReferenceEntry,
+        BaseReferences<
+          _$AppDatabase,
+          $CachedReferenceEntriesTable,
+          CachedReferenceEntry
+        >,
+      ),
+      CachedReferenceEntry,
+      PrefetchHooks Function()
+    >;
+typedef $$CachedTranslationsTableCreateCompanionBuilder =
+    CachedTranslationsCompanion Function({
+      required String fromLang,
+      required String toLang,
+      required String sourceText,
+      required String translatedText,
+      required DateTime cachedAt,
+      Value<int> rowid,
+    });
+typedef $$CachedTranslationsTableUpdateCompanionBuilder =
+    CachedTranslationsCompanion Function({
+      Value<String> fromLang,
+      Value<String> toLang,
+      Value<String> sourceText,
+      Value<String> translatedText,
+      Value<DateTime> cachedAt,
+      Value<int> rowid,
+    });
+
+class $$CachedTranslationsTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedTranslationsTable> {
+  $$CachedTranslationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get fromLang => $composableBuilder(
+    column: $table.fromLang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get toLang => $composableBuilder(
+    column: $table.toLang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceText => $composableBuilder(
+    column: $table.sourceText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get translatedText => $composableBuilder(
+    column: $table.translatedText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get cachedAt => $composableBuilder(
+    column: $table.cachedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedTranslationsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedTranslationsTable> {
+  $$CachedTranslationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get fromLang => $composableBuilder(
+    column: $table.fromLang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get toLang => $composableBuilder(
+    column: $table.toLang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceText => $composableBuilder(
+    column: $table.sourceText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get translatedText => $composableBuilder(
+    column: $table.translatedText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get cachedAt => $composableBuilder(
+    column: $table.cachedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedTranslationsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedTranslationsTable> {
+  $$CachedTranslationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get fromLang =>
+      $composableBuilder(column: $table.fromLang, builder: (column) => column);
+
+  GeneratedColumn<String> get toLang =>
+      $composableBuilder(column: $table.toLang, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceText => $composableBuilder(
+    column: $table.sourceText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get translatedText => $composableBuilder(
+    column: $table.translatedText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get cachedAt =>
+      $composableBuilder(column: $table.cachedAt, builder: (column) => column);
+}
+
+class $$CachedTranslationsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedTranslationsTable,
+          CachedTranslation,
+          $$CachedTranslationsTableFilterComposer,
+          $$CachedTranslationsTableOrderingComposer,
+          $$CachedTranslationsTableAnnotationComposer,
+          $$CachedTranslationsTableCreateCompanionBuilder,
+          $$CachedTranslationsTableUpdateCompanionBuilder,
+          (
+            CachedTranslation,
+            BaseReferences<
+              _$AppDatabase,
+              $CachedTranslationsTable,
+              CachedTranslation
+            >,
+          ),
+          CachedTranslation,
+          PrefetchHooks Function()
+        > {
+  $$CachedTranslationsTableTableManager(
+    _$AppDatabase db,
+    $CachedTranslationsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedTranslationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedTranslationsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedTranslationsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> fromLang = const Value.absent(),
+                Value<String> toLang = const Value.absent(),
+                Value<String> sourceText = const Value.absent(),
+                Value<String> translatedText = const Value.absent(),
+                Value<DateTime> cachedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedTranslationsCompanion(
+                fromLang: fromLang,
+                toLang: toLang,
+                sourceText: sourceText,
+                translatedText: translatedText,
+                cachedAt: cachedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String fromLang,
+                required String toLang,
+                required String sourceText,
+                required String translatedText,
+                required DateTime cachedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CachedTranslationsCompanion.insert(
+                fromLang: fromLang,
+                toLang: toLang,
+                sourceText: sourceText,
+                translatedText: translatedText,
+                cachedAt: cachedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CachedTranslationsTable, CachedTranslation>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $CachedTranslationsTable,
+                    CachedTranslation
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedTranslationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedTranslationsTable,
+      CachedTranslation,
+      $$CachedTranslationsTableFilterComposer,
+      $$CachedTranslationsTableOrderingComposer,
+      $$CachedTranslationsTableAnnotationComposer,
+      $$CachedTranslationsTableCreateCompanionBuilder,
+      $$CachedTranslationsTableUpdateCompanionBuilder,
+      (
+        CachedTranslation,
+        BaseReferences<
+          _$AppDatabase,
+          $CachedTranslationsTable,
+          CachedTranslation
+        >,
+      ),
+      CachedTranslation,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -1595,4 +2806,11 @@ class $AppDatabaseManager {
         _db,
         _db.cachedRegionalPokedexEntries,
       );
+  $$CachedReferenceEntriesTableTableManager get cachedReferenceEntries =>
+      $$CachedReferenceEntriesTableTableManager(
+        _db,
+        _db.cachedReferenceEntries,
+      );
+  $$CachedTranslationsTableTableManager get cachedTranslations =>
+      $$CachedTranslationsTableTableManager(_db, _db.cachedTranslations);
 }

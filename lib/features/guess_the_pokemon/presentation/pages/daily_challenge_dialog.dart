@@ -13,9 +13,8 @@ import 'package:pokedex_app/features/guess_the_pokemon/presentation/providers/da
 import 'package:pokedex_app/features/guess_the_pokemon/presentation/widgets/game_option_button.dart';
 import 'package:pokedex_app/features/notifications/presentation/widgets/daily_notification_opt_in_dialog.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
+import 'package:pokedex_app/shared/widgets/app_floating_header.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_sprite_image.dart';
-import 'package:pokedex_app/shared/widgets/responsive_content_frame.dart';
-import 'package:pokedex_app/shared/widgets/safe_page_body.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// Full-screen route for playing or reviewing today's daily challenge.
@@ -78,50 +77,46 @@ class const DailyChallengeDialog({
     final isDark = theme.brightness == Brightness.dark;
     final status = state.status;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.dailyChallengeTitle)),
-      body: SafePageBody.belowAppBar(
-        child: ResponsiveContentFrame(
-          expandHeight: true,
-          child: switch (status) {
-            null when state.phase == DailyChallengePhase.error => Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      l10n.dailyChallengeLoadError,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 16),
-                    FilledButton.icon(
-                      onPressed: () => unawaited(
-                        ref
-                            .read(dailyChallengeProvider.notifier)
-                            .load(force: true),
-                      ),
-                      icon: const Icon(Icons.refresh),
-                      label: Text(l10n.gameRetryButton),
-                    ),
-                  ],
+    return AppFloatingHeaderScaffold(
+      title: l10n.dailyChallengeTitle,
+      leading: CloseButton(onPressed: () => Navigator.of(context).pop()),
+      body: switch (status) {
+        null when state.phase == DailyChallengePhase.error => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n.dailyChallengeLoadError,
+                  textAlign: TextAlign.center,
                 ),
-              ),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: () => unawaited(
+                    ref
+                        .read(dailyChallengeProvider.notifier)
+                        .load(force: true),
+                  ),
+                  icon: const Icon(Icons.refresh),
+                  label: Text(l10n.gameRetryButton),
+                ),
+              ],
             ),
-            null => const Center(child: CircularProgressIndicator.adaptive()),
-            _ => _buildContent(
-              context,
-              ref,
-              state,
-              isAuthenticated: isAuthenticated,
-              isDark: isDark,
-              colors: colors,
-              theme: theme,
-              l10n: l10n,
-            ),
-          },
+          ),
         ),
-      ),
+        null => const Center(child: CircularProgressIndicator.adaptive()),
+        _ => _buildContent(
+          context,
+          ref,
+          state,
+          isAuthenticated: isAuthenticated,
+          isDark: isDark,
+          colors: colors,
+          theme: theme,
+          l10n: l10n,
+        ),
+      },
     );
   }
 

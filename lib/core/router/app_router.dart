@@ -34,6 +34,12 @@ import 'package:pokedex_app/features/pokemon/presentation/pokemon_detail_preview
 import 'package:pokedex_app/features/profile/presentation/pages/profile_extra_pages.dart'
     deferred as profile_extras;
 import 'package:pokedex_app/features/profile/presentation/pages/profile_page.dart';
+import 'package:pokedex_app/features/reference_dex/presentation/pages/abilities_dex_page.dart';
+import 'package:pokedex_app/features/reference_dex/presentation/pages/item_detail_page.dart';
+import 'package:pokedex_app/features/reference_dex/presentation/pages/items_dex_page.dart';
+import 'package:pokedex_app/features/reference_dex/presentation/pages/move_detail_page.dart';
+import 'package:pokedex_app/features/reference_dex/presentation/pages/moves_dex_page.dart';
+import 'package:pokedex_app/features/reference_dex/presentation/widgets/reference_dex_quick_chips.dart';
 import 'package:pokedex_app/features/regions/presentation/pages/regional_pokedex_page.dart';
 import 'package:pokedex_app/features/regions/presentation/pages/regions_page.dart';
 import 'package:pokedex_app/features/shell/presentation/pages/main_shell_page.dart';
@@ -317,6 +323,15 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ),
 
       GoRoute(
+        path: '/abilities',
+        parentNavigatorKey: appRootNavigatorKey,
+        builder: (context, state) => AbilitiesDexPage(
+          labels: _referenceDexLabels(AppLocalizations.of(context)),
+          initialQuery: state.uri.queryParameters['q'] ?? '',
+        ),
+      ),
+
+      GoRoute(
         path: '/abilities/:slug',
         parentNavigatorKey: appRootNavigatorKey,
         builder: (context, state) {
@@ -337,6 +352,42 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             ),
           );
         },
+      ),
+
+      GoRoute(
+        path: '/moves',
+        parentNavigatorKey: appRootNavigatorKey,
+        builder: (context, state) => MovesDexPage(
+          labels: _referenceDexLabels(AppLocalizations.of(context)),
+          initialQuery: state.uri.queryParameters['q'] ?? '',
+        ),
+      ),
+
+      GoRoute(
+        path: '/moves/:slug',
+        parentNavigatorKey: appRootNavigatorKey,
+        builder: (context, state) => MoveDetailPage(
+          moveSlug: state.pathParameters['slug']!.toLowerCase(),
+          labels: _referenceDexLabels(AppLocalizations.of(context)),
+        ),
+      ),
+
+      GoRoute(
+        path: '/items',
+        parentNavigatorKey: appRootNavigatorKey,
+        builder: (context, state) => ItemsDexPage(
+          labels: _referenceDexLabels(AppLocalizations.of(context)),
+          initialQuery: state.uri.queryParameters['q'] ?? '',
+        ),
+      ),
+
+      GoRoute(
+        path: '/items/:slug',
+        parentNavigatorKey: appRootNavigatorKey,
+        builder: (context, state) => ItemDetailPage(
+          itemSlug: state.pathParameters['slug']!.toLowerCase(),
+          labels: _referenceDexLabels(AppLocalizations.of(context)),
+        ),
       ),
 
       GoRoute(
@@ -462,3 +513,32 @@ final goRouterProvider = Provider<GoRouter>((ref) {
 
   return router;
 });
+
+ReferenceDexLabels _referenceDexLabels(AppLocalizations l10n) {
+  return ReferenceDexLabels(
+    movesTitle: l10n.referenceDexMovesTitle,
+    itemsTitle: l10n.referenceDexItemsTitle,
+    abilitiesTitle: l10n.referenceDexAbilitiesTitle,
+    searchMovesHint: l10n.referenceDexSearchMovesHint,
+    searchItemsHint: l10n.referenceDexSearchItemsHint,
+    searchAbilitiesHint: l10n.referenceDexSearchAbilitiesHint,
+    emptySearchMessage: l10n.referenceDexEmptySearchMessage,
+    emptyListMessage: l10n.referenceDexEmptyListMessage,
+    effectTitle: l10n.referenceDexEffectTitle,
+    powerLabel: l10n.referenceDexPowerLabel,
+    accuracyLabel: l10n.referenceDexAccuracyLabel,
+    ppLabel: l10n.referenceDexPpLabel,
+    priorityLabel: l10n.referenceDexPriorityLabel,
+    physicalLabel: l10n.referenceDexPhysicalLabel,
+    specialLabel: l10n.referenceDexSpecialLabel,
+    statusLabel: l10n.referenceDexStatusLabel,
+    learnedByTitle: l10n.referenceDexLearnedByTitle,
+    heldByTitle: l10n.referenceDexHeldByTitle,
+    costLabel: l10n.referenceDexCostLabel,
+    categoryLabel: l10n.referenceDexCategoryLabel,
+    freeLabel: l10n.referenceDexFreeLabel,
+    noPokemonMessage: l10n.referenceDexNoPokemonMessage,
+    showMoreLabel: l10n.referenceDexShowMoreLabel,
+    showLessLabel: l10n.referenceDexShowLessLabel,
+  );
+}
