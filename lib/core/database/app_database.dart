@@ -48,20 +48,32 @@ class CachedReferenceEntries extends Table {
   Set<Column> get primaryKey => {category, slug};
 }
 
+class CachedTranslations extends Table {
+  TextColumn get fromLang => text()();
+  TextColumn get toLang => text()();
+  TextColumn get sourceText => text()();
+  TextColumn get translatedText => text()();
+  DateTimeColumn get cachedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {fromLang, toLang, sourceText};
+}
+
 @DriftDatabase(
   tables: [
     CachedPokemonEntries,
     PokemonNameIndex,
     CachedRegionalPokedexEntries,
     CachedReferenceEntries,
+    CachedTranslations,
   ],
 )
 class AppDatabase([QueryExecutor? executor]) extends _$AppDatabase {
   this : super(executor ?? _openConnection());
 
-  // Schema version and migration updated to v5 (adds CachedReferenceEntries).
+  // Schema version and migration updated to v6 (adds CachedTranslations).
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -81,6 +93,9 @@ class AppDatabase([QueryExecutor? executor]) extends _$AppDatabase {
       }
       if (from < 5) {
         await migrator.createTable(cachedReferenceEntries);
+      }
+      if (from < 6) {
+        await migrator.createTable(cachedTranslations);
       }
     },
   );
@@ -404,6 +419,51 @@ class AppDatabase([QueryExecutor? executor]) extends _$AppDatabase {
     return (select(
       cachedRegionalPokedexEntries,
     )..where((t) => t.regionName.equals(regionName))).getSingleOrNull();
+  }
+
+  Future<String?> getTranslation({
+    required String fromLang,
+    required String toLang,
+    required String sourceText,
+  }) async {
+    final row =
+        await (select(cachedTranslations)..where(
+              (t) =>
+                  t.fromLang.equals(fromLang) &
+                  t.toLang.equals(toLang) &
+                  t.sourceText.equals(sourceText),
+            ))
+            .getSingleOrNull();
+    return row?.translatedText;
+  }
+
+  Future<void> upsertTranslation({
+    required String fromLang,
+    required String toLang,
+    required String sourceText,
+    required String translatedText,
+  }) {
+    return into(cachedTranslations).insertOnConflictUpdate(
+      CachedTranslationsCompanion(
+        fromLang: Value(fromLang),
+        toLang: Value(toLang),
+        sourceText: Value(sourceText),
+        translatedText: Value(translatedText),
+        cachedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  Future<Map<String, String>> listTranslationsForPair({
+    required String fromLang,
+    required String toLang,
+  }) async {
+    final rows =
+        await (select(cachedTranslations)..where(
+              (t) => t.fromLang.equals(fromLang) & t.toLang.equals(toLang),
+            ))
+            .get();
+    return {for (final row in rows) row.sourceText: row.translatedText};
   }
 
   static QueryExecutor _openConnection() {

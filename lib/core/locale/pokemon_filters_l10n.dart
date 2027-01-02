@@ -79,3 +79,35 @@ extension GenerationL10n on AppLocalizations {
     };
   }
 }
+
+/// Localizes a PokéAPI egg group slug in PT-BR or EN.
+String localizeEggGroupLabel(String slug, {required String localeCode}) {
+  final normalized = slug.trim().toLowerCase();
+  final isPt = localeCode.trim().toLowerCase().startsWith('pt');
+
+  final localized = switch (normalized) {
+    'monster' => isPt ? 'Monstro' : 'Monster',
+    'water1' => isPt ? 'Água 1' : 'Water 1',
+    'bug' => isPt ? 'Inseto' : 'Bug',
+    'flying' => isPt ? 'Voador' : 'Flying',
+    'ground' => isPt ? 'Campo' : 'Field',
+    'fairy' => isPt ? 'Fada' : 'Fairy',
+    'plant' => isPt ? 'Planta' : 'Grass',
+    'humanshape' => isPt ? 'Humanoide' : 'Human-Like',
+    'water3' => isPt ? 'Água 3' : 'Water 3',
+    'mineral' => 'Mineral',
+    'indeterminate' => isPt ? 'Amorfo' : 'Amorphous',
+    'water2' => isPt ? 'Água 2' : 'Water 2',
+    'ditto' => 'Ditto',
+    'dragon' => isPt ? 'Dragão' : 'Dragon',
+    'no-eggs' => isPt ? 'Sem Ovos' : 'No Eggs Discovered',
+    _ => null,
+  };
+  if (localized != null) return localized;
+
+  final words = normalized
+      .split(RegExp(r'[-_\s]+'))
+      .where((part) => part.isNotEmpty)
+      .map((part) => '${part[0].toUpperCase()}${part.substring(1)}');
+  return words.join(' ');
+}

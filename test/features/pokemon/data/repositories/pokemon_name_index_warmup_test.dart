@@ -276,7 +276,9 @@ void main() {
       allowClear.complete();
       await repository.warmPokemonNameIndex();
 
-      expect(remote.speciesCallCount, greaterThan(3));
+      // Species payloads are persisted in Drift, so locale rebuild reuses them
+      // without re-fetching from remote while still indexing PT-BR names.
+      expect(remote.speciesCallCount, 3);
       final ptHits = await repository.searchPokemonRefsByName('Pikachuzinho');
       expect(ptHits.any((r) => r.id == 25), isTrue);
     },

@@ -1,6 +1,9 @@
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex_app/core/database/app_database.dart';
 import 'package:pokedex_app/core/locale/app_locale.dart';
+import 'package:pokedex_app/core/providers/core_providers.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_move.dart';
 import 'package:pokedex_app/features/pokemon/presentation/providers/pokemon_moves_provider.dart';
 import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_moveset_section.dart';
@@ -89,12 +92,15 @@ void main() {
   testWidgets('starts collapsed showing count and expands on tap without early fetches', (
     tester,
   ) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
     var fetchCount = 0;
 
     await pumpLocalizedApp(
       tester,
       locale: AppLocale.en,
       overrides: [
+        appDatabaseProvider.overrideWithValue(db),
         moveJsonFetcherProvider.overrideWithValue((slug) async {
           fetchCount++;
           return fakeMovePayload(slug);
@@ -137,10 +143,13 @@ void main() {
   testWidgets('filters moves by learn method and hides absent methods', (
     tester,
   ) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
     await pumpLocalizedApp(
       tester,
       locale: AppLocale.en,
       overrides: [
+        appDatabaseProvider.overrideWithValue(db),
         moveJsonFetcherProvider.overrideWithValue(
           (slug) async => fakeMovePayload(slug),
         ),
@@ -174,12 +183,15 @@ void main() {
   });
 
   testWidgets('invokes onMoveTap with move slug', (tester) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
     String? tappedSlug;
 
     await pumpLocalizedApp(
       tester,
       locale: AppLocale.en,
       overrides: [
+        appDatabaseProvider.overrideWithValue(db),
         moveJsonFetcherProvider.overrideWithValue(
           (slug) async => fakeMovePayload(slug),
         ),
@@ -206,6 +218,8 @@ void main() {
   testWidgets('caps visible moves and expands with Show all button', (
     tester,
   ) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
     final manyMoves = List.generate(
       30,
       (i) => PokemonMoveEntry(
@@ -219,6 +233,7 @@ void main() {
       tester,
       locale: AppLocale.en,
       overrides: [
+        appDatabaseProvider.overrideWithValue(db),
         moveJsonFetcherProvider.overrideWithValue((slug) async {
           fetched.add(slug);
           return {'name': slug};
@@ -250,10 +265,13 @@ void main() {
   testWidgets('handles offline or failing move fetches gracefully', (
     tester,
   ) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
     await pumpLocalizedApp(
       tester,
       locale: AppLocale.en,
       overrides: [
+        appDatabaseProvider.overrideWithValue(db),
         moveJsonFetcherProvider.overrideWithValue((slug) async {
           throw Exception('offline');
         }),

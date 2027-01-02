@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:pokedex_app/core/constants/pokemon_sprite_urls.dart';
 import 'package:pokedex_app/core/constants/pokemon_types.dart';
 import 'package:pokedex_app/core/database/app_database.dart';
+import 'package:pokedex_app/features/pokemon/data/models/evolution_models.dart';
 import 'package:pokedex_app/features/pokemon/data/models/pokemon_models.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_ref.dart';
@@ -11,6 +12,82 @@ import 'package:pokedex_app/features/pokemon/domain/utils/pokemon_display_names.
 typedef PokemonNameIndexRef = ({int id, String name, String localizedName});
 
 class PokemonLocalDataSource(final AppDatabase _db) {
+  static const String speciesCategory = 'pokemon_species';
+  static const String evolutionChainCategory = 'evolution_chain';
+
+  Future<PokemonSpeciesResponse?> getSpecies(
+    int speciesId, {
+    bool allowStale = false,
+  }) async {
+    final entry = await _db.getReferenceEntry(
+      category: speciesCategory,
+      slug: '$speciesId',
+    );
+    if (entry == null) return null;
+    if (!allowStale && !_db.isFresh(entry.cachedAt)) return null;
+    try {
+      final decoded = jsonDecode(entry.payloadJson);
+      if (decoded is Map<String, dynamic>) {
+        return PokemonSpeciesResponse.fromJson(decoded);
+      }
+      if (decoded is Map<Object?, Object?>) {
+        return PokemonSpeciesResponse.fromJson(
+          Map<String, dynamic>.from(decoded),
+        );
+      }
+    } on FormatException {
+      return null;
+    }
+    return null;
+  }
+
+  Future<void> saveSpecies(PokemonSpeciesResponse species) {
+    return _db.upsertReferenceEntry(
+      category: speciesCategory,
+      slug: '${species.id}',
+      name: '${species.id}',
+      payloadJson: jsonEncode(species.toJson()),
+    );
+  }
+
+  Future<EvolutionChainResponse?> getEvolutionChain(
+    int chainId, {
+    bool allowStale = false,
+  }) async {
+    final entry = await _db.getReferenceEntry(
+      category: evolutionChainCategory,
+      slug: '$chainId',
+    );
+    if (entry == null) return null;
+    if (!allowStale && !_db.isFresh(entry.cachedAt)) return null;
+    try {
+      final decoded = jsonDecode(entry.payloadJson);
+      if (decoded is Map<String, dynamic>) {
+        return EvolutionChainResponse.fromJson(decoded);
+      }
+      if (decoded is Map<Object?, Object?>) {
+        return EvolutionChainResponse.fromJson(
+          Map<String, dynamic>.from(decoded),
+        );
+      }
+    } on FormatException {
+      return null;
+    }
+    return null;
+  }
+
+  Future<void> saveEvolutionChain(
+    int chainId,
+    EvolutionChainResponse chain,
+  ) {
+    return _db.upsertReferenceEntry(
+      category: evolutionChainCategory,
+      slug: '$chainId',
+      name: '$chainId',
+      payloadJson: jsonEncode(chain.toJson()),
+    );
+  }
+
   Future<PokemonSummary?> getSummary(int id, {bool allowStale = false}) async {
     final entry = await _db.getEntry(id);
     if (entry == null) return null;

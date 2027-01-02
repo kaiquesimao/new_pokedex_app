@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:pokedex_app/core/database/app_database.dart';
+import 'package:pokedex_app/core/locale/machine_translation_backend.dart';
 import 'package:pokedex_app/core/locale/poke_api_localized_text.dart';
 import 'package:pokedex_app/features/pokemon/data/models/pokemon_move_models.dart';
 import 'package:pokedex_app/features/reference_dex/domain/entities/reference_dex_entities.dart';
@@ -14,8 +15,11 @@ typedef ReferenceJsonFetcher = Future<Map<String, dynamic>> Function(
 /// Drift-first repository for Moves, Items, and Abilities reference data.
 class ReferenceDexRepository(
   final AppDatabase _db,
-  final ReferenceJsonFetcher _fetchJson,
-) {
+  final ReferenceJsonFetcher _fetchJson, {
+  MachineTranslationBackend? machineTranslation,
+}) {
+  final MachineTranslationBackend? _machineTranslation = machineTranslation;
+
   static const String moveDetailCategory = 'move_detail';
   static const String itemDetailCategory = 'item_detail';
 
@@ -85,7 +89,7 @@ class ReferenceDexRepository(
     );
 
     if (cached != null && _db.isFresh(cached.cachedAt)) {
-      return parseMoveDetailPayload(
+      return _localizeMoveDetail(
         _decodeJsonMap(cached.payloadJson),
         fallbackSlug: normalizedSlug,
         targetLang: targetLang,
@@ -94,7 +98,7 @@ class ReferenceDexRepository(
 
     try {
       final json = await _fetchJson('/move/$normalizedSlug');
-      final detail = parseMoveDetailPayload(
+      final baseDetail = parseMoveDetailPayload(
         json,
         fallbackSlug: normalizedSlug,
         targetLang: targetLang,
@@ -102,13 +106,17 @@ class ReferenceDexRepository(
       await _db.upsertReferenceEntry(
         category: moveDetailCategory,
         slug: normalizedSlug,
-        name: detail.name,
+        name: baseDetail.name,
         payloadJson: jsonEncode(json),
       );
-      return detail;
+      return await _localizeMoveDetail(
+        json,
+        fallbackSlug: normalizedSlug,
+        targetLang: targetLang,
+      );
     } on Object {
       if (cached != null) {
-        return parseMoveDetailPayload(
+        return _localizeMoveDetail(
           _decodeJsonMap(cached.payloadJson),
           fallbackSlug: normalizedSlug,
           targetLang: targetLang,
@@ -131,7 +139,7 @@ class ReferenceDexRepository(
     );
 
     if (cached != null && _db.isFresh(cached.cachedAt)) {
-      return parseItemDetailPayload(
+      return _localizeItemDetail(
         _decodeJsonMap(cached.payloadJson),
         fallbackSlug: normalizedSlug,
         targetLang: targetLang,
@@ -140,7 +148,7 @@ class ReferenceDexRepository(
 
     try {
       final json = await _fetchJson('/item/$normalizedSlug');
-      final detail = parseItemDetailPayload(
+      final baseDetail = parseItemDetailPayload(
         json,
         fallbackSlug: normalizedSlug,
         targetLang: targetLang,
@@ -148,13 +156,17 @@ class ReferenceDexRepository(
       await _db.upsertReferenceEntry(
         category: itemDetailCategory,
         slug: normalizedSlug,
-        name: detail.name,
+        name: baseDetail.name,
         payloadJson: jsonEncode(json),
       );
-      return detail;
+      return await _localizeItemDetail(
+        json,
+        fallbackSlug: normalizedSlug,
+        targetLang: targetLang,
+      );
     } on Object {
       if (cached != null) {
-        return parseItemDetailPayload(
+        return _localizeItemDetail(
           _decodeJsonMap(cached.payloadJson),
           fallbackSlug: normalizedSlug,
           targetLang: targetLang,
@@ -162,6 +174,245 @@ class ReferenceDexRepository(
       }
       rethrow;
     }
+  }
+
+  Future<String?> _translateIfNeeded(
+    String? text, {
+    required bool isOfficial,
+    required String targetLang,
+  }) async {
+    final mt = _machineTranslation;
+    if (mt == null ||
+        isOfficial ||
+        targetLang == 'en' ||
+        text == null ||
+        text.trim().isEmpty) {
+      return text;
+    }
+    final translated = await mt.translate(
+      text: text,
+      fromLang: 'en',
+      toLang: targetLang,
+    );
+    return (translated != null && translated.trim().isNotEmpty)
+        ? translated.trim()
+        : text;
+  }
+
+  Future<ReferenceMoveDetail> _localizeMoveDetail(
+    Map<String, dynamic> json, {
+    required String fallbackSlug,
+    required String targetLang,
+  }) async {
+    final detail = parseMoveDetailPayload(
+      json,
+      fallbackSlug: fallbackSlug,
+      targetLang: targetLang,
+    );
+    if (_machineTranslation == null || targetLang == 'en') return detail;
+
+    final names = _extractMapList(json['names']);
+    final hasOfficialName = PokeApiLocalizedText.hasEntry(
+      names,
+      targetLang,
+      'name',
+    );
+    final effectEntries = _extractMapList(json['effect_entries']);
+    final usedFlavorFallback =
+        !_hasEffectEntryForLang(effectEntries, targetLang, 'short_effect') &&
+        !_hasEffectEntryForLang(effectEntries, 'en', 'short_effect') &&
+        !_hasEffectEntryForLang(effectEntries, targetLang, 'effect') &&
+        !_hasEffectEntryForLang(effectEntries, 'en', 'effect');
+    final flavorEntries = _extractMapList(json['flavor_text_entries']);
+    final hasOfficialFlavor =
+        usedFlavorFallback &&
+        PokeApiLocalizedText.hasEntry(flavorEntries, targetLang, 'flavor_text');
+
+    final shortOfficial = usedFlavorFallback
+        ? hasOfficialFlavor
+        : _hasEffectEntryForLang(effectEntries, targetLang, 'short_effect');
+    final effectOfficial = usedFlavorFallback
+        ? hasOfficialFlavor
+        : _hasEffectEntryForLang(effectEntries, targetLang, 'effect');
+
+    final nameFuture = _translateIfNeeded(
+      detail.name,
+      isOfficial: hasOfficialName,
+      targetLang: targetLang,
+    );
+
+    String? shortEffect;
+    String? effect;
+    if (detail.shortEffect != null &&
+        detail.shortEffect == detail.effect &&
+        !shortOfficial &&
+        !effectOfficial) {
+      final results = await Future.wait([
+        nameFuture,
+        _translateIfNeeded(
+          detail.shortEffect,
+          isOfficial: false,
+          targetLang: targetLang,
+        ),
+      ]);
+      shortEffect = results[1];
+      effect = results[1];
+      return ReferenceMoveDetail(
+        slug: detail.slug,
+        name: results[0] ?? detail.name,
+        type: detail.type,
+        damageClass: detail.damageClass,
+        power: detail.power,
+        accuracy: detail.accuracy,
+        pp: detail.pp,
+        priority: detail.priority,
+        effect: effect,
+        shortEffect: shortEffect,
+        learnedByPokemon: detail.learnedByPokemon,
+      );
+    }
+
+    final results = await Future.wait([
+      nameFuture,
+      _translateIfNeeded(
+        detail.shortEffect,
+        isOfficial: shortOfficial,
+        targetLang: targetLang,
+      ),
+      _translateIfNeeded(
+        detail.effect,
+        isOfficial: effectOfficial,
+        targetLang: targetLang,
+      ),
+    ]);
+    return ReferenceMoveDetail(
+      slug: detail.slug,
+      name: results[0] ?? detail.name,
+      type: detail.type,
+      damageClass: detail.damageClass,
+      power: detail.power,
+      accuracy: detail.accuracy,
+      pp: detail.pp,
+      priority: detail.priority,
+      effect: results[2],
+      shortEffect: results[1],
+      learnedByPokemon: detail.learnedByPokemon,
+    );
+  }
+
+  Future<ReferenceItemDetail> _localizeItemDetail(
+    Map<String, dynamic> json, {
+    required String fallbackSlug,
+    required String targetLang,
+  }) async {
+    final detail = parseItemDetailPayload(
+      json,
+      fallbackSlug: fallbackSlug,
+      targetLang: targetLang,
+    );
+    if (_machineTranslation == null || targetLang == 'en') return detail;
+
+    final names = _extractMapList(json['names']);
+    final hasOfficialName = PokeApiLocalizedText.hasEntry(
+      names,
+      targetLang,
+      'name',
+    );
+    final effectEntries = _extractMapList(json['effect_entries']);
+    final usedFlavorFallback =
+        !_hasEffectEntryForLang(effectEntries, targetLang, 'short_effect') &&
+        !_hasEffectEntryForLang(effectEntries, 'en', 'short_effect') &&
+        !_hasEffectEntryForLang(effectEntries, targetLang, 'effect') &&
+        !_hasEffectEntryForLang(effectEntries, 'en', 'effect');
+    final flavorEntries = _extractMapList(json['flavor_text_entries']);
+    final hasOfficialFlavor =
+        usedFlavorFallback &&
+        PokeApiLocalizedText.hasEntry(flavorEntries, targetLang, 'flavor_text');
+
+    final shortOfficial = usedFlavorFallback
+        ? hasOfficialFlavor
+        : _hasEffectEntryForLang(effectEntries, targetLang, 'short_effect');
+    final effectOfficial = usedFlavorFallback
+        ? hasOfficialFlavor
+        : _hasEffectEntryForLang(effectEntries, targetLang, 'effect');
+
+    final nameFuture = _translateIfNeeded(
+      detail.name,
+      isOfficial: hasOfficialName,
+      targetLang: targetLang,
+    );
+    final categoryFuture = _translateIfNeeded(
+      detail.category,
+      isOfficial: false,
+      targetLang: targetLang,
+    );
+
+    if (detail.shortEffect != null &&
+        detail.shortEffect == detail.effect &&
+        !shortOfficial &&
+        !effectOfficial) {
+      final results = await Future.wait([
+        nameFuture,
+        categoryFuture,
+        _translateIfNeeded(
+          detail.shortEffect,
+          isOfficial: false,
+          targetLang: targetLang,
+        ),
+      ]);
+      return ReferenceItemDetail(
+        slug: detail.slug,
+        name: results[0] ?? detail.name,
+        spriteUrl: detail.spriteUrl,
+        category: results[1],
+        cost: detail.cost,
+        effect: results[2],
+        shortEffect: results[2],
+        heldByPokemon: detail.heldByPokemon,
+      );
+    }
+
+    final results = await Future.wait([
+      nameFuture,
+      categoryFuture,
+      _translateIfNeeded(
+        detail.shortEffect,
+        isOfficial: shortOfficial,
+        targetLang: targetLang,
+      ),
+      _translateIfNeeded(
+        detail.effect,
+        isOfficial: effectOfficial,
+        targetLang: targetLang,
+      ),
+    ]);
+    return ReferenceItemDetail(
+      slug: detail.slug,
+      name: results[0] ?? detail.name,
+      spriteUrl: detail.spriteUrl,
+      category: results[1],
+      cost: detail.cost,
+      effect: results[3],
+      shortEffect: results[2],
+      heldByPokemon: detail.heldByPokemon,
+    );
+  }
+
+  static bool _hasEffectEntryForLang(
+    List<Map<String, dynamic>> entries,
+    String lang,
+    String key,
+  ) {
+    for (final entry in entries) {
+      final language = entry['language'];
+      final langName = language is Map<Object?, Object?>
+          ? language['name'] as String?
+          : null;
+      if (langName != lang) continue;
+      final text = entry[key] as String?;
+      if (text != null && text.trim().isNotEmpty) return true;
+    }
+    return false;
   }
 
   /// Pure parser for a PokéAPI `/move/{slug}` response body.

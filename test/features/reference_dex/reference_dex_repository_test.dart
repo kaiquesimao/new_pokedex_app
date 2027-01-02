@@ -1,13 +1,18 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pokedex_app/core/constants/pokemon_types.dart';
 import 'package:pokedex_app/core/database/app_database.dart';
 import 'package:pokedex_app/core/errors/app_exception.dart';
 import 'package:pokedex_app/core/locale/api_load_target.dart';
+import 'package:pokedex_app/core/locale/game_text_resolver_provider.dart';
+import 'package:pokedex_app/core/locale/machine_translation_backend.dart';
+import 'package:pokedex_app/core/providers/core_providers.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_move.dart';
 import 'package:pokedex_app/features/reference_dex/data/reference_dex_repository.dart';
 import 'package:pokedex_app/features/reference_dex/domain/entities/reference_dex_entities.dart';
+import 'package:pokedex_app/features/reference_dex/presentation/providers/reference_dex_providers.dart';
 
 void main() {
   late AppDatabase db;
@@ -318,6 +323,134 @@ void main() {
       expect(detail.shortEffect, 'A spray-type medicine that restores 20 HP.');
       expect(detail.effect, 'A spray-type medicine that restores 20 HP.');
       expect(detail.heldByPokemon, isEmpty);
+    });
+  });
+
+  group('ReferenceDexRepository machine translation', () {
+    test('translates move name and effects in pt-br when no official entry', () async {
+      final translations = <String, String>{
+        'Thunderbolt': 'Choque do Trovão',
+        'Has a 10% chance to paralyze.': 'Tem 10% de chance de paralisar.',
+        'Inflicts damage. Has a 10% chance to paralyze.':
+            'Causa dano. Tem 10% de chance de paralisar.',
+      };
+      final mt = DriftMachineTranslationBackend(
+        db,
+        translateFn: (text, from, to) async => translations[text] ?? text,
+      );
+      final repo = ReferenceDexRepository(
+        db,
+        (_) async => {
+          'name': 'thunderbolt',
+          'effect_chance': 10,
+          'names': [
+            {
+              'name': 'Thunderbolt',
+              'language': {'name': 'en'},
+            },
+          ],
+          'effect_entries': [
+            {
+              'effect':
+                  r'Inflicts damage. Has a $effect_chance% chance to paralyze.',
+              'short_effect': r'Has a $effect_chance% chance to paralyze.',
+              'language': {'name': 'en'},
+            },
+          ],
+        },
+        machineTranslation: mt,
+      );
+
+      final detail = await repo.getMoveDetail('thunderbolt', targetLang: 'pt-br');
+      expect(detail.name, 'Choque do Trovão');
+      expect(detail.shortEffect, 'Tem 10% de chance de paralisar.');
+      expect(detail.effect, 'Causa dano. Tem 10% de chance de paralisar.');
+      expect(
+        await db.getTranslation(
+          fromLang: 'en',
+          toLang: 'pt-br',
+          sourceText: 'Thunderbolt',
+        ),
+        'Choque do Trovão',
+      );
+    });
+
+    test('translates cached EN item detail into pt-br including category', () async {
+      var fetches = 0;
+      final translations = <String, String>{
+        'Potion': 'Poção',
+        'Healing': 'Cura',
+        'Restores 20 HP.': 'Restaura 20 HP.',
+      };
+      final mt = DriftMachineTranslationBackend(
+        db,
+        translateFn: (text, from, to) async => translations[text] ?? text,
+      );
+      final repo = ReferenceDexRepository(
+        db,
+        (_) async {
+          fetches++;
+          return {
+            'name': 'potion',
+            'cost': 200,
+            'category': {'name': 'healing'},
+            'names': [
+              {
+                'name': 'Potion',
+                'language': {'name': 'en'},
+              },
+            ],
+            'effect_entries': [
+              {
+                'short_effect': 'Restores 20 HP.',
+                'effect': 'Restores 20 HP.',
+                'language': {'name': 'en'},
+              },
+            ],
+          };
+        },
+        machineTranslation: mt,
+      );
+
+      // First call populates Drift cache in EN.
+      final en = await repo.getItemDetail('potion');
+      expect(en.name, 'Potion');
+      expect(fetches, 1);
+
+      // Second call in PT-BR reuses cached JSON and translates name, category, effects.
+      final pt = await repo.getItemDetail('potion', targetLang: 'pt-br');
+      expect(fetches, 1);
+      expect(pt.name, 'Poção');
+      expect(pt.category, 'Cura');
+      expect(pt.shortEffect, 'Restaura 20 HP.');
+      expect(pt.effect, 'Restaura 20 HP.');
+    });
+
+    test('referenceLocalizedLabelProvider and cachedTranslationsMapProvider work', () async {
+      final mt = DriftMachineTranslationBackend(
+        db,
+        translateFn: (text, from, to) async => 'MT:$text',
+      );
+      final container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          machineTranslationBackendProvider.overrideWithValue(mt),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final label = await container.read(
+        referenceLocalizedLabelProvider((
+          fallbackName: 'Rare Candy',
+          targetLang: 'pt-br',
+        )).future,
+      );
+      expect(label, 'MT:Rare Candy');
+
+      final map = await container.read(
+        cachedTranslationsMapProvider('pt-br').future,
+      );
+      expect(map['Rare Candy'], 'MT:Rare Candy');
     });
   });
 }
