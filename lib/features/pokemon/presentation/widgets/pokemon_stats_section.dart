@@ -8,6 +8,8 @@ import 'package:pokedex_app/shared/widgets/pokemon_stat_bar.dart';
 /// Visualization mode inside [PokemonStatsSection].
 enum PokemonStatsViewMode { bars, radar }
 
+enum _PokemonStatScaleMode { base, byLevel }
+
 /// Localized copy bundle for [PokemonStatsSection].
 ///
 /// Defaults to concise English strings so the widget compiles and tests
@@ -20,8 +22,14 @@ class const PokemonStatsLabels({
   final String levelBase = 'Base',
   final String level50 = 'Lv. 50',
   final String level100 = 'Lv. 100',
+  final String levelModeLabel = 'By level',
+  final String levelShortPrefix = 'Lv.',
   final String assumptionsCaption =
       'Min: 0 IV, 0 EV · Max: 31 IV, 252 EV · Neutral nature',
+  final String assumptionsTitle = 'Calculation parameters',
+  final String assumptionsMinLabel = 'Min: 0 IV · 0 EV',
+  final String assumptionsMaxLabel = 'Max: 31 IV · 252 EV',
+  final String assumptionsNatureLabel = 'Neutral nature (1.0×)',
   final String hp = 'HP',
   final String attack = 'Attack',
   final String defense = 'Defense',
@@ -51,7 +59,7 @@ class const PokemonStatsLabels({
 }
 
 /// Collapsible Pokémon stats section supporting Bars/Radar views and
-/// Base / Lv. 50 / Lv. 100 neutral-nature min–max ranges.
+/// Base or Lv. 1–100 neutral-nature min–max ranges.
 class const PokemonStatsSection({
   required final PokemonDetail pokemon,
   super.key,
@@ -65,14 +73,23 @@ class const PokemonStatsSection({
 }
 
 class _PokemonStatsSectionState extends State<PokemonStatsSection> {
+  static const List<int> _levelPresets = [1, 50, 100];
+
   late bool _expanded;
   PokemonStatsViewMode _viewMode = PokemonStatsViewMode.bars;
-  PokemonStatLevelMode _levelMode = PokemonStatLevelMode.base;
+  _PokemonStatScaleMode _scaleMode = _PokemonStatScaleMode.base;
+  int _selectedLevel = 50;
 
   @override
   void initState() {
     super.initState();
     _expanded = widget.initiallyExpanded;
+  }
+
+  void _setLevel(int level) {
+    final clamped = level.clamp(1, 100);
+    if (clamped == _selectedLevel) return;
+    setState(() => _selectedLevel = clamped);
   }
 
   @override
@@ -81,8 +98,9 @@ class _PokemonStatsSectionState extends State<PokemonStatsSection> {
     final labels = widget.labels ?? const PokemonStatsLabels();
     final accent = widget.accentColor ?? theme.colorScheme.primary;
     final total = calculateBst(widget.pokemon.stats);
-    final maxValue = statDisplayMaxForLevel(_levelMode);
-    final level = _levelMode.level;
+    final isLevelMode = _scaleMode == _PokemonStatScaleMode.byLevel;
+    final level = isLevelMode ? _selectedLevel : null;
+    final maxValue = isLevelMode ? kLevelStatDisplayMax : kBaseStatDisplayMax;
 
     final card = DetailSurfaceCard(
       child: Column(
@@ -136,28 +154,33 @@ class _PokemonStatsSectionState extends State<PokemonStatsSection> {
           ),
           if (_expanded) ...[
             const SizedBox(height: 12),
-            _SegmentedPillGroup<PokemonStatLevelMode>(
+            _SegmentedPillGroup<_PokemonStatScaleMode>(
               accentColor: accent,
-              selected: _levelMode,
-              onChanged: (mode) => setState(() => _levelMode = mode),
+              selected: _scaleMode,
+              onChanged: (mode) => setState(() => _scaleMode = mode),
               items: [
                 _SegmentItem(
                   key: const Key('pokemon_stats_level_base'),
-                  value: PokemonStatLevelMode.base,
+                  value: _PokemonStatScaleMode.base,
                   label: labels.levelBase,
                 ),
                 _SegmentItem(
-                  key: const Key('pokemon_stats_level_50'),
-                  value: PokemonStatLevelMode.level50,
-                  label: labels.level50,
-                ),
-                _SegmentItem(
-                  key: const Key('pokemon_stats_level_100'),
-                  value: PokemonStatLevelMode.level100,
-                  label: labels.level100,
+                  key: const Key('pokemon_stats_level_custom'),
+                  value: _PokemonStatScaleMode.byLevel,
+                  label: labels.levelModeLabel,
                 ),
               ],
             ),
+            if (isLevelMode) ...[
+              const SizedBox(height: 10),
+              _LevelSliderPanel(
+                level: _selectedLevel,
+                levelPrefix: labels.levelShortPrefix,
+                presets: _levelPresets,
+                accentColor: accent,
+                onChanged: _setLevel,
+              ),
+            ],
             const SizedBox(height: 8),
             _SegmentedPillGroup<PokemonStatsViewMode>(
               accentColor: accent,
@@ -194,32 +217,14 @@ class _PokemonStatsSectionState extends State<PokemonStatsSection> {
                 level: level,
               ),
             if (level != null) ...[
-              const SizedBox(height: 10),
-              Row(
+              const SizedBox(height: 12),
+              _StatAssumptionsCard(
                 key: const Key('pokemon_stats_assumptions_caption'),
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 1),
-                    child: Icon(
-                      Icons.info_outline_rounded,
-                      size: 14,
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      labels.assumptionsCaption,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurface.withValues(
-                          alpha: 0.65,
-                        ),
-                        height: 1.3,
-                      ),
-                    ),
-                  ),
-                ],
+                accentColor: accent,
+                title: labels.assumptionsTitle,
+                minLabel: labels.assumptionsMinLabel,
+                maxLabel: labels.assumptionsMaxLabel,
+                natureLabel: labels.assumptionsNatureLabel,
               ),
             ],
           ],
@@ -430,6 +435,228 @@ class const _PokemonStatRangeBar({
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class const _LevelSliderPanel({
+  required final int level,
+  required final String levelPrefix,
+  required final List<int> presets,
+  required final Color accentColor,
+  required final ValueChanged<int> onChanged,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final activeTextColor =
+        ThemeData.estimateBrightnessForColor(accentColor) == Brightness.dark
+        ? Colors.white
+        : Colors.black87;
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+      decoration: BoxDecoration(
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.05)
+            : Colors.black.withValues(alpha: 0.035),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: accentColor.withValues(alpha: 0.18),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                key: const Key('pokemon_stats_level_badge'),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: accentColor.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  '$levelPrefix $level',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: accentColor,
+                    fontWeight: FontWeight.w800,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    for (final preset in presets)
+                      _LevelPresetChip(
+                        key: Key('pokemon_stats_preset_$preset'),
+                        label: '$levelPrefix $preset',
+                        selected: level == preset,
+                        accentColor: accentColor,
+                        activeTextColor: activeTextColor,
+                        onTap: () => onChanged(preset),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              activeTrackColor: accentColor,
+              inactiveTrackColor: accentColor.withValues(alpha: 0.2),
+              thumbColor: accentColor,
+              overlayColor: accentColor.withValues(alpha: 0.16),
+              trackHeight: 4,
+            ),
+            child: Slider(
+              key: const Key('pokemon_stats_level_slider'),
+              min: 1,
+              max: 100,
+              divisions: 99,
+              value: level.toDouble(),
+              activeColor: accentColor,
+              label: '$levelPrefix $level',
+              onChanged: (value) => onChanged(value.round()),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class const _LevelPresetChip({
+  required final String label,
+  required final bool selected,
+  required final Color accentColor,
+  required final Color activeTextColor,
+  required final VoidCallback onTap,
+  super.key,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 140),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: selected
+                ? accentColor
+                : theme.colorScheme.surface.withValues(alpha: 0.7),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: selected
+                  ? accentColor
+                  : theme.colorScheme.onSurface.withValues(alpha: 0.16),
+            ),
+          ),
+          child: Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: selected
+                  ? activeTextColor
+                  : theme.colorScheme.onSurface.withValues(alpha: 0.8),
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class const _StatAssumptionsCard({
+  required final Color accentColor,
+  required final String title,
+  required final String minLabel,
+  required final String maxLabel,
+  required final String natureLabel,
+  super.key,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final pills = [minLabel, maxLabel, natureLabel];
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: accentColor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: accentColor.withValues(alpha: 0.22),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.tune_rounded, size: 16, color: accentColor),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  title,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              for (final pill in pills)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surface.withValues(
+                      alpha: isDark ? 0.55 : 0.88,
+                    ),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: accentColor.withValues(alpha: 0.24),
+                    ),
+                  ),
+                  child: Text(
+                    pill,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }

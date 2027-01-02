@@ -397,6 +397,86 @@ void main() {
 
     expect(recorder.stopCalls, hasLength(1));
   });
+
+  testWidgets('renders single ability once inside titled abilities section', (
+    tester,
+  ) async {
+    const pokemon = PokemonDetail(
+      id: 25,
+      name: 'pikachu',
+      height: 4,
+      weight: 60,
+      types: [PokemonType.electric],
+      stats: [PokemonStat(name: 'hp', baseStat: 35)],
+      abilities: [
+        PokemonAbility(name: 'Static', slug: 'static', isHidden: false),
+      ],
+      genderRate: 4,
+      category: 'Mouse Pokémon',
+    );
+
+    await pumpLocalizedApp(
+      tester,
+      overrides: _defaultGameTextOverrides(),
+      child: const Scaffold(
+        body: SingleChildScrollView(
+          child: PokemonDetailAboutSection(
+            pokemon: pokemon,
+            abilitiesTitle: 'Abilities',
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('pokemon_abilities_section')), findsOneWidget);
+    expect(find.text('Abilities'), findsOneWidget);
+    expect(find.byKey(const ValueKey('ability_chip_static')), findsOneWidget);
+    expect(find.text('static'), findsOneWidget);
+  });
+
+  testWidgets('renders normal and hidden abilities once each without duplicates', (
+    tester,
+  ) async {
+    const pokemon = PokemonDetail(
+      id: 6,
+      name: 'charizard',
+      height: 17,
+      weight: 905,
+      types: [PokemonType.fire, PokemonType.flying],
+      stats: [PokemonStat(name: 'hp', baseStat: 78)],
+      abilities: [
+        PokemonAbility(name: 'Blaze', slug: 'blaze', isHidden: false),
+        PokemonAbility(
+          name: 'Solar Power',
+          slug: 'solar-power',
+          isHidden: true,
+        ),
+      ],
+      genderRate: 1,
+      category: 'Flame Pokémon',
+    );
+
+    await pumpLocalizedApp(
+      tester,
+      overrides: _defaultGameTextOverrides(),
+      child: const Scaffold(
+        body: SingleChildScrollView(
+          child: PokemonDetailAboutSection(pokemon: pokemon),
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('pokemon_abilities_section')), findsOneWidget);
+    expect(find.byKey(const ValueKey('ability_chip_blaze')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('ability_chip_solar-power')),
+      findsOneWidget,
+    );
+    expect(find.text('blaze'), findsOneWidget);
+    expect(find.textContaining('solar-power'), findsOneWidget);
+    expect(find.byIcon(Icons.bolt_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
+  });
 }
 
 class _RecordingDescriptionTtsForWidget extends PokemonDescriptionTtsNotifier {

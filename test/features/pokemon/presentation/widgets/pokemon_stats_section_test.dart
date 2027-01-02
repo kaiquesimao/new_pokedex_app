@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/constants/pokemon_types.dart';
 import 'package:pokedex_app/core/theme/app_theme.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon.dart';
+import 'package:pokedex_app/features/pokemon/domain/utils/pokemon_stat_calculator.dart';
 import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_stats_radar_chart.dart';
 import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_stats_section.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_stat_bar.dart';
@@ -112,45 +113,70 @@ void main() {
   });
 
   testWidgets(
-    'switches Base / Lv. 50 / Lv. 100 and shows assumptions caption',
+    'switches Base / By level slider, presets, and shows assumptions card',
     (tester) async {
       await _pumpSection(tester);
 
-      // Base mode hides assumptions caption.
+      // Base mode hides slider and assumptions card.
+      expect(find.byKey(const Key('pokemon_stats_level_slider')), findsNothing);
       expect(
         find.byKey(const Key('pokemon_stats_assumptions_caption')),
         findsNothing,
       );
 
-      // Lv. 50 displays exact range and caption.
-      await tester.tap(find.byKey(const Key('pokemon_stats_level_50')));
+      // Switch to By level -> defaults to Lv. 50.
+      await tester.tap(find.byKey(const Key('pokemon_stats_level_custom')));
       await tester.pumpAndSettle();
 
+      expect(
+        find.byKey(const Key('pokemon_stats_level_slider')),
+        findsOneWidget,
+      );
       expect(
         find.byKey(const Key('pokemon_stats_assumptions_caption')),
         findsOneWidget,
       );
-      expect(
-        find.text('Min: 0 IV, 0 EV · Max: 31 IV, 252 EV · Neutral nature'),
-        findsOneWidget,
-      );
+      expect(find.text('Calculation parameters'), findsOneWidget);
+      expect(find.text('Min: 0 IV · 0 EV'), findsOneWidget);
+      expect(find.text('Max: 31 IV · 252 EV'), findsOneWidget);
+      expect(find.text('Neutral nature (1.0×)'), findsOneWidget);
       expect(find.text('95 – 142'), findsNWidgets(2)); // HP and Speed
 
-      // Lv. 100 updates ranges and keeps caption visible.
-      await tester.tap(find.byKey(const Key('pokemon_stats_level_100')));
+      // Preset Lv. 100 updates badge and stat ranges.
+      await tester.tap(find.byKey(const Key('pokemon_stats_preset_100')));
       await tester.pumpAndSettle();
 
-      expect(
-        find.byKey(const Key('pokemon_stats_assumptions_caption')),
-        findsOneWidget,
-      );
       expect(find.text('180 – 274'), findsOneWidget);
       expect(find.text('185 – 279'), findsOneWidget);
 
-      // Back to Base hides caption again.
+      // Preset Lv. 1 updates badge and stat ranges.
+      await tester.tap(find.byKey(const Key('pokemon_stats_preset_1')));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<Slider>(find.byKey(const Key('pokemon_stats_level_slider'))).value,
+        1,
+      );
+      final lv1Range = calculateStatRange(
+        statName: 'hp',
+        baseStat: 35,
+        level: 1,
+      );
+      expect(find.text('${lv1Range.min} – ${lv1Range.max}'), findsOneWidget);
+
+      // Drag slider to update level dynamically.
+      final slider = tester.widget<Slider>(
+        find.byKey(const Key('pokemon_stats_level_slider')),
+      );
+      slider.onChanged!(50);
+      await tester.pumpAndSettle();
+      expect(find.text('95 – 142'), findsNWidgets(2));
+
+      // Back to Base hides slider and assumptions card.
       await tester.tap(find.byKey(const Key('pokemon_stats_level_base')));
       await tester.pumpAndSettle();
 
+      expect(find.byKey(const Key('pokemon_stats_level_slider')), findsNothing);
       expect(
         find.byKey(const Key('pokemon_stats_assumptions_caption')),
         findsNothing,
@@ -158,10 +184,46 @@ void main() {
     },
   );
 
+  testWidgets('radar uses fixed 714 ceiling in level mode so polygon scales', (
+    tester,
+  ) async {
+    await _pumpSection(tester);
+
+    await tester.tap(find.byKey(const Key('pokemon_stats_view_radar')));
+    await tester.pumpAndSettle();
+
+    final baseChart = tester.widget<PokemonStatsRadarChart>(
+      find.byKey(const Key('pokemon_stats_radar_chart')),
+    );
+    expect(baseChart.maxValue, kBaseStatDisplayMax);
+
+    await tester.tap(find.byKey(const Key('pokemon_stats_level_custom')));
+    await tester.pumpAndSettle();
+
+    final lv50Chart = tester.widget<PokemonStatsRadarChart>(
+      find.byKey(const Key('pokemon_stats_radar_chart')),
+    );
+    expect(lv50Chart.maxValue, kLevelStatDisplayMax);
+    final lv50Hp = lv50Chart.entries.firstWhere((e) => e.apiName == 'hp').value;
+
+    await tester.tap(find.byKey(const Key('pokemon_stats_preset_100')));
+    await tester.pumpAndSettle();
+
+    final lv100Chart = tester.widget<PokemonStatsRadarChart>(
+      find.byKey(const Key('pokemon_stats_radar_chart')),
+    );
+    expect(lv100Chart.maxValue, kLevelStatDisplayMax);
+    final lv100Hp = lv100Chart.entries
+        .firstWhere((e) => e.apiName == 'hp')
+        .value;
+
+    expect(lv100Hp, greaterThan(lv50Hp));
+  });
+
   testWidgets('Shedinja HP renders single value 1 at Lv. 50', (tester) async {
     await _pumpSection(tester, pokemon: _shedinja);
 
-    await tester.tap(find.byKey(const Key('pokemon_stats_level_50')));
+    await tester.tap(find.byKey(const Key('pokemon_stats_level_custom')));
     await tester.pumpAndSettle();
 
     expect(find.text('1'), findsOneWidget);
@@ -174,10 +236,12 @@ void main() {
     const ptLabels = PokemonStatsLabels(
       title: 'Estatísticas',
       viewBars: 'Barras',
-      level50: 'Nív. 50',
-      level100: 'Nív. 100',
-      assumptionsCaption:
-          'Mín.: 0 IV, 0 EV · Máx.: 31 IV, 252 EV · Natureza neutra',
+      levelModeLabel: 'Por nível',
+      levelShortPrefix: 'Nív.',
+      assumptionsTitle: 'Parâmetros de cálculo',
+      assumptionsMinLabel: 'Mín: 0 IV · 0 EV',
+      assumptionsMaxLabel: 'Máx: 31 IV · 252 EV',
+      assumptionsNatureLabel: 'Natureza neutra (1,0×)',
       attack: 'Ataque',
       defense: 'Defesa',
       specialAttack: 'Atq. Esp.',
@@ -195,7 +259,11 @@ void main() {
 
       expect(tester.takeException(), isNull);
 
-      await tester.tap(find.byKey(const Key('pokemon_stats_level_100')));
+      await tester.tap(find.byKey(const Key('pokemon_stats_level_custom')));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byKey(const Key('pokemon_stats_preset_100')));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
@@ -203,7 +271,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      await tester.tap(find.byKey(const Key('pokemon_stats_level_50')));
+      await tester.tap(find.byKey(const Key('pokemon_stats_preset_50')));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     }

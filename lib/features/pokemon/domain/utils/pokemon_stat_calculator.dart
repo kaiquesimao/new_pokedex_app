@@ -97,6 +97,15 @@ CalculatedStatRange calculateStatRange({
   );
 }
 
+/// Fixed normalization ceiling for raw base stats (Blissey base HP).
+const int kBaseStatDisplayMax = 255;
+
+/// Fixed normalization ceiling for calculated level stats (Blissey Lv. 100 HP
+/// at 31 IV / 252 EV, neutral nature). Keeping this ceiling fixed across
+/// levels 1–100 lets both bars and the radar polygon visibly grow and shrink
+/// as the user drags the level slider.
+const int kLevelStatDisplayMax = 714;
+
 /// Returns the shared normalization ceiling used for bar and radar scaling in
 /// each [PokemonStatLevelMode]:
 ///
@@ -106,9 +115,9 @@ CalculatedStatRange calculateStatRange({
 /// - [PokemonStatLevelMode.level100]: `714` (Blissey Lv. 100 HP at 31 IV / 252 EV;
 ///   highest neutral-nature stat at Lv. 100).
 int statDisplayMaxForLevel(PokemonStatLevelMode mode) => switch (mode) {
-  PokemonStatLevelMode.base => 255,
+  PokemonStatLevelMode.base => kBaseStatDisplayMax,
   PokemonStatLevelMode.level50 => 362,
-  PokemonStatLevelMode.level100 => 714,
+  PokemonStatLevelMode.level100 => kLevelStatDisplayMax,
 };
 
 /// Sum of all base stats (Base Stat Total / BST).

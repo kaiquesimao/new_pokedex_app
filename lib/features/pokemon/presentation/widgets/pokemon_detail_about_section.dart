@@ -21,18 +21,13 @@ import 'package:pokedex_app/shared/widgets/detail_surface_card.dart';
 class const PokemonDetailAboutSection({
   required final PokemonDetail pokemon,
   final List<dynamic> flavorTextEntries = const [],
+  final String? abilitiesTitle,
   super.key,
 }) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final locale = ref.watch(appLocaleProvider);
-    final primaryAbility = pokemon.abilities.isNotEmpty
-        ? pokemon.abilities.firstWhere(
-            (a) => !a.isHidden,
-            orElse: () => pokemon.abilities.first,
-          )
-        : null;
     final l10n = AppLocalizations.of(context);
     final targetLang = locale.pokeApiCode;
     final generaEntries = pokemon.generaEntries;
@@ -48,14 +43,6 @@ class const PokemonDetailAboutSection({
         targetLang: targetLang,
       )),
     );
-    final abilityAsync = primaryAbility == null
-        ? null
-        : ref.watch(
-            localizedAbilityProvider((
-              slug: primaryAbility.slug,
-              targetLang: targetLang,
-            )),
-          );
     final needsFlavorMt = _mayNeedMachineTranslation(
       flavorTextEntries,
       targetLang,
@@ -124,24 +111,6 @@ class const PokemonDetailAboutSection({
         descriptionStyle,
       ),
     );
-    final abilityValue = primaryAbility == null
-        ? _tileText('—', descriptionStyle)
-        : abilityAsync!.when(
-            loading: () => _loadingIndicator(theme, l10n.flavorTextTranslating),
-            data: (resolved) => _tileText(
-              primaryAbility.isHidden
-                  ? '${resolved.text}${l10n.abilityHiddenSuffix}'
-                  : resolved.text,
-              descriptionStyle,
-            ),
-            error: (_, _) => _tileText(
-              primaryAbility.isHidden
-                  ? '${_capitalize(primaryAbility.slug)}'
-                        '${l10n.abilityHiddenSuffix}'
-                  : _capitalize(primaryAbility.slug),
-              descriptionStyle,
-            ),
-          );
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -155,54 +124,43 @@ class const PokemonDetailAboutSection({
             ),
             const SizedBox(height: 20),
           ],
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 16,
-            crossAxisSpacing: 12,
-            mainAxisExtent: 104,
+          Row(
             children: [
-              _InfoTile(
-                icon: Icons.monitor_weight_outlined,
-                label: l10n.detailWeight,
-                value: _tileText(
-                  '${PokemonDetailFormatters.decimal(pokemon.weightKg, locale)} kg',
-                  descriptionStyle,
+              Expanded(
+                child: _InfoTile(
+                  icon: Icons.monitor_weight_outlined,
+                  label: l10n.detailWeight,
+                  value: _tileText(
+                    '${PokemonDetailFormatters.decimal(pokemon.weightKg, locale)} kg',
+                    descriptionStyle,
+                  ),
                 ),
               ),
-              _InfoTile(
-                icon: Icons.height,
-                label: l10n.detailHeight,
-                value: _tileText(
-                  '${PokemonDetailFormatters.decimal(pokemon.heightMeters, locale)} m',
-                  descriptionStyle,
+              const SizedBox(width: 12),
+              Expanded(
+                child: _InfoTile(
+                  icon: Icons.height,
+                  label: l10n.detailHeight,
+                  value: _tileText(
+                    '${PokemonDetailFormatters.decimal(pokemon.heightMeters, locale)} m',
+                    descriptionStyle,
+                  ),
                 ),
-              ),
-              _InfoTile(
-                icon: Icons.grid_view_rounded,
-                label: l10n.detailCategory,
-                value: categoryValue,
-                wrapValue: true,
-              ),
-              _InfoTile(
-                icon: Icons.catching_pokemon,
-                label: l10n.detailAbility,
-                value: abilityValue,
-                wrapValue: true,
-                onTap: primaryAbility == null
-                    ? null
-                    : () => unawaited(
-                        context.push(
-                          '/abilities/${Uri.encodeComponent(primaryAbility.slug.toLowerCase())}',
-                        ),
-                      ),
               ),
             ],
           ),
-          if (pokemon.abilities.length > 1) ...[
-            const SizedBox(height: 12),
-            _AllAbilitiesRow(
+          const SizedBox(height: 12),
+          _InfoTile(
+            icon: Icons.grid_view_rounded,
+            label: l10n.detailCategory,
+            value: categoryValue,
+            wrapValue: true,
+          ),
+          if (pokemon.abilities.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            _AbilitiesSection(
+              key: const Key('pokemon_abilities_section'),
+              title: abilitiesTitle ?? l10n.detailAbility,
               abilities: pokemon.abilities,
               targetLang: targetLang,
               l10n: l10n,
@@ -340,7 +298,6 @@ class const _InfoTile({
   required final String label,
   required final Widget value,
   final bool wrapValue = false,
-  final VoidCallback? onTap,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -377,86 +334,144 @@ class const _InfoTile({
         const SizedBox(height: 8),
         DetailSurfaceCard(
           padding: EdgeInsets.zero,
-          child: onTap == null
-              ? Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  child: content,
-                )
-              : InkWell(
-                  onTap: onTap,
-                  borderRadius: BorderRadius.circular(16),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 10,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Flexible(child: content),
-                        const SizedBox(width: 2),
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          size: 16,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 10,
+            ),
+            child: content,
+          ),
         ),
       ],
     );
   }
 }
 
-class const _AllAbilitiesRow({
+class const _AbilitiesSection({
+  required final String title,
   required final List<PokemonAbility> abilities,
   required final String targetLang,
   required final AppLocalizations l10n,
+  super.key,
 }) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: abilities.map((ability) {
-        final abilityAsync = ref.watch(
-          localizedAbilityProvider((
-            slug: ability.slug,
-            targetLang: targetLang,
-          )),
-        );
-        final resolvedName = abilityAsync.when(
-          data: (resolved) => resolved.text,
-          loading: () => _capitalize(ability.slug.replaceAll('-', ' ')),
-          error: (_, _) => _capitalize(ability.slug.replaceAll('-', ' ')),
-        );
-        final label = ability.isHidden
-            ? '$resolvedName${l10n.abilityHiddenSuffix}'
-            : resolvedName;
+    final titleStyle = DetailSurfaceCard.titleStyle(context);
 
-        return ActionChip(
-          key: ValueKey('ability_chip_${ability.slug}'),
-          avatar: Icon(
-            ability.isHidden
-                ? Icons.visibility_off_outlined
-                : Icons.bolt_rounded,
-            size: 16,
-            color: theme.colorScheme.primary,
+    return DetailSurfaceCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.catching_pokemon, size: 18, color: titleStyle?.color),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  title,
+                  style: titleStyle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ),
-          label: Text(label),
-          onPressed: () => unawaited(
-            context.push(
-              '/abilities/${Uri.encodeComponent(ability.slug.toLowerCase())}',
-            ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: abilities.map((ability) {
+              final abilityAsync = ref.watch(
+                localizedAbilityProvider((
+                  slug: ability.slug,
+                  targetLang: targetLang,
+                )),
+              );
+              final labelContent = abilityAsync.when<Widget>(
+                loading: () => Semantics(
+                  label: l10n.flavorTextTranslating,
+                  child: SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: theme.colorScheme.primary.withValues(alpha: 0.7),
+                    ),
+                  ),
+                ),
+                data: (resolved) => Text(
+                  ability.isHidden
+                      ? '${resolved.text}${l10n.abilityHiddenSuffix}'
+                      : resolved.text,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                error: (_, _) {
+                  final fallback = _capitalize(ability.slug.replaceAll('-', ' '));
+                  return Text(
+                    ability.isHidden
+                        ? '$fallback${l10n.abilityHiddenSuffix}'
+                        : fallback,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  );
+                },
+              );
+
+              return Material(
+                key: ValueKey('ability_chip_${ability.slug}'),
+                color: theme.colorScheme.primary.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(12),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => unawaited(
+                    context.push(
+                      '/abilities/${Uri.encodeComponent(ability.slug.toLowerCase())}',
+                    ),
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: theme.colorScheme.primary.withValues(
+                          alpha: 0.22,
+                        ),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          ability.isHidden
+                              ? Icons.visibility_off_outlined
+                              : Icons.bolt_rounded,
+                          size: 16,
+                          color: theme.colorScheme.primary,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(child: labelContent),
+                        const SizedBox(width: 4),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          size: 16,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
           ),
-        );
-      }).toList(),
+        ],
+      ),
     );
   }
 }

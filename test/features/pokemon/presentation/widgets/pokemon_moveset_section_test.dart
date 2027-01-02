@@ -298,4 +298,179 @@ void main() {
     expect(find.text('Acc —'), findsOneWidget);
     expect(find.text('PP —'), findsOneWidget);
   });
+
+  testWidgets('searches by slug, English name, and cached localized name', (
+    tester,
+  ) async {
+    final cache = MoveDetailMemoryCache()
+      ..set(
+        (slug: 'thunder-shock', targetLang: 'en'),
+        const MoveDetailSummary(
+          slug: 'thunder-shock',
+          name: 'Choque do Trovão',
+        ),
+      );
+
+    await pumpLocalizedApp(
+      tester,
+      locale: AppLocale.en,
+      overrides: [
+        moveDetailMemoryCacheProvider.overrideWithValue(cache),
+        moveJsonFetcherProvider.overrideWithValue(
+          (slug) async => fakeMovePayload(slug),
+        ),
+      ],
+      child: const Scaffold(
+        body: SingleChildScrollView(
+          child: PokemonMovesetSection(
+            moves: sampleMoves,
+            initiallyExpanded: true,
+          ),
+        ),
+      ),
+    );
+
+    final searchField = find.byKey(const Key('moveset_search_field'));
+    expect(searchField, findsOneWidget);
+
+    // Search by slug.
+    await tester.enterText(searchField, 'thunder-shock');
+    await tester.pumpAndSettle();
+    expect(find.text('Choque do Trovão'), findsOneWidget);
+    expect(find.text('Thunderbolt'), findsNothing);
+
+    // Search by cached localized name.
+    await tester.enterText(searchField, 'trovao'.replaceAll('a', 'ã'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choque do Trovão'), findsOneWidget);
+    expect(find.text('Volt Tackle'), findsNothing);
+
+    // Search by English display name.
+    await tester.enterText(searchField, 'Volt Tackle');
+    await tester.pumpAndSettle();
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Text && widget.data == 'Volt Tackle',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Choque do Trovão'), findsNothing);
+
+    // Empty search result.
+    await tester.enterText(searchField, 'zzzz-missing');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('moveset_empty_search')), findsOneWidget);
+    expect(find.text('No moves match your search.'), findsOneWidget);
+
+    // Clear button restores list.
+    await tester.tap(find.byKey(const Key('moveset_search_clear')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('moveset_empty_search')), findsNothing);
+    expect(find.text('Choque do Trovão'), findsOneWidget);
+    expect(find.text('Thunderbolt'), findsOneWidget);
+    expect(find.text('Volt Tackle'), findsOneWidget);
+  });
+
+  testWidgets('search bypasses 25-item cap to show distant matches', (
+    tester,
+  ) async {
+    final manyMoves = List.generate(
+      30,
+      (i) => PokemonMoveEntry(
+        slug: 'move-${i.toString().padLeft(2, '0')}',
+        learnMethod: MoveLearnMethod.machine,
+      ),
+    );
+
+    await pumpLocalizedApp(
+      tester,
+      locale: AppLocale.en,
+      overrides: [
+        moveJsonFetcherProvider.overrideWithValue((slug) async => {'name': slug}),
+      ],
+      child: Scaffold(
+        body: SingleChildScrollView(
+          child: PokemonMovesetSection(
+            moves: manyMoves,
+            initiallyExpanded: true,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Move 29'), findsNothing);
+
+    await tester.enterText(
+      find.byKey(const Key('moveset_search_field')),
+      'move-29',
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Move 29'), findsOneWidget);
+    expect(find.byKey(const Key('moveset_toggle_show_all')), findsNothing);
+  });
+
+  testWidgets('sorts deterministically by Level · A–Z and toggles pure A–Z', (
+    tester,
+  ) async {
+    const unsortedMoves = [
+      PokemonMoveEntry(
+        slug: 'zeta-strike',
+        learnMethod: MoveLearnMethod.levelUp,
+        levelLearnedAt: 10,
+      ),
+      PokemonMoveEntry(
+        slug: 'alpha-strike',
+        learnMethod: MoveLearnMethod.levelUp,
+        levelLearnedAt: 10,
+      ),
+      PokemonMoveEntry(
+        slug: 'origin-pulse',
+        learnMethod: MoveLearnMethod.levelUp,
+      ),
+      PokemonMoveEntry(
+        slug: 'mega-punch',
+        learnMethod: MoveLearnMethod.machine,
+      ),
+      PokemonMoveEntry(
+        slug: 'acrobatics',
+        learnMethod: MoveLearnMethod.machine,
+      ),
+    ];
+
+    await pumpLocalizedApp(
+      tester,
+      locale: AppLocale.en,
+      overrides: [
+        moveJsonFetcherProvider.overrideWithValue((slug) async => {'name': slug}),
+      ],
+      child: const Scaffold(
+        body: SingleChildScrollView(
+          child: PokemonMovesetSection(
+            moves: unsortedMoves,
+            initiallyExpanded: true,
+          ),
+        ),
+      ),
+    );
+
+    double yOf(String label) => tester.getTopLeft(find.text(label)).dy;
+
+    // Default: Level · A–Z (level 0 first, same-level ties A–Z, TM A–Z).
+    expect(find.text('Level · A–Z'), findsOneWidget);
+    expect(yOf('Origin Pulse'), lessThan(yOf('Alpha Strike')));
+    expect(yOf('Alpha Strike'), lessThan(yOf('Zeta Strike')));
+    expect(yOf('Zeta Strike'), lessThan(yOf('Acrobatics')));
+    expect(yOf('Acrobatics'), lessThan(yOf('Mega Punch')));
+
+    // Toggle to pure A–Z.
+    await tester.tap(find.byKey(const Key('moveset_sort_toggle')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('A–Z'), findsOneWidget);
+    expect(yOf('Acrobatics'), lessThan(yOf('Alpha Strike')));
+    expect(yOf('Alpha Strike'), lessThan(yOf('Mega Punch')));
+    expect(yOf('Mega Punch'), lessThan(yOf('Origin Pulse')));
+    expect(yOf('Origin Pulse'), lessThan(yOf('Zeta Strike')));
+  });
 }

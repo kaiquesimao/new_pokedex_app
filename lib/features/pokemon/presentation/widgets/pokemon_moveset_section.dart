@@ -28,6 +28,10 @@ class const PokemonMovesetLabels({
   final String statusLabel = 'Status',
   final String showAllTemplate = 'Show all {count} moves',
   final String showLessLabel = 'Show fewer',
+  final String searchHint = 'Search move...',
+  final String emptySearchMessage = 'No moves match your search.',
+  final String sortByLevelLabel = 'Level · A–Z',
+  final String sortAlphaLabel = 'A–Z',
 }) {
   String filterLabel(MoveLearnMethod? method) {
     return switch (method) {
@@ -81,13 +85,28 @@ class const PokemonMovesetSection({
 
 class _PokemonMovesetSectionState extends ConsumerState<PokemonMovesetSection> {
   late bool _expanded;
+  late final TextEditingController _searchController;
   MoveLearnMethod? _selectedMethod;
   bool _showAll = false;
+  String _searchQuery = '';
+  bool _sortAlphabetically = false;
 
   @override
   void initState() {
     super.initState();
     _expanded = widget.initiallyExpanded;
+    _searchController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+    setState(() => _searchQuery = '');
   }
 
   @override
@@ -99,6 +118,17 @@ class _PokemonMovesetSectionState extends ConsumerState<PokemonMovesetSection> {
     final theme = Theme.of(context);
     final labels = widget.labels ?? const PokemonMovesetLabels();
     final accent = widget.accentColor ?? theme.colorScheme.primary;
+    final targetLang = ref.watch(appLocaleProvider).pokeApiCode;
+    final cache = ref.read(moveDetailMemoryCacheProvider);
+
+    String resolveMoveName(PokemonMoveEntry move) {
+      final cached = cache.get((slug: move.slug, targetLang: targetLang));
+      if (cached != null && cached.name.isNotEmpty) {
+        return cached.name;
+      }
+      return move.displayName;
+    }
+
     final counts = <MoveLearnMethod, int>{};
     for (final move in widget.moves) {
       counts[move.learnMethod] = (counts[move.learnMethod] ?? 0) + 1;
@@ -113,21 +143,52 @@ class _PokemonMovesetSectionState extends ConsumerState<PokemonMovesetSection> {
         ? _selectedMethod
         : null;
 
-    final filteredMoves = effectiveMethod == null
-        ? widget.moves
-        : widget.moves
-              .where((move) => move.learnMethod == effectiveMethod)
-              .toList();
+    final normalizedQuery = _searchQuery.trim().toLowerCase();
+    final hasSearch = normalizedQuery.isNotEmpty;
 
-    final visibleLimit = _showAll
+    final filteredMoves = widget.moves.where((move) {
+      if (effectiveMethod != null && move.learnMethod != effectiveMethod) {
+        return false;
+      }
+      if (!hasSearch) return true;
+      if (move.slug.toLowerCase().contains(normalizedQuery)) return true;
+      if (move.displayName.toLowerCase().contains(normalizedQuery)) return true;
+      final cachedName = cache
+          .get((slug: move.slug, targetLang: targetLang))
+          ?.name;
+      if (cachedName != null &&
+          cachedName.toLowerCase().contains(normalizedQuery)) {
+        return true;
+      }
+      return false;
+    }).toList()
+      ..sort((a, b) {
+        final nameA = resolveMoveName(a).toLowerCase();
+        final nameB = resolveMoveName(b).toLowerCase();
+        if (_sortAlphabetically) {
+          final byName = nameA.compareTo(nameB);
+          if (byName != 0) return byName;
+          final byMethod = a.learnMethod.index.compareTo(b.learnMethod.index);
+          if (byMethod != 0) return byMethod;
+          return a.levelLearnedAt.compareTo(b.levelLearnedAt);
+        }
+        final byMethod = a.learnMethod.index.compareTo(b.learnMethod.index);
+        if (byMethod != 0) return byMethod;
+        if (a.learnMethod == MoveLearnMethod.levelUp) {
+          final byLevel = a.levelLearnedAt.compareTo(b.levelLearnedAt);
+          if (byLevel != 0) return byLevel;
+        }
+        return nameA.compareTo(nameB);
+      });
+
+    final visibleLimit = (_showAll || hasSearch)
         ? filteredMoves.length
         : widget.initialVisibleCount;
     final visibleMoves = filteredMoves.length > visibleLimit
         ? filteredMoves.take(visibleLimit).toList()
         : filteredMoves;
-    final hasOverflow = filteredMoves.length > widget.initialVisibleCount;
-
-    final targetLang = ref.watch(appLocaleProvider).pokeApiCode;
+    final hasOverflow =
+        !hasSearch && filteredMoves.length > widget.initialVisibleCount;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -197,7 +258,84 @@ class _PokemonMovesetSectionState extends ConsumerState<PokemonMovesetSection> {
                 color: theme.dividerColor.withValues(alpha: 0.5),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        key: const Key('moveset_search_field'),
+                        controller: _searchController,
+                        onChanged: (value) =>
+                            setState(() => _searchQuery = value),
+                        textInputAction: TextInputAction.search,
+                        style: theme.textTheme.bodyMedium,
+                        decoration: InputDecoration(
+                          hintText: labels.searchHint,
+                          isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          prefixIcon: const Icon(
+                            Icons.search_rounded,
+                            size: 20,
+                          ),
+                          prefixIconConstraints: const BoxConstraints(
+                            minWidth: 38,
+                            minHeight: 38,
+                          ),
+                          suffixIcon: _searchQuery.isNotEmpty
+                              ? IconButton(
+                                  key: const Key('moveset_search_clear'),
+                                  icon: const Icon(
+                                    Icons.close_rounded,
+                                    size: 18,
+                                  ),
+                                  visualDensity: VisualDensity.compact,
+                                  padding: EdgeInsets.zero,
+                                  onPressed: _clearSearch,
+                                )
+                              : null,
+                          suffixIconConstraints: const BoxConstraints(
+                            minWidth: 34,
+                            minHeight: 34,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: theme.dividerColor.withValues(alpha: 0.7),
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: theme.dividerColor.withValues(alpha: 0.7),
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: accent, width: 1.5),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    _SortToggleButton(
+                      key: const Key('moveset_sort_toggle'),
+                      label: _sortAlphabetically
+                          ? labels.sortAlphaLabel
+                          : labels.sortByLevelLabel,
+                      selected: _sortAlphabetically,
+                      accentColor: accent,
+                      onTap: () => setState(
+                        () => _sortAlphabetically = !_sortAlphabetically,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
@@ -230,24 +368,41 @@ class _PokemonMovesetSectionState extends ConsumerState<PokemonMovesetSection> {
                   ),
                 ),
               ),
-              for (var i = 0; i < visibleMoves.length; i++) ...[
-                if (i > 0)
-                  Divider(
-                    height: 1,
-                    indent: 16,
-                    endIndent: 16,
-                    color: theme.dividerColor.withValues(alpha: 0.4),
+              if (visibleMoves.isEmpty)
+                Padding(
+                  key: const Key('moveset_empty_search'),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+                  child: Center(
+                    child: Text(
+                      labels.emptySearchMessage,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurface.withValues(
+                          alpha: 0.65,
+                        ),
+                      ),
+                    ),
                   ),
-                _MoveRow(
-                  entry: visibleMoves[i],
-                  targetLang: targetLang,
-                  labels: labels,
-                  accentColor: accent,
-                  onTap: widget.onMoveTap == null
-                      ? null
-                      : () => widget.onMoveTap!(visibleMoves[i].slug),
-                ),
-              ],
+                )
+              else
+                for (var i = 0; i < visibleMoves.length; i++) ...[
+                  if (i > 0)
+                    Divider(
+                      height: 1,
+                      indent: 16,
+                      endIndent: 16,
+                      color: theme.dividerColor.withValues(alpha: 0.4),
+                    ),
+                  _MoveRow(
+                    entry: visibleMoves[i],
+                    targetLang: targetLang,
+                    labels: labels,
+                    accentColor: accent,
+                    onTap: widget.onMoveTap == null
+                        ? null
+                        : () => widget.onMoveTap!(visibleMoves[i].slug),
+                  ),
+                ],
               if (hasOverflow)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
@@ -268,6 +423,59 @@ class _PokemonMovesetSectionState extends ConsumerState<PokemonMovesetSection> {
                 const SizedBox(height: 6),
             ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class const _SortToggleButton({
+  required final String label,
+  required final bool selected,
+  required final Color accentColor,
+  required final VoidCallback onTap,
+  super.key,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final foreground = selected
+        ? accentColor
+        : theme.colorScheme.onSurface.withValues(alpha: 0.78);
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          height: 40,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: selected
+                ? accentColor.withValues(alpha: 0.14)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: selected
+                  ? accentColor.withValues(alpha: 0.55)
+                  : theme.dividerColor.withValues(alpha: 0.7),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.sort_rounded, size: 16, color: foreground),
+              const SizedBox(width: 4),
+              Text(
+                label,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: foreground,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

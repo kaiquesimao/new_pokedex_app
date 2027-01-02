@@ -7,7 +7,6 @@ import 'package:pokedex_app/core/providers/connectivity_provider.dart';
 import 'package:pokedex_app/core/router/navigation_helpers.dart';
 import 'package:pokedex_app/core/theme/app_colors.dart';
 import 'package:pokedex_app/core/theme/skeleton_shimmer_colors.dart';
-import 'package:pokedex_app/core/utils/image_cache_dimensions.dart';
 import 'package:pokedex_app/features/auth/presentation/providers/auth_provider.dart';
 import 'package:pokedex_app/features/auth/presentation/widgets/login_required_bottom_sheet.dart';
 import 'package:pokedex_app/features/favorites/presentation/favorite_toggle.dart';
@@ -224,33 +223,9 @@ class _PokemonDetailPreviewPage extends ConsumerWidget {
                   isFavorite: isFavorite,
                   onBack: () => popOrGoHome(context),
                   onFavoriteTap: onFavoriteTap,
-                  sprite: SizedBox(
-                    height: PokemonSpriteDisplaySizes.detail,
-                    width: double.infinity,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      clipBehavior: Clip.none,
-                      children: [
-                        PokemonDetailPreviewSprite(
-                          pokemonId: preview.id,
-                          spriteUrl: preview.spriteUrl,
-                        ),
-                        Positioned(
-                          right: 24,
-                          bottom: 4,
-                          child: HomeTutorialTarget(
-                            step: HomeTutorialStepId.detailCry,
-                            child: PokemonCryButton(
-                              onPressed: () => unawaited(
-                                ref
-                                    .read(pokemonCryPlayerProvider.notifier)
-                                    .playCry(pokemonId: preview.id),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                  sprite: PokemonDetailPreviewSprite(
+                    pokemonId: preview.id,
+                    spriteUrl: preview.spriteUrl,
                   ),
                 ),
               ),
@@ -259,6 +234,16 @@ class _PokemonDetailPreviewPage extends ConsumerWidget {
                   displayName: preview.displayName,
                   pokemonId: preview.id,
                   types: preview.types,
+                  trailing: HomeTutorialTarget(
+                    step: HomeTutorialStepId.detailCry,
+                    child: PokemonCryButton(
+                      onPressed: () => unawaited(
+                        ref
+                            .read(pokemonCryPlayerProvider.notifier)
+                            .playCry(pokemonId: preview.id),
+                      ),
+                    ),
+                  ),
                 ),
               ),
               if (error != null)

@@ -4,8 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/constants/pokemon_hero_tags.dart';
 import 'package:pokedex_app/core/utils/image_cache_dimensions.dart';
-import 'package:pokedex_app/features/home_tutorial/domain/home_tutorial_step.dart';
-import 'package:pokedex_app/features/home_tutorial/presentation/widgets/home_tutorial_target.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_sprite_variant.dart';
 import 'package:pokedex_app/features/pokemon/domain/utils/pokemon_sprite_variant_labels.dart';
@@ -62,6 +60,7 @@ class const PokemonDetailSpriteCarousel({
   required final List<PokemonSpriteVariant> variants,
   final String? fallbackCryUrl,
   final String? fallbackLegacyCryUrl,
+  final ValueChanged<PokemonSpriteVariant>? onVariantChanged,
   super.key,
 }) extends ConsumerStatefulWidget {
   @override
@@ -71,11 +70,14 @@ class const PokemonDetailSpriteCarousel({
 
 class _PokemonDetailSpriteCarouselState
     extends ConsumerState<PokemonDetailSpriteCarousel>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final PageController _pageController;
   late final AnimationController _tapController;
   late final Animation<double> _tapScale;
+  late final AnimationController _nudgeController;
+  late final Animation<double> _nudgeOffset;
   int _pageIndex = 0;
+  bool _nudgeStarted = false;
 
   @override
   void initState() {
@@ -97,16 +99,74 @@ class _PokemonDetailSpriteCarouselState
         ),
       ],
     ).animate(CurvedAnimation(parent: _tapController, curve: Curves.easeInOut));
+
+    _nudgeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    );
+    _nudgeOffset = TweenSequence<double>([
+      TweenSequenceItem(tween: ConstantTween<double>(0), weight: 45),
+      TweenSequenceItem(
+        tween: Tween<double>(
+          begin: 0,
+          end: 5,
+        ).chain(CurveTween(curve: Curves.easeOut)),
+        weight: 27.5,
+      ),
+      TweenSequenceItem(
+        tween: Tween<double>(
+          begin: 5,
+          end: 0,
+        ).chain(CurveTween(curve: Curves.easeIn)),
+        weight: 27.5,
+      ),
+    ]).animate(_nudgeController);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_nudgeStarted) return;
+    _nudgeStarted = true;
+    if (widget.variants.length > 1 && !MediaQuery.disableAnimationsOf(context)) {
+      _nudgeController.forward();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant PokemonDetailSpriteCarousel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_pageIndex >= widget.variants.length && widget.variants.isNotEmpty) {
+      _pageIndex = widget.variants.length - 1;
+    }
   }
 
   @override
   void dispose() {
     _pageController.dispose();
     _tapController.dispose();
+    _nudgeController.dispose();
     super.dispose();
   }
 
   PokemonSpriteVariant get _current => widget.variants[_pageIndex];
+
+  void _handlePageChanged(int index) {
+    if (index == _pageIndex || index < 0 || index >= widget.variants.length) {
+      return;
+    }
+    setState(() => _pageIndex = index);
+    widget.onVariantChanged?.call(widget.variants[index]);
+  }
+
+  void _goToPage(int target) {
+    if (target < 0 || target >= widget.variants.length) return;
+    _pageController.animateToPage(
+      target,
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeOutCubic,
+    );
+  }
 
   Future<void> _onTap() async {
     _tapController.forward(from: 0);
@@ -129,6 +189,8 @@ class _PokemonDetailSpriteCarouselState
       l10n,
       _current.labelKey,
     );
+    final isFirst = _pageIndex == 0;
+    final isLast = _pageIndex == widget.variants.length - 1;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -147,7 +209,7 @@ class _PokemonDetailSpriteCarouselState
                 child: PageView.builder(
                   controller: _pageController,
                   itemCount: widget.variants.length,
-                  onPageChanged: (index) => setState(() => _pageIndex = index),
+                  onPageChanged: _handlePageChanged,
                   itemBuilder: (context, index) {
                     final variant = widget.variants[index];
                     final heroTag =
@@ -174,20 +236,53 @@ class _PokemonDetailSpriteCarouselState
                   },
                 ),
               ),
-              Positioned(
-                right: 24,
-                bottom: 4,
-                child: HomeTutorialTarget(
-                  step: HomeTutorialStepId.detailCry,
-                  child: PokemonCryButton(onPressed: _onTap),
+              if (showControls) ...[
+                Positioned(
+                  left: 16,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: _CarouselArrowButton(
+                      key: const Key('sprite_carousel_prev'),
+                      icon: Icons.chevron_left_rounded,
+                      enabled: !isFirst,
+                      onPressed: isFirst
+                          ? null
+                          : () => _goToPage(_pageIndex - 1),
+                    ),
+                  ),
                 ),
-              ),
+                Positioned(
+                  right: 16,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: AnimatedBuilder(
+                      animation: _nudgeOffset,
+                      builder: (context, child) => Transform.translate(
+                        offset: Offset(_nudgeOffset.value, 0),
+                        child: child,
+                      ),
+                      child: _CarouselArrowButton(
+                        key: const Key('sprite_carousel_next'),
+                        icon: Icons.chevron_right_rounded,
+                        enabled: !isLast,
+                        onPressed: isLast
+                            ? null
+                            : () => _goToPage(_pageIndex + 1),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
         if (showControls) ...[
           const SizedBox(height: 8),
-          _SpriteVariantLabelChip(label: formLabel),
+          _SpriteVariantLabelChip(
+            label: '$formLabel · ${_pageIndex + 1}/${widget.variants.length}',
+          ),
           const SizedBox(height: 6),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -195,11 +290,11 @@ class _PokemonDetailSpriteCarouselState
               for (var i = 0; i < widget.variants.length; i++)
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                  width: i == _pageIndex ? 8 : 6,
-                  height: i == _pageIndex ? 8 : 6,
+                  margin: const EdgeInsets.symmetric(horizontal: 2.5),
+                  width: i == _pageIndex ? 16 : 5,
+                  height: 5,
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
+                    borderRadius: BorderRadius.circular(999),
                     color: i == _pageIndex
                         ? Colors.white
                         : Colors.white.withValues(alpha: 0.45),
@@ -209,6 +304,35 @@ class _PokemonDetailSpriteCarouselState
           ),
         ],
       ],
+    );
+  }
+}
+
+class const _CarouselArrowButton({
+  required final IconData icon,
+  required final bool enabled,
+  required final VoidCallback? onPressed,
+  super.key,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 180),
+      opacity: enabled ? 1.0 : 0.3,
+      child: Material(
+        color: Colors.black.withValues(alpha: 0.28),
+        shape: const CircleBorder(),
+        child: SizedBox(
+          width: 36,
+          height: 36,
+          child: IconButton(
+            padding: EdgeInsets.zero,
+            iconSize: 24,
+            onPressed: onPressed,
+            icon: Icon(icon, color: Colors.white),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -277,37 +401,25 @@ class _PokemonDetailTappableSpriteState
     return SizedBox(
       height: PokemonSpriteDisplaySizes.detail,
       width: double.infinity,
-      child: Stack(
-        alignment: Alignment.center,
-        clipBehavior: Clip.none,
-        children: [
-          Semantics(
-            button: true,
-            label: l10n.pokemonCryPlaySemantics,
-            child: GestureDetector(
-              onTap: _onTap,
-              child: ScaleTransition(
-                scale: _tapScale,
-                child: PokemonSpriteImage(
-                  imageUrl: widget.imageUrl,
-                  height: PokemonSpriteDisplaySizes.detail,
-                  maxCachePixels: PokemonSpriteCachePresets.detail,
-                  heroTag: PokemonHeroTags.sprite(widget.pokemonId),
-                  errorIconColor: Colors.white,
-                  errorIconSize: 96,
-                ),
+      child: Center(
+        child: Semantics(
+          button: true,
+          label: l10n.pokemonCryPlaySemantics,
+          child: GestureDetector(
+            onTap: _onTap,
+            child: ScaleTransition(
+              scale: _tapScale,
+              child: PokemonSpriteImage(
+                imageUrl: widget.imageUrl,
+                height: PokemonSpriteDisplaySizes.detail,
+                maxCachePixels: PokemonSpriteCachePresets.detail,
+                heroTag: PokemonHeroTags.sprite(widget.pokemonId),
+                errorIconColor: Colors.white,
+                errorIconSize: 96,
               ),
             ),
           ),
-          Positioned(
-            right: 24,
-            bottom: 4,
-            child: HomeTutorialTarget(
-              step: HomeTutorialStepId.detailCry,
-              child: PokemonCryButton(onPressed: _onTap),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -317,6 +429,7 @@ class _PokemonDetailTappableSpriteState
 class const PokemonDetailHeroSprite({
   required final int pokemonId,
   required final PokemonDetail pokemon,
+  final ValueChanged<PokemonSpriteVariant>? onVariantChanged,
   super.key,
 }) extends ConsumerWidget {
   @override
@@ -333,6 +446,7 @@ class const PokemonDetailHeroSprite({
             variants: variants,
             fallbackCryUrl: pokemon.cryUrl,
             fallbackLegacyCryUrl: pokemon.legacyCryUrl,
+            onVariantChanged: onVariantChanged,
           );
         }
         if (variants.length == 1) {
