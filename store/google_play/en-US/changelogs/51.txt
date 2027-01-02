@@ -1,0 +1,4 @@
+• Upgraded Pokémon details: searchable moveset, full type matrix (4×–0×), Lv. 1–100 radar chart, evolution triggers, and live form switching
+• Combined filters (dual-type, category, forms, ability, move, item, egg group) plus BST and base stat sorting
+• New Moves, Items, and Abilities reference dex in "Search by..." with translations and floating headers
+• Offline Pokédex pack in Settings with auto-resume and persistent local cache

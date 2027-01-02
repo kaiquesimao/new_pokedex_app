@@ -1,6 +1,25 @@
 {
   "releases": [
     {
+      "version": "1.10.0",
+      "versionCode": 51,
+      "date": "2027-01-02",
+      "notes": {
+        "pt": [
+          "Ficha renovada: golpes com busca e filtros, matriz de tipos (4× a 0×), radar com nível 1–100, gatilhos de evolução e formas com dados dinâmicos",
+          "Filtros combinados (até 2 tipos, categoria, formas, habilidade, golpe, item e grupos de ovo) e ordenação por BST e atributos",
+          "Nova enciclopédia de Golpes, Itens e Habilidades no seletor \"Buscar por...\" com traduções e cabeçalhos flutuantes",
+          "Pack offline em Ajustes com retomada automática e cache persistente"
+        ],
+        "en": [
+          "Upgraded Pokémon details: searchable moveset, full type matrix (4×–0×), Lv. 1–100 radar chart, evolution triggers, and live form switching",
+          "Combined filters (dual-type, category, forms, ability, move, item, egg group) plus BST and base stat sorting",
+          "New Moves, Items, and Abilities reference dex in \"Search by...\" with translations and floating headers",
+          "Offline Pokédex pack in Settings with auto-resume and persistent local cache"
+        ]
+      }
+    },
+    {
       "version": "1.9.4",
       "versionCode": 50,
       "date": "2027-01-02",

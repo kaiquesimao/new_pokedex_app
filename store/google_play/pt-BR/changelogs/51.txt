@@ -1,0 +1,4 @@
+• Ficha renovada: golpes com busca e filtros, matriz de tipos (4× a 0×), radar com nível 1–100, gatilhos de evolução e formas com dados dinâmicos
+• Filtros combinados (até 2 tipos, categoria, formas, habilidade, golpe, item e grupos de ovo) e ordenação por BST e atributos
+• Nova enciclopédia de Golpes, Itens e Habilidades no seletor "Buscar por..." com traduções e cabeçalhos flutuantes
+• Pack offline em Ajustes com retomada automática e cache persistente
