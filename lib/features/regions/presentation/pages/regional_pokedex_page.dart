@@ -6,7 +6,9 @@ import 'package:pokedex_app/core/locale/pokemon_filters_l10n.dart';
 import 'package:pokedex_app/core/locale/pokemon_type_l10n.dart';
 import 'package:pokedex_app/core/router/navigation_helpers.dart';
 import 'package:pokedex_app/core/theme/app_colors.dart';
+import 'package:pokedex_app/features/pokemon/data/datasources/pokedex_catalog_index_datasource.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_filters.dart';
+import 'package:pokedex_app/features/pokemon/domain/utils/pokemon_search_matcher.dart';
 import 'package:pokedex_app/features/pokemon/presentation/navigation/open_pokemon_detail.dart';
 import 'package:pokedex_app/features/pokemon/presentation/pokemon_detail_preview.dart';
 import 'package:pokedex_app/features/regions/domain/utils/regional_pokemon_filter_utils.dart';
@@ -15,10 +17,10 @@ import 'package:pokedex_app/features/regions/presentation/providers/regional_pok
 import 'package:pokedex_app/features/regions/presentation/widgets/regional_filter_sheets.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/offline_banner.dart';
+import 'package:pokedex_app/shared/widgets/pokemon_autocomplete_search_bar.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_list_row_card.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_list_row_skeleton.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_list_skeleton.dart';
-import 'package:pokedex_app/shared/widgets/pokemon_search_bar.dart';
 import 'package:pokedex_app/shared/widgets/responsive_content_frame.dart';
 import 'package:pokedex_app/shared/widgets/safe_page_body.dart';
 
@@ -45,13 +47,39 @@ class const RegionalPokedexPage({required final String regionName, super.key})
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                child: PokemonSearchBar(
+                child: PokemonAutocompleteSearchBar(
                   initialValue: filters.searchQuery,
+                  showRegionalNumber: true,
+                  suggestionsSource: state.items
+                      .map(
+                        (entry) => PokemonSearchCandidate(
+                          pokemonId: entry.pokemonId,
+                          slug: entry.name,
+                          localizedName: entry.displayName,
+                          regionalNumber: entry.regionalNumber,
+                          spriteUrl: entry.spriteUrl,
+                        ),
+                      )
+                      .toList(growable: false),
                   onChanged: (query) => ref
                       .read(regionalPokedexFiltersProvider(regionName).notifier)
                       .update(
                         (current) => current.copyWith(searchQuery: query),
                       ),
+                  onSuggestionSelected: (candidate) {
+                    final match = state.items
+                        .where((e) => e.pokemonId == candidate.pokemonId)
+                        .firstOrNull;
+                    openPokemonDetail(
+                      context,
+                      PokemonDetailPreview(
+                        id: candidate.pokemonId,
+                        displayName: candidate.displayName,
+                        spriteUrl: candidate.spriteUrl,
+                        types: match?.types ?? const [],
+                      ),
+                    );
+                  },
                 ),
               ),
               Padding(
@@ -102,6 +130,7 @@ class const RegionalPokedexPage({required final String regionName, super.key})
     final filtered = RegionalPokemonFilterUtils.apply(
       items: state.items,
       filters: filters,
+      catalogIndex: ref.watch(pokedexCatalogIndexProvider).value,
     );
 
     if (filtered.isEmpty && !state.isLoadingSummaries) {

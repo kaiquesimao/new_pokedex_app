@@ -22,6 +22,7 @@ Future<void> showRegionalTypeSheet(BuildContext context, String regionName) {
 Future<void> showRegionalSortSheet(BuildContext context, String regionName) {
   return showModalBottomSheet<void>(
     context: context,
+    isScrollControlled: true,
     useSafeArea: true,
     builder: (context) => _RegionalSortSheet(regionName: regionName),
   );
@@ -107,33 +108,42 @@ class const _RegionalSortSheet({required final String regionName})
     );
     final l10n = AppLocalizations.of(context);
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          BottomSheetHeader(title: l10n.filterSortTitle),
-          ...PokemonSortOption.values.map((option) {
-            final selected = filters.sort == option;
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              child: SizedBox(
-                width: double.infinity,
-                child: _SortPill(
-                  label: option.label(l10n),
-                  selected: selected,
-                  onTap: () {
-                    notifier.update(
-                      (current) => current.copyWith(sort: option),
-                    );
-                    Navigator.pop(context);
-                  },
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.65,
+      minChildSize: 0.4,
+      maxChildSize: 0.9,
+      builder: (context, scrollController) {
+        return ListView(
+          controller: scrollController,
+          padding: const EdgeInsets.only(bottom: 24),
+          children: [
+            BottomSheetHeader(title: l10n.filterSortTitle),
+            ...PokemonSortOption.values.map((option) {
+              final selected = filters.sort == option;
+              return Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 5,
                 ),
-              ),
-            );
-          }),
-        ],
-      ),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: _SortPill(
+                    label: option.label(l10n),
+                    selected: selected,
+                    onTap: () {
+                      notifier.update(
+                        (current) => current.copyWith(sort: option),
+                      );
+                      Navigator.pop(context);
+                    },
+                  ),
+                ),
+              );
+            }),
+          ],
+        );
+      },
     );
   }
 }

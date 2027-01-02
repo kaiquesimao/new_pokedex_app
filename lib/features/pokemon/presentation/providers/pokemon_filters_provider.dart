@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pokedex_app/core/constants/pokemon_types.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_filters.dart';
+import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_special_category.dart';
 
 class PokemonFiltersNotifier extends Notifier<PokemonListFilters> {
   @override
@@ -11,7 +12,56 @@ class PokemonFiltersNotifier extends Notifier<PokemonListFilters> {
   }
 
   void setTypeFilter(PokemonType? type) {
-    state = state.copyWith(typeFilter: type, clearTypeFilter: type == null);
+    state = state.copyWith(
+      typeFilter: type,
+      clearTypeFilter: type == null,
+      clearSecondaryTypeFilter: type == null,
+    );
+  }
+
+  /// Toggles [type] inside the up-to-2 type selection.
+  void toggleTypeFilter(PokemonType type) {
+    if (state.typeFilter == type) {
+      final promoted = state.secondaryTypeFilter;
+      state = state.copyWith(
+        typeFilter: promoted,
+        clearTypeFilter: promoted == null,
+        clearSecondaryTypeFilter: true,
+      );
+      return;
+    }
+    if (state.secondaryTypeFilter == type) {
+      state = state.copyWith(clearSecondaryTypeFilter: true);
+      return;
+    }
+    if (state.typeFilter == null) {
+      state = state.copyWith(typeFilter: type);
+    } else {
+      state = state.copyWith(secondaryTypeFilter: type);
+    }
+  }
+
+  void clearTypeFilters() {
+    state = state.copyWith(
+      clearTypeFilter: true,
+      clearSecondaryTypeFilter: true,
+    );
+  }
+
+  void setEggGroup(String? eggGroup) {
+    state = state.copyWith(eggGroup: eggGroup, clearEggGroup: eggGroup == null);
+  }
+
+  void setAbilitySlug(String? slug) {
+    state = state.copyWith(abilitySlug: slug, clearAbilitySlug: slug == null);
+  }
+
+  void toggleSpecialCategory(PokemonSpecialCategory category) {
+    final next = Set<PokemonSpecialCategory>.from(state.specialCategories);
+    if (!next.add(category)) {
+      next.remove(category);
+    }
+    state = state.copyWith(specialCategories: next);
   }
 
   void setWeakness(PokemonType? type) {
@@ -74,6 +124,9 @@ class PokemonFiltersNotifier extends Notifier<PokemonListFilters> {
       clearWeakness: true,
       clearHeightBucket: true,
       clearWeightBucket: true,
+      clearEggGroup: true,
+      clearAbilitySlug: true,
+      clearSpecialCategories: true,
     );
   }
 

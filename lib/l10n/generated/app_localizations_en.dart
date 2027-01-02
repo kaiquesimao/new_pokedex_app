@@ -2202,4 +2202,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorLoadMove => 'Could not load move details.';
+
+  @override
+  String get filterEggGroupTitle => 'Egg group';
+
+  @override
+  String get filterAbilityTitle => 'Ability';
+
+  @override
+  String get filterAbilitySearchHint => 'Search ability...';
+
+  @override
+  String get filterAbilityEmpty => 'No abilities found';
+
+  @override
+  String get filterAbilityAny => 'Any ability';
+
+  @override
+  String get filterSpecialCategoryTitle => 'Category';
+
+  @override
+  String get filterCategoryLegendary => 'Legendary';
+
+  @override
+  String get filterCategoryMythical => 'Mythical';
+
+  @override
+  String get filterCategoryUltraBeast => 'Ultra Beast';
+
+  @override
+  String get sortBstDesc => 'Highest BST';
+
+  @override
+  String get sortBstAsc => 'Lowest BST';
+
+  @override
+  String get sortHpDesc => 'Highest HP';
+
+  @override
+  String get sortAttackDesc => 'Highest Attack';
+
+  @override
+  String get sortDefenseDesc => 'Highest Defense';
+
+  @override
+  String get sortSpAtkDesc => 'Highest Sp. Atk';
+
+  @override
+  String get sortSpDefDesc => 'Highest Sp. Def';
+
+  @override
+  String get sortSpeedDesc => 'Highest Speed';
+
+  @override
+  String get filterTypesUpToTwoHint => 'Select up to 2 types';
 }

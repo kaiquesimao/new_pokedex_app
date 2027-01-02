@@ -1,0 +1,3 @@
+• Combined advanced Pokédex filters: dual-type (up to 2 types), egg groups, searchable ability picker, and Legendary, Mythical, and Ultra Beast categories
+• Sort by BST and every base stat (HP, Attack, Defense, Sp. Atk, Sp. Def, and Speed) in both national and regional Pokédex lists
+• Search by number (#25, 025) with live autocomplete suggestions and sprites as you type

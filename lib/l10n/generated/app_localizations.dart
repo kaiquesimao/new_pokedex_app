@@ -3998,6 +3998,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load move details.'**
   String get errorLoadMove;
+
+  /// No description provided for @filterEggGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Egg group'**
+  String get filterEggGroupTitle;
+
+  /// No description provided for @filterAbilityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ability'**
+  String get filterAbilityTitle;
+
+  /// No description provided for @filterAbilitySearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search ability...'**
+  String get filterAbilitySearchHint;
+
+  /// No description provided for @filterAbilityEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No abilities found'**
+  String get filterAbilityEmpty;
+
+  /// No description provided for @filterAbilityAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any ability'**
+  String get filterAbilityAny;
+
+  /// No description provided for @filterSpecialCategoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get filterSpecialCategoryTitle;
+
+  /// No description provided for @filterCategoryLegendary.
+  ///
+  /// In en, this message translates to:
+  /// **'Legendary'**
+  String get filterCategoryLegendary;
+
+  /// No description provided for @filterCategoryMythical.
+  ///
+  /// In en, this message translates to:
+  /// **'Mythical'**
+  String get filterCategoryMythical;
+
+  /// No description provided for @filterCategoryUltraBeast.
+  ///
+  /// In en, this message translates to:
+  /// **'Ultra Beast'**
+  String get filterCategoryUltraBeast;
+
+  /// No description provided for @sortBstDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest BST'**
+  String get sortBstDesc;
+
+  /// No description provided for @sortBstAsc.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest BST'**
+  String get sortBstAsc;
+
+  /// No description provided for @sortHpDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest HP'**
+  String get sortHpDesc;
+
+  /// No description provided for @sortAttackDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest Attack'**
+  String get sortAttackDesc;
+
+  /// No description provided for @sortDefenseDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest Defense'**
+  String get sortDefenseDesc;
+
+  /// No description provided for @sortSpAtkDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest Sp. Atk'**
+  String get sortSpAtkDesc;
+
+  /// No description provided for @sortSpDefDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest Sp. Def'**
+  String get sortSpDefDesc;
+
+  /// No description provided for @sortSpeedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest Speed'**
+  String get sortSpeedDesc;
+
+  /// No description provided for @filterTypesUpToTwoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select up to 2 types'**
+  String get filterTypesUpToTwoHint;
 }
 
 class _AppLocalizationsDelegate

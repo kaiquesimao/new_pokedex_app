@@ -1,0 +1,3 @@
+• Filtros combinados avançados na Pokédex: tipo duplo (até 2 tipos), grupo de ovo, habilidade pesquisável e categorias Lendário, Mítico e Ultra Criatura
+• Ordenação por BST e por cada atributo base (HP, Ataque, Defesa, Atq. Esp., Def. Esp. e Velocidade) na lista nacional e regional
+• Busca por número (#25, 025) e sugestões de autocomplete com sprites enquanto você digita
