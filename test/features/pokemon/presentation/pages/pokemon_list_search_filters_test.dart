@@ -17,6 +17,7 @@ import 'package:pokedex_app/features/pokemon/domain/entities/pokedex_catalog_ent
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_filters.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_ref.dart';
+import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_special_category.dart';
 import 'package:pokedex_app/features/pokemon/domain/repositories/pokemon_repository.dart';
 import 'package:pokedex_app/features/pokemon/presentation/pages/pokemon_list_page.dart';
 import 'package:pokedex_app/features/pokemon/presentation/providers/pokemon_filters_provider.dart';
@@ -25,6 +26,8 @@ import 'package:pokedex_app/features/pokemon_discovery/presentation/providers/po
 import 'package:pokedex_app/features/profile/domain/entities/profile_settings.dart';
 import 'package:pokedex_app/features/profile/presentation/providers/profile_settings_provider.dart';
 import 'package:pokedex_app/features/recent_pokemon/presentation/providers/recent_pokemon_provider.dart';
+import 'package:pokedex_app/features/reference_dex/domain/entities/reference_dex_entities.dart';
+import 'package:pokedex_app/features/reference_dex/presentation/providers/reference_dex_providers.dart';
 import 'package:pokedex_app/features/reference_dex/presentation/widgets/reference_dex_quick_chips.dart';
 import 'package:pokedex_app/l10n/app_localization_delegates.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
@@ -188,6 +191,22 @@ Future<ProviderContainer> _pumpPokemonListPage(
           isDefault: true,
         ),
       ),
+      referenceDexListProvider(ReferenceDexCategory.moves).overrideWith(
+        (ref) async => const [
+          ReferenceListItem(slug: 'thunderbolt', displayName: 'Thunderbolt'),
+        ],
+      ),
+      referenceDexListProvider(ReferenceDexCategory.items).overrideWith(
+        (ref) async => const [
+          ReferenceListItem(slug: 'light-ball', displayName: 'Light Ball'),
+        ],
+      ),
+      cachedTranslationsMapProvider('pt-br').overrideWith(
+        (ref) async => const {
+          'Thunderbolt': 'Choque do Trovão',
+          'Light Ball': 'Bola de Luz',
+        },
+      ),
     ],
   );
   addTearDown(container.dispose);
@@ -203,7 +222,14 @@ Future<ProviderContainer> _pumpPokemonListPage(
     if (initialFilters.abilitySlug != null) {
       notifier.setAbilitySlug(initialFilters.abilitySlug);
     }
+    if (initialFilters.moveSlug != null) {
+      notifier.setMoveSlug(initialFilters.moveSlug);
+    }
+    if (initialFilters.itemSlug != null) {
+      notifier.setItemSlug(initialFilters.itemSlug);
+    }
     initialFilters.specialCategories.forEach(notifier.toggleSpecialCategory);
+    initialFilters.formCategories.forEach(notifier.toggleFormCategory);
     if (initialFilters.generationId != null) {
       notifier.setGeneration(initialFilters.generationId);
     }
@@ -439,4 +465,138 @@ void main() {
       ),
     );
   });
+
+  testWidgets(
+    '360px viewport keeps Clear button intact beside sort control with active filters',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(360, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await _pumpPokemonListPage(
+        tester,
+        initialFilters: const PokemonListFilters(
+          specialCategories: {PokemonSpecialCategory.legendary},
+          formCategories: {PokemonFormCategory.mega},
+        ),
+      );
+
+      final clearButton = find.byKey(const Key('pokedex_clear_filters_button'));
+      final sortControl = find.byKey(const Key('pokedex_sort_control'));
+
+      expect(clearButton, findsOneWidget);
+      expect(sortControl, findsOneWidget);
+      expect(find.text('Limpar'), findsOneWidget);
+
+      final clearText = tester.widget<Text>(
+        find.descendant(of: clearButton, matching: find.text('Limpar')),
+      );
+      expect(clearText.softWrap, isFalse);
+
+      final clearRect = tester.getRect(clearButton);
+      final sortRect = tester.getRect(sortControl);
+      expect(clearRect.right, lessThanOrEqualTo(sortRect.left));
+      expect(sortRect.right, lessThanOrEqualTo(360));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'typing in PokemonListPage does not open autocomplete suggestion overlay',
+    (tester) async {
+      await _pumpPokemonListPage(tester);
+
+      final field = find.byType(TextField);
+      await tester.tap(field);
+      // Matches Bulbasaur in _catalogIndex; overlay would open if enabled.
+      await tester.enterText(field, 'bulb');
+      await tester.pump();
+      expect(
+        find.descendant(
+          of: find.byType(CompositedTransformFollower),
+          matching: find.byType(ListView),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(CompositedTransformFollower),
+          matching: find.text('Nº001'),
+        ),
+        findsNothing,
+      );
+
+      await tester.enterText(field, 'pika');
+      await tester.pump();
+      expect(
+        find.descendant(
+          of: find.byType(CompositedTransformFollower),
+          matching: find.byType(ListView),
+        ),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'advanced filters sheet renders move and item tiles, updates badge count, and clears active chips',
+    (tester) async {
+      final container = await _pumpPokemonListPage(
+        tester,
+        initialFilters: const PokemonListFilters(
+          moveSlug: 'thunderbolt',
+          itemSlug: 'light-ball',
+        ),
+      );
+
+      final advancedChip = find.byKey(const Key('pokedex_advanced_filter_chip'));
+      final advancedBadge = find.descendant(
+        of: advancedChip,
+        matching: find.byType(Badge),
+      );
+      expect(
+        find.descendant(of: advancedBadge, matching: find.text('2')),
+        findsOneWidget,
+      );
+
+      // Active chips render localized names and clear properly.
+      final moveChip = find.ancestor(
+        of: find.text('Choque do Trovão'),
+        matching: find.byType(InputChip),
+      );
+      final itemChip = find.ancestor(
+        of: find.text('Bola de Luz'),
+        matching: find.byType(InputChip),
+      );
+      expect(moveChip, findsOneWidget);
+      expect(itemChip, findsOneWidget);
+
+      await tester.ensureVisible(advancedChip);
+      await tester.tap(advancedChip);
+      await _settleFrame(tester);
+
+      expect(find.byKey(const Key('filter_move_tile')), findsOneWidget);
+      expect(find.byKey(const Key('filter_item_tile')), findsOneWidget);
+
+      // Dismiss sheet and clear both chips.
+      await tester.tapAt(const Offset(10, 10));
+      await _settleFrame(tester);
+
+      final moveDelete = find.descendant(
+        of: moveChip,
+        matching: find.byType(Icon),
+      );
+      await tester.tap(moveDelete);
+      await _settleFrame(tester);
+      expect(container.read(pokemonFiltersProvider).moveSlug, isNull);
+
+      final itemDelete = find.descendant(
+        of: itemChip,
+        matching: find.byType(Icon),
+      );
+      await tester.tap(itemDelete);
+      await _settleFrame(tester);
+      expect(container.read(pokemonFiltersProvider).itemSlug, isNull);
+    },
+  );
 }

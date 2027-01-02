@@ -39,6 +39,7 @@ class const RegionalPokedexPage({required final String regionName, super.key})
             child: PokemonAutocompleteSearchBar(
               initialValue: filters.searchQuery,
               showRegionalNumber: true,
+              showSuggestionsOverlay: false,
               suggestionsSource: state.items
                   .map(
                     (entry) => PokemonSearchCandidate(

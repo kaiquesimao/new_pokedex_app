@@ -12,6 +12,7 @@ import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_special_cat
 import 'package:pokedex_app/features/pokemon/domain/utils/pokedex_catalog_filter_engine.dart';
 import 'package:pokedex_app/features/pokemon/presentation/providers/pokemon_filters_provider.dart';
 import 'package:pokedex_app/features/pokemon/presentation/widgets/ability_picker_sheet.dart';
+import 'package:pokedex_app/features/reference_dex/domain/entities/reference_dex_entities.dart';
 import 'package:pokedex_app/features/reference_dex/presentation/providers/reference_dex_providers.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/all_types_chip.dart';
@@ -173,9 +174,31 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
     final eggGroups = catalogIndex?.eggGroups ?? const <String>[];
     final abilities = catalogIndex?.abilities ?? const <String>[];
     final targetLang = ref.watch(appLocaleProvider).pokeApiCode;
-    final cachedAbilityNames =
+    final cachedTranslations =
         ref.watch(cachedTranslationsMapProvider(targetLang)).asData?.value ??
         const <String, String>{};
+    final movesAsync = ref.watch(
+      referenceDexListProvider(ReferenceDexCategory.moves),
+    );
+    final itemsAsync = ref.watch(
+      referenceDexListProvider(ReferenceDexCategory.items),
+    );
+    final moveSlugs =
+        movesAsync.asData?.value
+            .map((item) => item.slug)
+            .toList(growable: false) ??
+        const <String>[];
+    final itemSlugs =
+        itemsAsync.asData?.value
+            .map((item) => item.slug)
+            .toList(growable: false) ??
+        const <String>[];
+    final isPt = Localizations.localeOf(context).languageCode == 'pt';
+
+    String localizedSlug(String slug) {
+      final formatted = PokedexCatalogFilterEngine.formatSlugLabel(slug);
+      return cachedTranslations[formatted] ?? formatted;
+    }
 
     return DraggableScrollableSheet(
       expand: false,
@@ -206,11 +229,7 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
                   leading: const Icon(Icons.bolt_rounded),
                   title: Text(
                     filters.abilitySlug != null
-                        ? (cachedAbilityNames[PokedexCatalogFilterEngine
-                                  .formatSlugLabel(filters.abilitySlug!)] ??
-                              PokedexCatalogFilterEngine.formatSlugLabel(
-                                filters.abilitySlug!,
-                              ))
+                        ? localizedSlug(filters.abilitySlug!)
                         : l10n.filterAbilityAny,
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
@@ -218,7 +237,7 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
                     context,
                     abilities: abilities,
                     selectedAbility: filters.abilitySlug,
-                    localizedNames: cachedAbilityNames,
+                    localizedNames: cachedTranslations,
                     labels: AbilityPickerLabels(
                       title: l10n.filterAbilityTitle,
                       searchHint: l10n.filterAbilitySearchHint,
@@ -231,6 +250,86 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
               ),
               const SizedBox(height: 20),
             ],
+            _SectionTitle(title: isPt ? 'Golpe' : 'Move'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: ListTile(
+                key: const Key('filter_move_tile'),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  side: BorderSide(color: Theme.of(context).dividerColor),
+                ),
+                leading: const Icon(Icons.flash_on_rounded),
+                title: Text(
+                  filters.moveSlug != null
+                      ? localizedSlug(filters.moveSlug!)
+                      : (isPt ? 'Qualquer golpe' : 'Any move'),
+                ),
+                trailing: movesAsync.isLoading
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.chevron_right_rounded),
+                onTap: () => showAbilityPickerSheet(
+                  context,
+                  abilities: moveSlugs,
+                  selectedAbility: filters.moveSlug,
+                  localizedNames: cachedTranslations,
+                  labels: AbilityPickerLabels(
+                    title: isPt ? 'Golpe' : 'Move',
+                    searchHint: isPt ? 'Buscar golpe...' : 'Search move...',
+                    clearLabel: l10n.filterClearButton,
+                    emptyMessage: isPt
+                        ? 'Nenhum golpe encontrado'
+                        : 'No moves found',
+                  ),
+                  onSelected: notifier.setMoveSlug,
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            const _SectionTitle(title: 'Item'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: ListTile(
+                key: const Key('filter_item_tile'),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  side: BorderSide(color: Theme.of(context).dividerColor),
+                ),
+                leading: const Icon(Icons.backpack_outlined),
+                title: Text(
+                  filters.itemSlug != null
+                      ? localizedSlug(filters.itemSlug!)
+                      : (isPt ? 'Qualquer item' : 'Any item'),
+                ),
+                trailing: itemsAsync.isLoading
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.chevron_right_rounded),
+                onTap: () => showAbilityPickerSheet(
+                  context,
+                  abilities: itemSlugs,
+                  selectedAbility: filters.itemSlug,
+                  localizedNames: cachedTranslations,
+                  labels: AbilityPickerLabels(
+                    title: 'Item',
+                    searchHint: isPt ? 'Buscar item...' : 'Search item...',
+                    clearLabel: l10n.filterClearButton,
+                    emptyMessage: isPt
+                        ? 'Nenhum item encontrado'
+                        : 'No items found',
+                  ),
+                  onSelected: notifier.setItemSlug,
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
             if (eggGroups.isNotEmpty) ...[
               _SectionTitle(title: l10n.filterEggGroupTitle),
               Padding(

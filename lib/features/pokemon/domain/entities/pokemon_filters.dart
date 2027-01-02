@@ -71,6 +71,8 @@ class const PokemonListFilters({
   final int? generationId,
   final String? eggGroup,
   final String? abilitySlug,
+  final String? moveSlug,
+  final String? itemSlug,
   final Set<PokemonSpecialCategory> specialCategories = const {},
   final Set<PokemonFormCategory> formCategories = const {},
   final bool showShiny = false,
@@ -93,6 +95,8 @@ class const PokemonListFilters({
       generationId != null ||
       eggGroup != null ||
       abilitySlug != null ||
+      moveSlug != null ||
+      itemSlug != null ||
       specialCategories.isNotEmpty ||
       formCategories.isNotEmpty;
 
@@ -117,6 +121,8 @@ class const PokemonListFilters({
     if (generationId != null) count++;
     if (eggGroup != null) count++;
     if (abilitySlug != null) count++;
+    if (moveSlug != null) count++;
+    if (itemSlug != null) count++;
     count += specialCategories.length;
     count += formCategories.length;
     if (showShiny) count++;
@@ -157,6 +163,10 @@ class const PokemonListFilters({
     bool clearEggGroup = false,
     String? abilitySlug,
     bool clearAbilitySlug = false,
+    String? moveSlug,
+    bool clearMoveSlug = false,
+    String? itemSlug,
+    bool clearItemSlug = false,
     Set<PokemonSpecialCategory>? specialCategories,
     bool clearSpecialCategories = false,
     Set<PokemonFormCategory>? formCategories,
@@ -182,6 +192,8 @@ class const PokemonListFilters({
           : (generationId ?? this.generationId),
       eggGroup: clearEggGroup ? null : (eggGroup ?? this.eggGroup),
       abilitySlug: clearAbilitySlug ? null : (abilitySlug ?? this.abilitySlug),
+      moveSlug: clearMoveSlug ? null : (moveSlug ?? this.moveSlug),
+      itemSlug: clearItemSlug ? null : (itemSlug ?? this.itemSlug),
       specialCategories: clearSpecialCategories
           ? const {}
           : (specialCategories ?? this.specialCategories),

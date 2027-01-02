@@ -21,6 +21,7 @@ import 'package:pokedex_app/features/pokemon/domain/utils/pokemon_list_filter_ut
 import 'package:pokedex_app/features/pokemon/domain/utils/pokemon_search_matcher.dart';
 import 'package:pokedex_app/features/pokemon/presentation/providers/pokemon_filters_provider.dart';
 import 'package:pokedex_app/features/profile/presentation/providers/profile_settings_provider.dart';
+import 'package:pokedex_app/features/reference_dex/presentation/providers/reference_dex_providers.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 
 class const PokemonListState({
@@ -585,15 +586,51 @@ class PokemonListNotifier extends Notifier<PokemonListState> {
     return _sortIds(ids, filters.sort, nameById);
   }
 
+  Future<Set<int>?> _resolveMoveAndItemAllowedIds(
+    PokemonListFilters filters,
+  ) async {
+    if (filters.moveSlug == null && filters.itemSlug == null) {
+      return null;
+    }
+
+    final repository = ref.read(referenceDexRepositoryProvider);
+    Set<int>? allowed;
+
+    if (filters.moveSlug != null) {
+      final detail = await repository.getMoveDetail(filters.moveSlug!);
+      if (!ref.mounted) return const <int>{};
+      allowed = detail.learnedByPokemon.map((p) => p.id).toSet();
+    }
+
+    if (filters.itemSlug != null) {
+      final detail = await repository.getItemDetail(filters.itemSlug!);
+      if (!ref.mounted) return const <int>{};
+      final heldIds = detail.heldByPokemon.map((p) => p.id).toSet();
+      allowed = allowed == null ? heldIds : allowed.intersection(heldIds);
+    }
+
+    return allowed;
+  }
+
   Future<List<int>> _resolveCandidateIds(
     PokemonListFilters filters, {
     PokedexCatalogIndex? catalogIndex,
   }) async {
+    final allowedIds = await _resolveMoveAndItemAllowedIds(filters);
+    if (!ref.mounted) return const [];
+    if (allowedIds != null && allowedIds.isEmpty) return const [];
+
     if (catalogIndex != null && !catalogIndex.isEmpty) {
       var entries = PokedexCatalogFilterEngine.filter(
         entries: catalogIndex.entries,
         query: filters.toCatalogQuery(),
       );
+
+      if (allowedIds != null) {
+        entries = entries
+            .where((e) => allowedIds.contains(e.id))
+            .toList(growable: false);
+      }
 
       final localizedById = <int, String>{};
       if (filters.hasSearch) {
@@ -641,6 +678,10 @@ class PokemonListNotifier extends Notifier<PokemonListState> {
       ids = await _repository.getPokemonIdsForTypes([filters.typeFilter!]);
     } else {
       ids = allRefs.map((ref) => ref.id).toList();
+    }
+
+    if (allowedIds != null) {
+      ids = ids.where(allowedIds.contains).toList();
     }
 
     if (filters.hasSearch) {

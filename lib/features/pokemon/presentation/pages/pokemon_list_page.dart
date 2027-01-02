@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/constants/pokemon_sprite_urls.dart';
 import 'package:pokedex_app/core/constants/pokemon_types.dart';
+import 'package:pokedex_app/core/locale/app_locale_provider.dart';
 import 'package:pokedex_app/core/locale/pokemon_filters_l10n.dart';
 import 'package:pokedex_app/core/locale/pokemon_type_l10n.dart';
 import 'package:pokedex_app/core/theme/app_colors.dart';
@@ -27,6 +28,7 @@ import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_filter
 import 'package:pokedex_app/features/pokemon_discovery/presentation/providers/pokemon_discovery_provider.dart';
 import 'package:pokedex_app/features/pokemon_discovery/presentation/widgets/pokemon_discovery_section.dart';
 import 'package:pokedex_app/features/recent_pokemon/presentation/widgets/recent_pokemon_strip.dart';
+import 'package:pokedex_app/features/reference_dex/presentation/providers/reference_dex_providers.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/app_bottom_nav_bar.dart';
 import 'package:pokedex_app/shared/widgets/offline_banner.dart';
@@ -321,6 +323,25 @@ class const _PokemonListHeader({
               )
               .toList(growable: false);
 
+    final hasLocalizedReferenceChip =
+        filters.moveSlug != null || filters.itemSlug != null;
+    final cachedTranslations = hasLocalizedReferenceChip
+        ? (ref
+                  .watch(
+                    cachedTranslationsMapProvider(
+                      ref.watch(appLocaleProvider).pokeApiCode,
+                    ),
+                  )
+                  .asData
+                  ?.value ??
+              const <String, String>{})
+        : const <String, String>{};
+
+    String localizedSlugLabel(String slug) {
+      final formatted = PokedexCatalogFilterEngine.formatSlugLabel(slug);
+      return cachedTranslations[formatted] ?? formatted;
+    }
+
     final activeChips = <Widget>[
       if (filters.generationId != null)
         _ActiveFilterChip(
@@ -340,6 +361,18 @@ class const _PokemonListHeader({
           ),
           onClear: () =>
               ref.read(pokemonFiltersProvider.notifier).setAbilitySlug(null),
+        ),
+      if (filters.moveSlug != null)
+        _ActiveFilterChip(
+          label: localizedSlugLabel(filters.moveSlug!),
+          onClear: () =>
+              ref.read(pokemonFiltersProvider.notifier).setMoveSlug(null),
+        ),
+      if (filters.itemSlug != null)
+        _ActiveFilterChip(
+          label: localizedSlugLabel(filters.itemSlug!),
+          onClear: () =>
+              ref.read(pokemonFiltersProvider.notifier).setItemSlug(null),
         ),
       for (final special in filters.specialCategories)
         _ActiveFilterChip(
@@ -378,6 +411,7 @@ class const _PokemonListHeader({
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 child: PokemonAutocompleteSearchBar(
                   initialValue: filters.searchQuery,
+                  showSuggestionsOverlay: false,
                   suggestionsSource: suggestionCandidates,
                   scopeTrailing: _SearchScopeButton(
                     onTap: () =>
@@ -454,31 +488,37 @@ class const _PokemonListHeader({
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
           child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              if (filters.hasStructuralFilters || filters.showShiny)
-                Flexible(
-                  child: TextButton.icon(
-                    onPressed: () =>
-                        ref.read(pokemonFiltersProvider.notifier).clearAll(),
-                    style: TextButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                    ),
-                    icon: const Icon(Icons.filter_alt_off_outlined, size: 16),
-                    label: Text(
-                      l10n.filterClearButton,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+              if (filters.hasStructuralFilters || filters.showShiny) ...[
+                TextButton.icon(
+                  key: const Key('pokedex_clear_filters_button'),
+                  onPressed: () =>
+                      ref.read(pokemonFiltersProvider.notifier).clearAll(),
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 4,
                     ),
                   ),
+                  icon: const Icon(Icons.filter_alt_off_outlined, size: 16),
+                  label: Text(
+                    l10n.filterClearButton,
+                    maxLines: 1,
+                    softWrap: false,
+                  ),
                 ),
-              const Spacer(),
-              _SortControl(
-                sort: filters.sort,
-                onTap: () => showPokemonSortSheet(context),
+                const SizedBox(width: 8),
+              ] else
+                const SizedBox.shrink(),
+              Flexible(
+                child: _SortControl(
+                  sort: filters.sort,
+                  onTap: () => showPokemonSortSheet(context),
+                ),
               ),
             ],
           ),
@@ -516,6 +556,8 @@ class const _PokemonListHeader({
     if (filters.weightBucket != null) count++;
     if (filters.eggGroup != null) count++;
     if (filters.abilitySlug != null) count++;
+    if (filters.moveSlug != null) count++;
+    if (filters.itemSlug != null) count++;
     return count;
   }
 
@@ -691,10 +733,10 @@ class const _SearchScopeButton({
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 6),
             child: Center(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
                 decoration: BoxDecoration(
                   color: colorScheme.secondaryContainer.withValues(alpha: 0.7),
                   borderRadius: BorderRadius.circular(8),
@@ -794,7 +836,7 @@ class const _SortControl({
         key: const Key('pokedex_sort_control'),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -810,11 +852,15 @@ class const _SortControl({
                   color: colorScheme.onSurfaceVariant,
                 ),
               ),
-              Text(
-                sort.label(l10n),
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: colorScheme.onSurface,
-                  fontWeight: FontWeight.w700,
+              Flexible(
+                child: Text(
+                  sort.label(l10n),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               const SizedBox(width: 2),

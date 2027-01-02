@@ -56,6 +56,14 @@ class PokemonFiltersNotifier extends Notifier<PokemonListFilters> {
     state = state.copyWith(abilitySlug: slug, clearAbilitySlug: slug == null);
   }
 
+  void setMoveSlug(String? slug) {
+    state = state.copyWith(moveSlug: slug, clearMoveSlug: slug == null);
+  }
+
+  void setItemSlug(String? slug) {
+    state = state.copyWith(itemSlug: slug, clearItemSlug: slug == null);
+  }
+
   void toggleSpecialCategory(PokemonSpecialCategory category) {
     final next = Set<PokemonSpecialCategory>.from(state.specialCategories);
     if (!next.add(category)) {
@@ -130,6 +138,8 @@ class PokemonFiltersNotifier extends Notifier<PokemonListFilters> {
       clearWeightBucket: true,
       clearEggGroup: true,
       clearAbilitySlug: true,
+      clearMoveSlug: true,
+      clearItemSlug: true,
     );
   }
 
