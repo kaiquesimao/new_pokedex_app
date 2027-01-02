@@ -119,6 +119,10 @@ class PokemonFiltersNotifier extends Notifier<PokemonListFilters> {
     );
   }
 
+  void clearSpecialCategories() {
+    state = state.copyWith(clearSpecialCategories: true);
+  }
+
   void clearAdvancedFilters() {
     state = state.copyWith(
       clearWeakness: true,
@@ -126,7 +130,6 @@ class PokemonFiltersNotifier extends Notifier<PokemonListFilters> {
       clearWeightBucket: true,
       clearEggGroup: true,
       clearAbilitySlug: true,
-      clearSpecialCategories: true,
     );
   }
 

@@ -17,6 +17,49 @@ import 'package:pokedex_app/shared/widgets/bottom_sheet_header.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_type_chip.dart';
 import 'package:pokedex_app/shared/widgets/sort_option_chip.dart';
 
+/// Temporary locale-aware label for PokéAPI egg-group slugs.
+/// The Coordinator can unify this into `pokemon_filters_l10n.dart`.
+String eggGroupDisplayLabel(BuildContext context, String slug) {
+  final isPt = Localizations.localeOf(context).languageCode == 'pt';
+  final key = slug.trim().toLowerCase();
+  const ptLabels = <String, String>{
+    'monster': 'Monstro',
+    'plant': 'Planta',
+    'dragon': 'Dragão',
+    'water1': 'Água 1',
+    'water2': 'Água 2',
+    'water3': 'Água 3',
+    'bug': 'Inseto',
+    'flying': 'Voador',
+    'ground': 'Terrestre',
+    'fairy': 'Fada',
+    'no-eggs': 'Não descoberto',
+    'humanshape': 'Humanoide',
+    'mineral': 'Mineral',
+    'indeterminate': 'Amorfo',
+    'ditto': 'Ditto',
+  };
+  const enLabels = <String, String>{
+    'monster': 'Monster',
+    'plant': 'Grass',
+    'dragon': 'Dragon',
+    'water1': 'Water 1',
+    'water2': 'Water 2',
+    'water3': 'Water 3',
+    'bug': 'Bug',
+    'flying': 'Flying',
+    'ground': 'Field',
+    'fairy': 'Fairy',
+    'no-eggs': 'Undiscovered',
+    'humanshape': 'Human-Like',
+    'mineral': 'Mineral',
+    'indeterminate': 'Amorphous',
+    'ditto': 'Ditto',
+  };
+  final map = isPt ? ptLabels : enLabels;
+  return map[key] ?? PokedexCatalogFilterEngine.formatSlugLabel(slug);
+}
+
 Future<void> showPokemonTypeSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
@@ -54,6 +97,16 @@ Future<void> showPokemonGenerationSheet(BuildContext context) {
     isScrollControlled: true,
     useSafeArea: true,
     builder: (context) => const _PokemonGenerationSheet(),
+  );
+}
+
+Future<void> showPokemonCategorySheet(BuildContext context) {
+  return showModalBottomSheet<void>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (context) => const _PokemonCategorySheet(),
   );
 }
 
@@ -173,23 +226,6 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
                 Navigator.pop(context);
               },
             ),
-            _SectionTitle(title: l10n.filterSpecialCategoryTitle),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: PokemonSpecialCategory.values.map((category) {
-                  final selected = filters.specialCategories.contains(category);
-                  return SortOptionChip(
-                    label: category.label(l10n),
-                    selected: selected,
-                    onTap: () => notifier.toggleSpecialCategory(category),
-                  );
-                }).toList(),
-              ),
-            ),
-            const SizedBox(height: 20),
             if (abilities.isNotEmpty) ...[
               _SectionTitle(title: l10n.filterAbilityTitle),
               Padding(
@@ -234,7 +270,7 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
                   children: eggGroups.map((group) {
                     final selected = filters.eggGroup == group;
                     return SortOptionChip(
-                      label: PokedexCatalogFilterEngine.formatSlugLabel(group),
+                      label: eggGroupDisplayLabel(context, group),
                       selected: selected,
                       onTap: () => notifier.setEggGroup(selected ? null : group),
                     );
@@ -298,6 +334,50 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
           ],
         );
       },
+    );
+  }
+}
+
+class const _PokemonCategorySheet() extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final filters = ref.watch(pokemonFiltersProvider);
+    final notifier = ref.read(pokemonFiltersProvider.notifier);
+    final l10n = AppLocalizations.of(context);
+
+    return Semantics(
+      label: l10n.filterSpecialCategoryTitle,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BottomSheetHeader(
+              title: l10n.filterSpecialCategoryTitle,
+              onClear: () {
+                notifier.clearSpecialCategories();
+                Navigator.pop(context);
+              },
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: PokemonSpecialCategory.values.map((category) {
+                  final selected = filters.specialCategories.contains(category);
+                  return SortOptionChip(
+                    label: category.label(l10n),
+                    selected: selected,
+                    onTap: () => notifier.toggleSpecialCategory(category),
+                  );
+                }).toList(),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

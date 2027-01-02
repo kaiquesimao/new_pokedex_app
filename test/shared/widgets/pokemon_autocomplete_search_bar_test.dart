@@ -237,4 +237,60 @@ void main() {
     expect(find.text('Nº001'), findsOneWidget);
     expect(find.text('Chikorita'), findsOneWidget);
   });
+
+  testWidgets('renders scopeTrailing inside unified bar and keeps overlay width', (
+    tester,
+  ) async {
+    var scopeTapped = false;
+
+    await pumpLocalizedApp(
+      tester,
+      child: Scaffold(
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: PokemonAutocompleteSearchBar(
+            key: const Key('search_bar_with_scope'),
+            suggestionsSource: candidates,
+            onChanged: (_) {},
+            onSuggestionSelected: (_) {},
+            scopeTrailing: TextButton(
+              key: const Key('scope_trailing_button'),
+              onPressed: () => scopeTapped = true,
+              child: const Text('Pokémon'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final barWidth = tester
+        .getSize(find.byKey(const Key('search_bar_with_scope')))
+        .width;
+    expect(find.byKey(const Key('scope_trailing_button')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('scope_trailing_button')));
+    await tester.pump();
+    expect(scopeTapped, isTrue);
+
+    await tester.tap(find.byType(TextField));
+    await tester.enterText(find.byType(TextField), 'pika');
+    await tester.pump();
+
+    expect(find.text('Pikachu'), findsOneWidget);
+    final overlayMaterial = tester.widget<Material>(
+      find.ancestor(
+        of: find.text('Pikachu'),
+        matching: find.byType(Material),
+      ).first,
+    );
+    final overlayWidth = tester
+        .getSize(
+          find.ancestor(
+            of: find.text('Pikachu'),
+            matching: find.byWidget(overlayMaterial),
+          ),
+        )
+        .width;
+    expect(overlayWidth, closeTo(barWidth, 1.0));
+  });
 }
