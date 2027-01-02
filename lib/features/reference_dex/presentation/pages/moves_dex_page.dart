@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/locale/app_locale_provider.dart';
 import 'package:pokedex_app/core/network/network_errors.dart';
+import 'package:pokedex_app/features/pokemon/data/special_moves_catalog.dart';
 import 'package:pokedex_app/features/reference_dex/domain/entities/reference_dex_entities.dart';
 import 'package:pokedex_app/features/reference_dex/presentation/providers/reference_dex_providers.dart';
 import 'package:pokedex_app/features/reference_dex/presentation/widgets/reference_dex_quick_chips.dart';
@@ -26,6 +27,7 @@ class const MovesDexPage({
 class _MovesDexPageState extends ConsumerState<MovesDexPage> {
   late final TextEditingController _searchController;
   late String _query;
+  SpecialMoveCategory? _selectedCategory;
 
   @override
   void initState() {
@@ -69,21 +71,27 @@ class _MovesDexPageState extends ConsumerState<MovesDexPage> {
             },
             data: (items) {
               final normalized = _query.trim().toLowerCase();
-              final filtered = normalized.isEmpty
-                  ? items
-                  : items
-                        .where(
-                          (item) {
-                            final translated =
-                                cachedTranslations[item.displayName] ?? '';
-                            return item.displayName.toLowerCase().contains(
-                                  normalized,
-                                ) ||
-                                item.slug.toLowerCase().contains(normalized) ||
-                                translated.toLowerCase().contains(normalized);
-                          },
-                        )
-                        .toList();
+              final filtered = items.where((item) {
+                if (_selectedCategory != null &&
+                    categoryForMoveSlug(item.slug) != _selectedCategory) {
+                  return false;
+                }
+                if (normalized.isEmpty) return true;
+                final curatedName =
+                    curatedSpecialMoveBySlug(
+                      item.slug,
+                    )?.localizedName(targetLang) ??
+                    '';
+                final translated = cachedTranslations[item.displayName] ?? '';
+                return item.displayName.toLowerCase().contains(normalized) ||
+                    item.slug.toLowerCase().contains(normalized) ||
+                    curatedName.toLowerCase().contains(normalized) ||
+                    translated.toLowerCase().contains(normalized);
+              }).toList();
+
+              final allLabel = targetLang.toLowerCase().startsWith('pt')
+                  ? 'Todos'
+                  : 'All';
 
               return Column(
                 children: [
@@ -111,6 +119,51 @@ class _MovesDexPageState extends ConsumerState<MovesDexPage> {
                         ),
                         isDense: true,
                       ),
+                    ),
+                  ),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Row(
+                      children: [
+                        _MoveCategoryChip(
+                          chipKey: const Key('moves_dex_filter_all'),
+                          label: allLabel,
+                          selected: _selectedCategory == null,
+                          onTap: () => setState(() => _selectedCategory = null),
+                        ),
+                        const SizedBox(width: 8),
+                        _MoveCategoryChip(
+                          chipKey: const Key('moves_dex_filter_z_move'),
+                          label: 'Z-Moves',
+                          selected:
+                              _selectedCategory == SpecialMoveCategory.zMove,
+                          onTap: () => setState(
+                            () => _selectedCategory = SpecialMoveCategory.zMove,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        _MoveCategoryChip(
+                          chipKey: const Key('moves_dex_filter_g_max'),
+                          label: 'G-Max',
+                          selected:
+                              _selectedCategory == SpecialMoveCategory.gMax,
+                          onTap: () => setState(
+                            () => _selectedCategory = SpecialMoveCategory.gMax,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        _MoveCategoryChip(
+                          chipKey: const Key('moves_dex_filter_max_move'),
+                          label: 'Max',
+                          selected:
+                              _selectedCategory == SpecialMoveCategory.maxMove,
+                          onTap: () => setState(
+                            () =>
+                                _selectedCategory = SpecialMoveCategory.maxMove,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   Expanded(
@@ -173,6 +226,31 @@ class _MovesDexPageState extends ConsumerState<MovesDexPage> {
   }
 }
 
+class const _MoveCategoryChip({
+  required final Key chipKey,
+  required final String label,
+  required final bool selected,
+  required final VoidCallback onTap,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return ChoiceChip(
+      key: chipKey,
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => onTap(),
+      visualDensity: VisualDensity.compact,
+      selectedColor: colors.primaryContainer,
+      labelStyle: theme.textTheme.labelMedium?.copyWith(
+        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+        color: selected ? colors.onPrimaryContainer : colors.onSurfaceVariant,
+      ),
+    );
+  }
+}
+
 class const _MoveIndexRow({
   required final ReferenceListItem item,
   required final String targetLang,
@@ -182,18 +260,29 @@ class const _MoveIndexRow({
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final displayName = targetLang == 'en'
-        ? item.displayName
-        : (ref
-                  .watch(
-                    referenceLocalizedLabelProvider((
-                      fallbackName: item.displayName,
-                      targetLang: targetLang,
-                    )),
-                  )
-                  .asData
-                  ?.value ??
-              item.displayName);
+    final curated = curatedSpecialMoveBySlug(item.slug);
+    final category = categoryForMoveSlug(item.slug);
+    final displayName = curated != null
+        ? curated.localizedName(targetLang)
+        : (targetLang == 'en'
+              ? item.displayName
+              : (ref
+                        .watch(
+                          referenceLocalizedLabelProvider((
+                            fallbackName: item.displayName,
+                            targetLang: targetLang,
+                          )),
+                        )
+                        .asData
+                        ?.value ??
+                    item.displayName));
+
+    final badgeLabel = switch (category) {
+      SpecialMoveCategory.zMove => 'Z-Move',
+      SpecialMoveCategory.gMax => 'G-Max',
+      SpecialMoveCategory.maxMove => 'Max',
+      SpecialMoveCategory.standard => null,
+    };
 
     return Material(
       color: colors.surface,
@@ -236,6 +325,27 @@ class const _MoveIndexRow({
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+              if (badgeLabel != null) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.secondaryContainer,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    badgeLabel,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: colors.onSecondaryContainer,
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(width: 4),
               Icon(
                 Icons.chevron_right_rounded,
                 color: colors.onSurfaceVariant,

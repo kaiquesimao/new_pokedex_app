@@ -8,6 +8,7 @@ import 'package:pokedex_app/core/locale/poke_api_localized_text.dart';
 import 'package:pokedex_app/core/network/poke_api_limits.dart';
 import 'package:pokedex_app/core/providers/core_providers.dart';
 import 'package:pokedex_app/features/pokemon/data/models/pokemon_move_models.dart';
+import 'package:pokedex_app/features/pokemon/data/special_moves_catalog.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_move.dart';
 import 'package:riverpod/misc.dart';
 
@@ -136,6 +137,16 @@ moveDetailSummaryProvider =
         final cache = ref.watch(moveDetailMemoryCacheProvider);
         final cached = cache.get(key);
         if (cached != null) return cached;
+
+        final curated = curatedSpecialMoveBySlug(slug);
+        if (curated != null) {
+          final summary = toMoveDetailSummary(
+            curated,
+            targetLang: key.targetLang,
+          );
+          cache.set(key, summary);
+          return summary;
+        }
 
         final normalizedSlug = slug.toLowerCase();
         final db = ref.watch(appDatabaseProvider);

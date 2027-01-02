@@ -4,6 +4,7 @@ import 'package:pokedex_app/core/database/app_database.dart';
 import 'package:pokedex_app/core/locale/machine_translation_backend.dart';
 import 'package:pokedex_app/core/locale/poke_api_localized_text.dart';
 import 'package:pokedex_app/features/pokemon/data/models/pokemon_move_models.dart';
+import 'package:pokedex_app/features/pokemon/data/special_moves_catalog.dart';
 import 'package:pokedex_app/features/reference_dex/domain/entities/reference_dex_entities.dart';
 
 /// Fetches a JSON object from PokéAPI using a relative endpoint [path]
@@ -42,12 +43,18 @@ class ReferenceDexRepository(
   ) async {
     final cachedRows = await _db.listReferenceEntries(category.dbKey);
     if (cachedRows.isNotEmpty && _db.isFresh(cachedRows.first.cachedAt)) {
-      return _mapCachedListRows(cachedRows);
+      return _mergeSpecialMovesIfNeeded(
+        category,
+        _mapCachedListRows(cachedRows),
+      );
     }
 
     try {
       final json = await _fetchJson(_listPathFor(category));
-      final items = _parseListPayload(json);
+      final items = _mergeSpecialMovesIfNeeded(
+        category,
+        _parseListPayload(json),
+      );
       if (items.isNotEmpty) {
         await _db.upsertReferenceEntries(
           items
@@ -70,10 +77,39 @@ class ReferenceDexRepository(
       return items;
     } on Object {
       if (cachedRows.isNotEmpty) {
-        return _mapCachedListRows(cachedRows);
+        return _mergeSpecialMovesIfNeeded(
+          category,
+          _mapCachedListRows(cachedRows),
+        );
       }
       rethrow;
     }
+  }
+
+  static List<ReferenceListItem> _mergeSpecialMovesIfNeeded(
+    ReferenceDexCategory category,
+    List<ReferenceListItem> items,
+  ) {
+    if (category != ReferenceDexCategory.moves) return items;
+
+    final bySlug = <String, ReferenceListItem>{
+      for (final item in items) item.slug.trim().toLowerCase(): item,
+    };
+    var addedAny = false;
+    for (final move in allGMaxMoves) {
+      if (!bySlug.containsKey(move.slug)) {
+        bySlug[move.slug] = ReferenceListItem(
+          slug: move.slug,
+          displayName: move.nameEn,
+        );
+        addedAny = true;
+      }
+    }
+    if (!addedAny) return items;
+
+    final merged = bySlug.values.toList()
+      ..sort((a, b) => a.displayName.compareTo(b.displayName));
+    return merged;
   }
 
   /// Returns the detailed move payload for [slug] using Drift-first caching
@@ -83,6 +119,12 @@ class ReferenceDexRepository(
     String targetLang = 'en',
   }) async {
     final normalizedSlug = slug.trim().toLowerCase();
+    final gMaxMove = gMaxMoveBySlug(normalizedSlug);
+    if (gMaxMove != null) {
+      return toReferenceMoveDetail(gMaxMove, targetLang: targetLang);
+    }
+
+    final signatureZMove = signatureZMoveBySlug(normalizedSlug);
     final cached = await _db.getReferenceEntry(
       category: moveDetailCategory,
       slug: normalizedSlug,
@@ -93,6 +135,7 @@ class ReferenceDexRepository(
         _decodeJsonMap(cached.payloadJson),
         fallbackSlug: normalizedSlug,
         targetLang: targetLang,
+        signatureZMove: signatureZMove,
       );
     }
 
@@ -113,6 +156,7 @@ class ReferenceDexRepository(
         json,
         fallbackSlug: normalizedSlug,
         targetLang: targetLang,
+        signatureZMove: signatureZMove,
       );
     } on Object {
       if (cached != null) {
@@ -120,6 +164,7 @@ class ReferenceDexRepository(
           _decodeJsonMap(cached.payloadJson),
           fallbackSlug: normalizedSlug,
           targetLang: targetLang,
+          signatureZMove: signatureZMove,
         );
       }
       rethrow;
@@ -203,13 +248,34 @@ class ReferenceDexRepository(
     Map<String, dynamic> json, {
     required String fallbackSlug,
     required String targetLang,
+    SpecialMoveDefinition? signatureZMove,
   }) async {
-    final detail = parseMoveDetailPayload(
+    final parsed = parseMoveDetailPayload(
       json,
       fallbackSlug: fallbackSlug,
       targetLang: targetLang,
     );
-    if (_machineTranslation == null || targetLang == 'en') return detail;
+    final learnedByPokemon =
+        signatureZMove != null && parsed.learnedByPokemon.isEmpty
+        ? signatureZMove.pokemon
+        : parsed.learnedByPokemon;
+
+    final detail = ReferenceMoveDetail(
+      slug: parsed.slug,
+      name: parsed.name,
+      type: parsed.type,
+      damageClass: parsed.damageClass,
+      power: parsed.power,
+      accuracy: parsed.accuracy,
+      pp: parsed.pp,
+      priority: parsed.priority,
+      effect: parsed.effect,
+      shortEffect: parsed.shortEffect,
+      learnedByPokemon: learnedByPokemon,
+    );
+
+    if (targetLang == 'en') return detail;
+    if (_machineTranslation == null && signatureZMove == null) return detail;
 
     final names = _extractMapList(json['names']);
     final hasOfficialName = PokeApiLocalizedText.hasEntry(
@@ -234,6 +300,28 @@ class ReferenceDexRepository(
     final effectOfficial = usedFlavorFallback
         ? hasOfficialFlavor
         : _hasEffectEntryForLang(effectEntries, targetLang, 'effect');
+
+    if (signatureZMove != null) {
+      return ReferenceMoveDetail(
+        slug: detail.slug,
+        name: hasOfficialName
+            ? detail.name
+            : signatureZMove.localizedName(targetLang),
+        type: detail.type,
+        damageClass: detail.damageClass,
+        power: detail.power,
+        accuracy: detail.accuracy,
+        pp: detail.pp,
+        priority: detail.priority,
+        effect: effectOfficial
+            ? detail.effect
+            : signatureZMove.localizedEffect(targetLang),
+        shortEffect: shortOfficial
+            ? detail.shortEffect
+            : signatureZMove.localizedShortEffect(targetLang),
+        learnedByPokemon: learnedByPokemon,
+      );
+    }
 
     final nameFuture = _translateIfNeeded(
       detail.name,

@@ -370,4 +370,60 @@ void main() {
     expect(find.text('Solar Power'), findsWidgets);
     expect(find.text('Overgrow'), findsNothing);
   });
+
+  testWidgets('MovesDexPage filters by special move category chips', (
+    tester,
+  ) async {
+    await pumpLocalizedApp(
+      tester,
+      locale: AppLocale.en,
+      overrides: [
+        referenceDexListProvider(ReferenceDexCategory.moves).overrideWith(
+          (ref) async => const [
+            ReferenceListItem(slug: 'thunderbolt', displayName: 'Thunderbolt'),
+            ReferenceListItem(
+              slug: 'catastropika',
+              displayName: 'Catastropika',
+            ),
+            ReferenceListItem(
+              slug: 'g-max-wildfire',
+              displayName: 'G-Max Wildfire',
+            ),
+            ReferenceListItem(slug: 'max-flare', displayName: 'Max Flare'),
+          ],
+        ),
+      ],
+      child: const MovesDexPage(),
+    );
+
+    expect(find.text('Thunderbolt'), findsOneWidget);
+    expect(find.text('Catastropika'), findsOneWidget);
+    expect(find.text('G-Max Wildfire'), findsOneWidget);
+    expect(find.text('Max Flare'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('moves_dex_filter_z_move')));
+    await tester.pumpAndSettle();
+    expect(find.text('Catastropika'), findsOneWidget);
+    expect(find.text('Thunderbolt'), findsNothing);
+    expect(find.text('G-Max Wildfire'), findsNothing);
+    expect(find.text('Max Flare'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('moves_dex_filter_g_max')));
+    await tester.pumpAndSettle();
+    expect(find.text('G-Max Wildfire'), findsOneWidget);
+    expect(find.text('Catastropika'), findsNothing);
+    expect(find.text('Max Flare'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('moves_dex_filter_max_move')));
+    await tester.pumpAndSettle();
+    expect(find.text('Max Flare'), findsOneWidget);
+    expect(find.text('G-Max Wildfire'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('moves_dex_filter_all')));
+    await tester.pumpAndSettle();
+    expect(find.text('Thunderbolt'), findsOneWidget);
+    expect(find.text('Catastropika'), findsOneWidget);
+    expect(find.text('G-Max Wildfire'), findsOneWidget);
+    expect(find.text('Max Flare'), findsOneWidget);
+  });
 }
