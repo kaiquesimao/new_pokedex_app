@@ -1134,5 +1134,13 @@
   "notificationsOptInTitle": "Ativar notificações?",
   "notificationsOptInBody": "Receba lembretes do desafio diário, destaques da Pokédex e novidades do app. Sem spam.",
   "notificationsOptInEnable": "Ativar notificações",
-  "notificationsOptInLater": "Agora não"
+  "notificationsOptInLater": "Agora não",
+  "filterMoveTitle": "Golpe",
+  "filterMoveSearchHint": "Buscar golpe...",
+  "filterMoveEmpty": "Nenhum golpe encontrado",
+  "filterMoveAny": "Qualquer golpe",
+  "filterItemTitle": "Item",
+  "filterItemSearchHint": "Buscar item...",
+  "filterItemEmpty": "Nenhum item encontrado",
+  "filterItemAny": "Qualquer item"
 }

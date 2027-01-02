@@ -1305,5 +1305,13 @@
   "notificationsOptInTitle": "Turn on notifications?",
   "notificationsOptInBody": "Get friendly reminders for the daily challenge, featured Pokémon, and app updates. No spam.",
   "notificationsOptInEnable": "Enable notifications",
-  "notificationsOptInLater": "Not now"
+  "notificationsOptInLater": "Not now",
+  "filterMoveTitle": "Move",
+  "filterMoveSearchHint": "Search move...",
+  "filterMoveEmpty": "No moves found",
+  "filterMoveAny": "Any move",
+  "filterItemTitle": "Item",
+  "filterItemSearchHint": "Search item...",
+  "filterItemEmpty": "No items found",
+  "filterItemAny": "Any item"
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pokedex_app/core/providers/connectivity_provider.dart';
 import 'package:pokedex_app/core/providers/core_providers.dart';
 import 'package:pokedex_app/features/offline_pack/data/offline_pack_service.dart';
 import 'package:pokedex_app/features/offline_pack/domain/offline_pack_state.dart';
@@ -36,9 +37,22 @@ class OfflinePackNotifier extends Notifier<OfflinePackState> {
     _cancelled = false;
     _running = false;
 
-    ref.onDispose(() {
-      _cancelled = true;
-    });
+    ref
+      ..onDispose(() {
+        _cancelled = true;
+      })
+      ..listen<AsyncValue<bool>>(connectivityStatusProvider, (previous, next) {
+        final isOnline = next.value;
+        final wasOnline = previous?.value;
+        if (isOnline == true &&
+            wasOnline != true &&
+            service.isDownloadRequested &&
+            !service.isPaused &&
+            !state.isComplete &&
+            !_running) {
+          unawaited(startDownload());
+        }
+      });
 
     unawaited(
       Future.microtask(() {
@@ -67,6 +81,12 @@ class OfflinePackNotifier extends Notifier<OfflinePackState> {
       final loaded = await service.loadStatus(catalog: catalog);
       if (!ref.mounted || _running) return;
       state = loaded;
+      if (service.isDownloadRequested &&
+          !service.isPaused &&
+          !loaded.isComplete &&
+          !_running) {
+        unawaited(startDownload());
+      }
     } on Object {
       // Keep the current snapshot if the catalog index cannot be read yet.
     }
@@ -84,6 +104,19 @@ class OfflinePackNotifier extends Notifier<OfflinePackState> {
         state.totalEntries > 0 &&
         state.summariesCached >= state.totalEntries &&
         (!value || state.detailsCached >= state.totalEntries);
+    if (value && !isComplete) {
+      await service.setPaused(value: false);
+      await service.setDownloadRequested(value: true);
+      if (!ref.mounted || _running) return;
+      state = state.copyWith(
+        includeFullDetails: true,
+        status: OfflinePackStatus.idle,
+        clearErrorMessage: true,
+      );
+      unawaited(startDownload());
+      return;
+    }
+
     final nextStatus = isComplete
         ? OfflinePackStatus.completed
         : state.isPaused
@@ -143,6 +176,7 @@ class OfflinePackNotifier extends Notifier<OfflinePackState> {
   Future<void> pause() async {
     _cancelled = true;
     final service = ref.read(offlinePackServiceProvider);
+    await service.setDownloadRequested(value: false);
     await service.setPaused(value: true);
     if (!ref.mounted) return;
     state = state.copyWith(status: OfflinePackStatus.paused);

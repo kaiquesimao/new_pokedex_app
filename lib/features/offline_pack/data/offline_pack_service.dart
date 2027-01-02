@@ -33,6 +33,7 @@ class OfflinePackService {
   static const String includeDetailsKey = 'offline_pack_include_details';
   static const String bannerDismissedKey = 'offline_pack_banner_dismissed';
   static const String pausedKey = 'offline_pack_paused';
+  static const String downloadRequestedKey = 'offline_pack_download_requested';
 
   final AppDatabase _database;
   final SharedPreferences _prefs;
@@ -51,6 +52,8 @@ class OfflinePackService {
 
   bool get isPaused => _prefs.getBool(pausedKey) ?? false;
 
+  bool get isDownloadRequested => _prefs.getBool(downloadRequestedKey) ?? false;
+
   Future<bool> setIncludeFullDetails({required bool value}) {
     return _prefs.setBool(includeDetailsKey, value);
   }
@@ -61,6 +64,10 @@ class OfflinePackService {
 
   Future<bool> setPaused({required bool value}) {
     return _prefs.setBool(pausedKey, value);
+  }
+
+  Future<bool> setDownloadRequested({required bool value}) {
+    return _prefs.setBool(downloadRequestedKey, value);
   }
 
   /// Reads real Drift counts and combines them with persisted preferences.
@@ -107,6 +114,7 @@ class OfflinePackService {
   }) async {
     await setIncludeFullDetails(value: includeFullDetails);
     await setPaused(value: false);
+    await setDownloadRequested(value: true);
 
     final entries = catalog.entries;
     final total = entries.length;
@@ -205,6 +213,7 @@ class OfflinePackService {
     }
 
     if (!includeFullDetails) {
+      await setDownloadRequested(value: false);
       summariesCached = await _database.countCachedEntries();
       detailsCached = await _database.countCachedDetails();
       onProgress(
@@ -227,6 +236,7 @@ class OfflinePackService {
         .toList(growable: false);
 
     if (missingIds.isEmpty) {
+      await setDownloadRequested(value: false);
       summariesCached = await _database.countCachedEntries();
       detailsCached = await _database.countCachedDetails();
       onProgress(
@@ -319,6 +329,7 @@ class OfflinePackService {
     }
 
     await setPaused(value: false);
+    await setDownloadRequested(value: false);
     summariesCached = await _database.countCachedEntries();
     detailsCached = await _database.countCachedDetails();
     onProgress(
@@ -334,10 +345,11 @@ class OfflinePackService {
   }
 
   /// Clears all cached Pokémon entries (summaries and details) and resets the
-  /// paused flag.
+  /// paused and download-requested flags.
   Future<void> clearPack() async {
     await _database.clearCachedPokemonEntries();
     await setPaused(value: false);
+    await setDownloadRequested(value: false);
   }
 
   Future<void> _emitPaused({

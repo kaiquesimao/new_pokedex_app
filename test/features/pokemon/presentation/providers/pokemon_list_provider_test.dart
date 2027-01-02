@@ -12,10 +12,15 @@ import 'package:pokedex_app/features/pokemon/domain/entities/pokemon_ref.dart';
 import 'package:pokedex_app/features/pokemon/domain/repositories/pokemon_repository.dart';
 import 'package:pokedex_app/features/pokemon/presentation/providers/pokemon_filters_provider.dart';
 import 'package:pokedex_app/features/pokemon/presentation/providers/pokemon_list_provider.dart';
+import 'package:pokedex_app/features/reference_dex/data/reference_dex_repository.dart';
+import 'package:pokedex_app/features/reference_dex/domain/entities/reference_dex_entities.dart';
+import 'package:pokedex_app/features/reference_dex/presentation/providers/reference_dex_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<ProviderContainer> _createContainer({
   required PokemonRepository repository,
+  PokedexCatalogIndex? catalogIndex,
+  ReferenceDexRepository? referenceDexRepository,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
@@ -26,10 +31,51 @@ Future<ProviderContainer> _createContainer({
       sharedPreferencesProvider.overrideWithValue(prefs),
       pokemonRepositoryProvider.overrideWithValue(repository),
       pokedexCatalogIndexProvider.overrideWith(
-        (ref) async => PokedexCatalogIndex.empty,
+        (ref) async => catalogIndex ?? PokedexCatalogIndex.empty,
       ),
+      if (referenceDexRepository != null)
+        referenceDexRepositoryProvider.overrideWithValue(
+          referenceDexRepository,
+        ),
     ],
   );
+}
+
+class _FakeReferenceDexRepository implements ReferenceDexRepository {
+  new({
+    this.moves = const {},
+    this.items = const {},
+  });
+
+  final Map<String, List<ReferencePokemonRef>> moves;
+  final Map<String, List<ReferencePokemonRef>> items;
+
+  @override
+  Future<ReferenceMoveDetail> getMoveDetail(
+    String slug, {
+    String targetLang = 'en',
+  }) async {
+    return ReferenceMoveDetail(
+      slug: slug,
+      name: slug,
+      learnedByPokemon: moves[slug] ?? const [],
+    );
+  }
+
+  @override
+  Future<ReferenceItemDetail> getItemDetail(
+    String slug, {
+    String targetLang = 'en',
+  }) async {
+    return ReferenceItemDetail(
+      slug: slug,
+      name: slug,
+      heldByPokemon: items[slug] ?? const [],
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
 class _OnlineConnectivity implements ConnectivityService {
@@ -206,6 +252,166 @@ void main() {
     expect(
       container.read(pokemonListProvider).items.map((e) => e.slug),
       ['rattata-alola'],
+    );
+  });
+
+  test('moveSlug and itemSlug intersect candidates in catalog mode', () async {
+    final catalog = PokedexCatalogIndex(
+      entries: const [
+        PokedexCatalogEntry(
+          id: 1,
+          speciesId: 1,
+          slug: 'bulbasaur',
+          types: [PokemonType.grass, PokemonType.poison],
+          generationId: 1,
+          hp: 45,
+          attack: 49,
+          defense: 49,
+          spAtk: 65,
+          spDef: 65,
+          speed: 45,
+          height: 7,
+          weight: 69,
+          eggGroups: ['monster'],
+          abilities: ['overgrow'],
+          isLegendary: false,
+          isMythical: false,
+          isUltraBeast: false,
+          isDefault: true,
+          isMega: false,
+        ),
+        PokedexCatalogEntry(
+          id: 25,
+          speciesId: 25,
+          slug: 'pikachu',
+          types: [PokemonType.electric],
+          generationId: 1,
+          hp: 35,
+          attack: 55,
+          defense: 40,
+          spAtk: 50,
+          spDef: 50,
+          speed: 90,
+          height: 4,
+          weight: 60,
+          eggGroups: ['ground'],
+          abilities: ['static'],
+          isLegendary: false,
+          isMythical: false,
+          isUltraBeast: false,
+          isDefault: true,
+          isMega: false,
+        ),
+        PokedexCatalogEntry(
+          id: 26,
+          speciesId: 26,
+          slug: 'raichu',
+          types: [PokemonType.electric],
+          generationId: 1,
+          hp: 60,
+          attack: 90,
+          defense: 55,
+          spAtk: 90,
+          spDef: 80,
+          speed: 110,
+          height: 8,
+          weight: 300,
+          eggGroups: ['ground'],
+          abilities: ['static'],
+          isLegendary: false,
+          isMythical: false,
+          isUltraBeast: false,
+          isDefault: true,
+          isMega: false,
+        ),
+      ],
+      eggGroups: const ['monster', 'ground'],
+      abilities: const ['overgrow', 'static'],
+    );
+
+    final container = await _createContainer(
+      repository: _FakePokemonRepository(
+        sliceIds: const [1, 25, 26],
+        refs: const [
+          PokemonRef(id: 1, name: 'bulbasaur'),
+          PokemonRef(id: 25, name: 'pikachu'),
+          PokemonRef(id: 26, name: 'raichu'),
+        ],
+      ),
+      catalogIndex: catalog,
+      referenceDexRepository: _FakeReferenceDexRepository(
+        moves: const {
+          'thunderbolt': [
+            ReferencePokemonRef(id: 25, slug: 'pikachu'),
+            ReferencePokemonRef(id: 26, slug: 'raichu'),
+          ],
+        },
+        items: const {
+          'light-ball': [
+            ReferencePokemonRef(id: 25, slug: 'pikachu'),
+          ],
+        },
+      ),
+    );
+
+    container.read(pokemonFiltersProvider.notifier).setMoveSlug('thunderbolt');
+    await container.read(pokemonListProvider.notifier).loadInitial();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(
+      container.read(pokemonListProvider).items.map((e) => e.id),
+      [25, 26],
+    );
+
+    container.read(pokemonFiltersProvider.notifier).setItemSlug('light-ball');
+    await Future<void>.delayed(Duration.zero);
+
+    expect(
+      container.read(pokemonListProvider).items.map((e) => e.id),
+      [25],
+    );
+  });
+
+  test('moveSlug and itemSlug intersect candidates in fallback mode', () async {
+    final container = await _createContainer(
+      repository: _FakePokemonRepository(
+        sliceIds: const [1, 25, 26],
+        refs: const [
+          PokemonRef(id: 1, name: 'bulbasaur'),
+          PokemonRef(id: 25, name: 'pikachu'),
+          PokemonRef(id: 26, name: 'raichu'),
+        ],
+      ),
+      referenceDexRepository: _FakeReferenceDexRepository(
+        moves: const {
+          'thunderbolt': [
+            ReferencePokemonRef(id: 25, slug: 'pikachu'),
+            ReferencePokemonRef(id: 26, slug: 'raichu'),
+          ],
+        },
+        items: const {
+          'light-ball': [
+            ReferencePokemonRef(id: 25, slug: 'pikachu'),
+          ],
+        },
+      ),
+    );
+
+    container.read(pokemonFiltersProvider.notifier).setMoveSlug('thunderbolt');
+    await container.read(pokemonListProvider.notifier).loadInitial();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(
+      container.read(pokemonListProvider).items.map((e) => e.id),
+      [25, 26],
+    );
+
+    container.read(pokemonFiltersProvider.notifier).setItemSlug('light-ball');
+    await Future<void>.delayed(Duration.zero);
+
+    expect(
+      container.read(pokemonListProvider).items.map((e) => e.id),
+      [25],
     );
   });
 }

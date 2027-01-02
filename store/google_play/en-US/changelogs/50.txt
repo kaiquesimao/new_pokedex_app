@@ -1,0 +1,4 @@
+• Fixed Clear filters button layout so it stays readable next to Sort on narrow screens
+• Removed duplicate floating autocomplete dropdown on Pokédex list screens while keeping live name/number search
+• Added combinable Move and Item filters alongside Ability in Advanced Filters
+• Offline pack download now auto-resumes on restart and starts automatically when enabling full details

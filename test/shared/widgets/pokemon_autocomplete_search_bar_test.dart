@@ -293,4 +293,60 @@ void main() {
         .width;
     expect(overlayWidth, closeTo(barWidth, 1.0));
   });
+
+  testWidgets(
+    'showSuggestionsOverlay false suppresses dropdown while keeping onChanged, debounce, clear, and scopeTrailing',
+    (tester) async {
+      final changes = <String>[];
+      var scopeTapped = false;
+      PokemonSearchCandidate? selected;
+
+      await pumpLocalizedApp(
+        tester,
+        child: Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.all(16),
+            child: PokemonAutocompleteSearchBar(
+              suggestionsSource: candidates,
+              showSuggestionsOverlay: false,
+              onChanged: changes.add,
+              onSuggestionSelected: (candidate) => selected = candidate,
+              scopeTrailing: TextButton(
+                key: const Key('scope_trailing_no_overlay'),
+                onPressed: () => scopeTapped = true,
+                child: const Text('Pokémon'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byType(TextField));
+      await tester.enterText(find.byType(TextField), 'pika');
+      await tester.pump();
+
+      // Overlay suggestion row must not appear.
+      expect(find.text('Nº025'), findsNothing);
+      expect(find.text('Pikachu'), findsNothing);
+      expect(selected, isNull);
+
+      // Debounce still delays onChanged by 250ms.
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(changes, isEmpty);
+      await tester.pump(const Duration(milliseconds: 160));
+      expect(changes, ['pika']);
+
+      // scopeTrailing still works.
+      await tester.tap(find.byKey(const Key('scope_trailing_no_overlay')));
+      await tester.pump();
+      expect(scopeTapped, isTrue);
+
+      // Clear button still clears text and notifies empty.
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pump();
+      expect(changes, ['pika', '']);
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.controller?.text, isEmpty);
+    },
+  );
 }

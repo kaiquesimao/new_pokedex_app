@@ -43,4 +43,51 @@ void main() {
     expect(state.eggGroup, 'dragon');
     expect(state.generationId, 7);
   });
+
+  test('setMoveSlug and setItemSlug update filters and flags', () {
+    final container = ProviderContainer.test();
+    final notifier = container.read(pokemonFiltersProvider.notifier);
+
+    expect(container.read(pokemonFiltersProvider).hasStructuralFilters, isFalse);
+    expect(container.read(pokemonFiltersProvider).activeFilterCount, 0);
+
+    notifier.setMoveSlug('thunderbolt');
+    var state = container.read(pokemonFiltersProvider);
+    expect(state.moveSlug, 'thunderbolt');
+    expect(state.hasStructuralFilters, isTrue);
+    expect(state.activeFilterCount, 1);
+
+    notifier.setItemSlug('light-ball');
+    state = container.read(pokemonFiltersProvider);
+    expect(state.itemSlug, 'light-ball');
+    expect(state.hasStructuralFilters, isTrue);
+    expect(state.activeFilterCount, 2);
+
+    notifier.setMoveSlug(null);
+    state = container.read(pokemonFiltersProvider);
+    expect(state.moveSlug, isNull);
+    expect(state.itemSlug, 'light-ball');
+    expect(state.hasStructuralFilters, isTrue);
+    expect(state.activeFilterCount, 1);
+
+    notifier.setItemSlug(null);
+    state = container.read(pokemonFiltersProvider);
+    expect(state.itemSlug, isNull);
+    expect(state.hasStructuralFilters, isFalse);
+    expect(state.activeFilterCount, 0);
+  });
+
+  test('clearAdvancedFilters clears moveSlug and itemSlug', () {
+    final container = ProviderContainer.test();
+    container.read(pokemonFiltersProvider.notifier)
+      ..toggleSpecialCategory(PokemonSpecialCategory.legendary)
+      ..setMoveSlug('thunderbolt')
+      ..setItemSlug('light-ball')
+      ..clearAdvancedFilters();
+
+    final state = container.read(pokemonFiltersProvider);
+    expect(state.moveSlug, isNull);
+    expect(state.itemSlug, isNull);
+    expect(state.specialCategories, {PokemonSpecialCategory.legendary});
+  });
 }

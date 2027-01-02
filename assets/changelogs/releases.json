@@ -1,6 +1,25 @@
 {
   "releases": [
     {
+      "version": "1.9.4",
+      "versionCode": 50,
+      "date": "2027-01-02",
+      "notes": {
+        "pt": [
+          "Botão Limpar filtros ajustado para aparecer inteiro em telas menores ao lado de Ordenar",
+          "Busca na Pokédex sem lista duplicada flutuante, mantendo resultados ao vivo por nome e número",
+          "Novos filtros avançados combináveis por Golpe e Item junto com Habilidade",
+          "Download offline retoma automaticamente ao reabrir o app e inicia ao ativar detalhes completos"
+        ],
+        "en": [
+          "Fixed Clear filters button layout so it stays readable next to Sort on narrow screens",
+          "Removed duplicate floating autocomplete dropdown on Pokédex list screens while keeping live name/number search",
+          "Added combinable Move and Item filters alongside Ability in Advanced Filters",
+          "Offline pack download now auto-resumes on restart and starts automatically when enabling full details"
+        ]
+      }
+    },
+    {
       "version": "1.9.3",
       "versionCode": 49,
       "date": "2027-01-01",

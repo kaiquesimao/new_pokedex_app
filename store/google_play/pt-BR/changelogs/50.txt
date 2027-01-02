@@ -1,0 +1,4 @@
+• Botão Limpar filtros ajustado para aparecer inteiro em telas menores ao lado de Ordenar
+• Busca na Pokédex sem lista duplicada flutuante, mantendo resultados ao vivo por nome e número
+• Novos filtros avançados combináveis por Golpe e Item junto com Habilidade
+• Download offline retoma automaticamente ao reabrir o app e inicia ao ativar detalhes completos

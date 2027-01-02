@@ -17,6 +17,7 @@ class const PokemonAutocompleteSearchBar({
   final int maxSuggestions = 8,
   final String? hintText,
   final bool showRegionalNumber = false,
+  final bool showSuggestionsOverlay = true,
   final Widget? scopeTrailing,
 }) extends StatefulWidget {
   @override
@@ -53,7 +54,8 @@ class _PokemonAutocompleteSearchBarState
     super.didUpdateWidget(oldWidget);
     if (oldWidget.suggestionsSource != widget.suggestionsSource ||
         oldWidget.maxSuggestions != widget.maxSuggestions ||
-        oldWidget.showRegionalNumber != widget.showRegionalNumber) {
+        oldWidget.showRegionalNumber != widget.showRegionalNumber ||
+        oldWidget.showSuggestionsOverlay != widget.showSuggestionsOverlay) {
       _recomputeSuggestions();
       _syncOverlay(defer: true);
     }
@@ -72,6 +74,7 @@ class _PokemonAutocompleteSearchBarState
 
   void _onFocusChanged() {
     if (!mounted) return;
+    if (!widget.showSuggestionsOverlay) return;
     if (_focusNode.hasFocus) {
       _recomputeSuggestions();
     }
@@ -79,8 +82,10 @@ class _PokemonAutocompleteSearchBarState
   }
 
   void _onTextChanged(String value) {
-    _recomputeSuggestions();
-    _syncOverlay();
+    if (widget.showSuggestionsOverlay) {
+      _recomputeSuggestions();
+      _syncOverlay();
+    }
 
     _debounce?.cancel();
     _debounce = Timer(_debounceDuration, () {
@@ -118,6 +123,11 @@ class _PokemonAutocompleteSearchBarState
   }
 
   void _recomputeSuggestions() {
+    if (!widget.showSuggestionsOverlay) {
+      _suggestions = const [];
+      return;
+    }
+
     final query = _controller.text;
     if (query.trim().isEmpty) {
       _suggestions = const [];
@@ -132,6 +142,7 @@ class _PokemonAutocompleteSearchBarState
   }
 
   bool get _shouldShowOverlay =>
+      widget.showSuggestionsOverlay &&
       mounted &&
       _focusNode.hasFocus &&
       _controller.text.trim().isNotEmpty &&

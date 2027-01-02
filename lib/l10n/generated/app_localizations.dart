@@ -4568,6 +4568,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not now'**
   String get notificationsOptInLater;
+
+  /// No description provided for @filterMoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get filterMoveTitle;
+
+  /// No description provided for @filterMoveSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search move...'**
+  String get filterMoveSearchHint;
+
+  /// No description provided for @filterMoveEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No moves found'**
+  String get filterMoveEmpty;
+
+  /// No description provided for @filterMoveAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any move'**
+  String get filterMoveAny;
+
+  /// No description provided for @filterItemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get filterItemTitle;
+
+  /// No description provided for @filterItemSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search item...'**
+  String get filterItemSearchHint;
+
+  /// No description provided for @filterItemEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No items found'**
+  String get filterItemEmpty;
+
+  /// No description provided for @filterItemAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any item'**
+  String get filterItemAny;
 }
 
 class _AppLocalizationsDelegate

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/features/home_tutorial/presentation/widgets/home_tutorial_host.dart';
+import 'package:pokedex_app/features/offline_pack/presentation/providers/offline_pack_provider.dart';
 import 'package:pokedex_app/features/shell/presentation/widgets/shell_tab_scope.dart';
 import 'package:pokedex_app/features/whats_new/presentation/widgets/whats_new_host.dart';
 import 'package:pokedex_app/shared/widgets/app_bottom_nav_bar.dart';
@@ -21,6 +22,7 @@ class _MainShellPageState extends ConsumerState<MainShellPage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(offlinePackProvider.select((s) => s.status));
     final tabIndex = widget.navigationShell.currentIndex;
     if (_lastTabIndex != null && _lastTabIndex != tabIndex) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
