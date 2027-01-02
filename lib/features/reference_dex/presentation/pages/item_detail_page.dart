@@ -2,7 +2,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/network/network_errors.dart';
-import 'package:pokedex_app/core/router/navigation_helpers.dart';
 import 'package:pokedex_app/core/utils/pokemon_formatters.dart';
 import 'package:pokedex_app/features/pokemon/presentation/navigation/open_pokemon_detail.dart';
 import 'package:pokedex_app/features/pokemon/presentation/pokemon_detail_preview.dart';
@@ -10,11 +9,10 @@ import 'package:pokedex_app/features/reference_dex/domain/entities/reference_dex
 import 'package:pokedex_app/features/reference_dex/presentation/providers/reference_dex_providers.dart';
 import 'package:pokedex_app/features/reference_dex/presentation/widgets/reference_dex_quick_chips.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
+import 'package:pokedex_app/shared/widgets/app_floating_header.dart';
 import 'package:pokedex_app/shared/widgets/detail_surface_card.dart';
 import 'package:pokedex_app/shared/widgets/offline_banner.dart';
 import 'package:pokedex_app/shared/widgets/pokemon_sprite_image.dart';
-import 'package:pokedex_app/shared/widgets/responsive_content_frame.dart';
-import 'package:pokedex_app/shared/widgets/safe_page_body.dart';
 
 /// Detail page for a Pokémon item showing sprite, category, cost, effect, and holders.
 class const ItemDetailPage({
@@ -31,31 +29,23 @@ class const ItemDetailPage({
     final title =
         detailAsync.asData?.value.name ?? formatReferenceSlug(itemSlug);
 
-    return ResponsiveContentFrame(
-      expandHeight: true,
-      child: Scaffold(
-        appBar: AppBar(
-          leading: BackButton(onPressed: () => popOrGoHome(context)),
-          title: Text(title),
-        ),
-        body: SafePageBody.belowAppBar(
-          child: detailAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) {
-              final l10n = AppLocalizations.of(context);
-              return OfflineEmptyState(
-                message: friendlyErrorMessage(l10n, error),
-                isConnectivityFailure: isConnectivityFailure(error),
-                onRetry: () =>
-                    ref.invalidate(referenceItemDetailProvider(itemSlug)),
-              );
-            },
-            data: (detail) => _ItemDetailBody(
-              detail: detail,
-              labels: copy,
-              onPokemonTap: onPokemonTap,
-            ),
-          ),
+    return AppFloatingHeaderScaffold(
+      title: title,
+      body: detailAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, _) {
+          final l10n = AppLocalizations.of(context);
+          return OfflineEmptyState(
+            message: friendlyErrorMessage(l10n, error),
+            isConnectivityFailure: isConnectivityFailure(error),
+            onRetry: () =>
+                ref.invalidate(referenceItemDetailProvider(itemSlug)),
+          );
+        },
+        data: (detail) => _ItemDetailBody(
+          detail: detail,
+          labels: copy,
+          onPokemonTap: onPokemonTap,
         ),
       ),
     );

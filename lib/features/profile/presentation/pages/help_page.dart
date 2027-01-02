@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/crash_reporting/crash_reporting_enabled.dart';
 import 'package:pokedex_app/features/home_tutorial/presentation/providers/home_tutorial_provider.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
-import 'package:pokedex_app/shared/widgets/safe_page_body.dart';
+import 'package:pokedex_app/shared/widgets/app_floating_header.dart';
 
 class const HelpPage({super.key}) extends ConsumerWidget {
   static List<({String question, String answer})> _faqItems(
@@ -36,11 +36,10 @@ class const HelpPage({super.key}) extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final faqItems = _faqItems(l10n);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.profileHelpLabel)),
-      body: SafePageBody.belowAppBar(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+    return AppFloatingHeaderScaffold(
+      title: l10n.profileHelpLabel,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -132,7 +131,6 @@ class const HelpPage({super.key}) extends ConsumerWidget {
               ),
             ],
           ),
-        ),
       ),
     );
   }

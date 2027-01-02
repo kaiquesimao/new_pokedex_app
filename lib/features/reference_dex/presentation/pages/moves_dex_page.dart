@@ -4,28 +4,34 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/network/network_errors.dart';
-import 'package:pokedex_app/core/router/navigation_helpers.dart';
 import 'package:pokedex_app/features/reference_dex/domain/entities/reference_dex_entities.dart';
 import 'package:pokedex_app/features/reference_dex/presentation/providers/reference_dex_providers.dart';
 import 'package:pokedex_app/features/reference_dex/presentation/widgets/reference_dex_quick_chips.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
+import 'package:pokedex_app/shared/widgets/app_floating_header.dart';
 import 'package:pokedex_app/shared/widgets/offline_banner.dart';
-import 'package:pokedex_app/shared/widgets/responsive_content_frame.dart';
-import 'package:pokedex_app/shared/widgets/safe_page_body.dart';
 
 /// Searchable index page listing Pokémon moves.
 class const MovesDexPage({
   super.key,
   final ReferenceDexLabels? labels,
   final ValueChanged<String>? onItemTap,
+  final String initialQuery = '',
 }) extends ConsumerStatefulWidget {
   @override
   ConsumerState<MovesDexPage> createState() => _MovesDexPageState();
 }
 
 class _MovesDexPageState extends ConsumerState<MovesDexPage> {
-  final TextEditingController _searchController = TextEditingController();
-  String _query = '';
+  late final TextEditingController _searchController;
+  late String _query;
+
+  @override
+  void initState() {
+    super.initState();
+    _query = widget.initialQuery;
+    _searchController = TextEditingController(text: widget.initialQuery);
+  }
 
   @override
   void dispose() {
@@ -42,15 +48,9 @@ class _MovesDexPageState extends ConsumerState<MovesDexPage> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
-    return ResponsiveContentFrame(
-      expandHeight: true,
-      child: Scaffold(
-        appBar: AppBar(
-          leading: BackButton(onPressed: () => popOrGoHome(context)),
-          title: Text(copy.movesTitle),
-        ),
-        body: SafePageBody.belowAppBar(
-          child: listAsync.when(
+    return AppFloatingHeaderScaffold(
+      title: copy.movesTitle,
+      body: listAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (error, _) {
               final l10n = AppLocalizations.of(context);
@@ -159,8 +159,6 @@ class _MovesDexPageState extends ConsumerState<MovesDexPage> {
               );
             },
           ),
-        ),
-      ),
     );
   }
 }

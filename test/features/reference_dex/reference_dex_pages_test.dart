@@ -195,8 +195,10 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.ensureVisible(find.byKey(const Key('move_detail_pokemon_25')));
-    await tester.tap(find.byKey(const Key('move_detail_pokemon_25')));
+    final learnerFinder = find.byKey(const Key('move_detail_pokemon_25'));
+    await tester.drag(find.byType(ListView), const Offset(0, -300));
+    await tester.pump();
+    await tester.tap(learnerFinder);
     await tester.pump();
     expect(tappedPokemon, const ReferencePokemonRef(id: 25, slug: 'pikachu'));
   });
@@ -303,5 +305,69 @@ void main() {
     await tester.tap(find.byKey(const Key('abilities_dex_row_solar-power')));
     await tester.pumpAndSettle();
     expect(tappedSlug, 'solar-power');
+  });
+
+  testWidgets('MovesDexPage pre-filters results using initialQuery', (
+    tester,
+  ) async {
+    await pumpLocalizedApp(
+      tester,
+      locale: AppLocale.en,
+      overrides: [
+        referenceDexListProvider(ReferenceDexCategory.moves).overrideWith(
+          (ref) async => const [
+            ReferenceListItem(slug: 'flamethrower', displayName: 'Flamethrower'),
+            ReferenceListItem(slug: 'thunderbolt', displayName: 'Thunderbolt'),
+          ],
+        ),
+      ],
+      child: const MovesDexPage(initialQuery: 'flame'),
+    );
+
+    expect(find.text('Flamethrower'), findsWidgets);
+    expect(find.text('Thunderbolt'), findsNothing);
+    expect(find.byType(BackButton), findsOneWidget);
+  });
+
+  testWidgets('ItemsDexPage pre-filters results using initialQuery', (
+    tester,
+  ) async {
+    await pumpLocalizedApp(
+      tester,
+      locale: AppLocale.en,
+      overrides: [
+        referenceDexListProvider(ReferenceDexCategory.items).overrideWith(
+          (ref) async => const [
+            ReferenceListItem(slug: 'leftovers', displayName: 'Leftovers'),
+            ReferenceListItem(slug: 'potion', displayName: 'Potion'),
+          ],
+        ),
+      ],
+      child: const ItemsDexPage(initialQuery: 'pot'),
+    );
+
+    expect(find.text('Potion'), findsWidgets);
+    expect(find.text('Leftovers'), findsNothing);
+  });
+
+  testWidgets('AbilitiesDexPage pre-filters results using initialQuery', (
+    tester,
+  ) async {
+    await pumpLocalizedApp(
+      tester,
+      locale: AppLocale.en,
+      overrides: [
+        referenceDexListProvider(ReferenceDexCategory.abilities).overrideWith(
+          (ref) async => const [
+            ReferenceListItem(slug: 'overgrow', displayName: 'Overgrow'),
+            ReferenceListItem(slug: 'solar-power', displayName: 'Solar Power'),
+          ],
+        ),
+      ],
+      child: const AbilitiesDexPage(initialQuery: 'solar'),
+    );
+
+    expect(find.text('Solar Power'), findsWidgets);
+    expect(find.text('Overgrow'), findsNothing);
   });
 }

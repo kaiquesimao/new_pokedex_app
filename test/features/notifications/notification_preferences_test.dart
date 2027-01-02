@@ -81,4 +81,34 @@ void main() {
       NotificationCampaignId.discoveryFeature: scheduledAt,
     });
   });
+
+  test('tracks hasAnyCategoryEnabled and permission prompt metadata', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final store = NotificationPreferencesStore(prefs);
+
+    expect(const NotificationPreferences().hasAnyCategoryEnabled, isTrue);
+    expect(
+      const NotificationPreferences(
+        dailyGameReminders: false,
+        discoveryAndReengagement: false,
+        supportAndReview: false,
+      ).hasAnyCategoryEnabled,
+      isFalse,
+    );
+
+    expect(store.readAppOpenCount(), 0);
+    expect(await store.incrementAppOpenCount(), 1);
+    expect(await store.incrementAppOpenCount(), 2);
+    expect(store.readAppOpenCount(), 2);
+
+    expect(store.readLastPermissionPromptAt(), isNull);
+    final promptAt = DateTime(2027, 1, 2, 10, 15);
+    await store.recordPermissionPrompt(promptAt);
+    expect(store.readLastPermissionPromptAt(), promptAt);
+
+    expect(store.readPermissionPromptDismissCount(), 0);
+    expect(await store.incrementPermissionPromptDismissCount(), 1);
+    expect(store.readPermissionPromptDismissCount(), 1);
+  });
 }

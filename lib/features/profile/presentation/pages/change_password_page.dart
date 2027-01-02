@@ -8,8 +8,8 @@ import 'package:pokedex_app/features/auth/presentation/providers/auth_provider.d
 import 'package:pokedex_app/features/auth/presentation/providers/change_password_flow_provider.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/app_button.dart';
+import 'package:pokedex_app/shared/widgets/app_floating_header.dart';
 import 'package:pokedex_app/shared/widgets/app_password_field.dart';
-import 'package:pokedex_app/shared/widgets/safe_page_body.dart';
 
 class const ChangePasswordPage({super.key}) extends ConsumerStatefulWidget {
   @override
@@ -81,25 +81,18 @@ class _ChangePasswordPageState extends ConsumerState<ChangePasswordPage> {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_appBarTitle(step, l10n)),
-        leading: step == ChangePasswordStep.success
-            ? null
-            : IconButton(
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () {
-                  if (step == ChangePasswordStep.current) {
-                    context.pop();
-                  } else {
-                    _goBackStep();
-                  }
-                },
-              ),
-      ),
-      body: SafePageBody.belowAppBar(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+    return AppFloatingHeaderScaffold(
+      title: _appBarTitle(step, l10n),
+      showBackButton: step != ChangePasswordStep.success,
+      onBack: () {
+        if (step == ChangePasswordStep.current) {
+          context.pop();
+        } else {
+          _goBackStep();
+        }
+      },
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -162,7 +155,6 @@ class _ChangePasswordPageState extends ConsumerState<ChangePasswordPage> {
               ],
             ],
           ),
-        ),
       ),
     );
   }

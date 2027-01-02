@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/core/analytics/app_analytics.dart';
 import 'package:pokedex_app/core/providers/package_info_provider.dart';
-import 'package:pokedex_app/core/router/navigation_helpers.dart';
 import 'package:pokedex_app/core/support/app_support_links.dart';
 import 'package:pokedex_app/core/support/play_store_platform.dart';
 import 'package:pokedex_app/features/reviews/domain/app_review_service.dart';
@@ -12,7 +11,7 @@ import 'package:pokedex_app/features/reviews/presentation/providers/app_review_p
 import 'package:pokedex_app/features/whats_new/presentation/widgets/whats_new_sheet_launcher.dart';
 import 'package:pokedex_app/l10n/generated/app_localizations.dart';
 import 'package:pokedex_app/shared/widgets/app_button.dart';
-import 'package:pokedex_app/shared/widgets/safe_page_body.dart';
+import 'package:pokedex_app/shared/widgets/app_floating_header.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class const AboutPage({super.key}) extends ConsumerWidget {
@@ -35,14 +34,10 @@ class const AboutPage({super.key}) extends ConsumerWidget {
     final packageInfo = ref.watch(packageInfoProvider);
     final credits = _credits(l10n);
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: BackButton(onPressed: () => popOrGoHome(context)),
-        title: Text(l10n.profileAboutLabel),
-      ),
-      body: SafePageBody.belowAppBar(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+    return AppFloatingHeaderScaffold(
+      title: l10n.profileAboutLabel,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
           child: Column(
             children: [
               ClipRRect(
@@ -200,7 +195,6 @@ class const AboutPage({super.key}) extends ConsumerWidget {
               _DisclaimerCard(theme: theme, text: l10n.aboutDisclaimer),
             ],
           ),
-        ),
       ),
     );
   }
