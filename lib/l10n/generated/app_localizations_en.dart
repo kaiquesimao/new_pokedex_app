@@ -2495,4 +2495,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsOptInLater => 'Not now';
+
+  @override
+  String get filterMoveTitle => 'Move';
+
+  @override
+  String get filterMoveSearchHint => 'Search move...';
+
+  @override
+  String get filterMoveEmpty => 'No moves found';
+
+  @override
+  String get filterMoveAny => 'Any move';
+
+  @override
+  String get filterItemTitle => 'Item';
+
+  @override
+  String get filterItemSearchHint => 'Search item...';
+
+  @override
+  String get filterItemEmpty => 'No items found';
+
+  @override
+  String get filterItemAny => 'Any item';
 }

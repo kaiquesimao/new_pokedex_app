@@ -2510,4 +2510,28 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get notificationsOptInLater => 'Agora não';
+
+  @override
+  String get filterMoveTitle => 'Golpe';
+
+  @override
+  String get filterMoveSearchHint => 'Buscar golpe...';
+
+  @override
+  String get filterMoveEmpty => 'Nenhum golpe encontrado';
+
+  @override
+  String get filterMoveAny => 'Qualquer golpe';
+
+  @override
+  String get filterItemTitle => 'Item';
+
+  @override
+  String get filterItemSearchHint => 'Buscar item...';
+
+  @override
+  String get filterItemEmpty => 'Nenhum item encontrado';
+
+  @override
+  String get filterItemAny => 'Qualquer item';
 }

@@ -193,7 +193,6 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
             .map((item) => item.slug)
             .toList(growable: false) ??
         const <String>[];
-    final isPt = Localizations.localeOf(context).languageCode == 'pt';
 
     String localizedSlug(String slug) {
       final formatted = PokedexCatalogFilterEngine.formatSlugLabel(slug);
@@ -250,7 +249,7 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
               ),
               const SizedBox(height: 20),
             ],
-            _SectionTitle(title: isPt ? 'Golpe' : 'Move'),
+            _SectionTitle(title: l10n.filterMoveTitle),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: ListTile(
@@ -263,7 +262,7 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
                 title: Text(
                   filters.moveSlug != null
                       ? localizedSlug(filters.moveSlug!)
-                      : (isPt ? 'Qualquer golpe' : 'Any move'),
+                      : l10n.filterMoveAny,
                 ),
                 trailing: movesAsync.isLoading
                     ? const SizedBox(
@@ -278,19 +277,17 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
                   selectedAbility: filters.moveSlug,
                   localizedNames: cachedTranslations,
                   labels: AbilityPickerLabels(
-                    title: isPt ? 'Golpe' : 'Move',
-                    searchHint: isPt ? 'Buscar golpe...' : 'Search move...',
+                    title: l10n.filterMoveTitle,
+                    searchHint: l10n.filterMoveSearchHint,
                     clearLabel: l10n.filterClearButton,
-                    emptyMessage: isPt
-                        ? 'Nenhum golpe encontrado'
-                        : 'No moves found',
+                    emptyMessage: l10n.filterMoveEmpty,
                   ),
                   onSelected: notifier.setMoveSlug,
                 ),
               ),
             ),
             const SizedBox(height: 20),
-            const _SectionTitle(title: 'Item'),
+            _SectionTitle(title: l10n.filterItemTitle),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: ListTile(
@@ -303,7 +300,7 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
                 title: Text(
                   filters.itemSlug != null
                       ? localizedSlug(filters.itemSlug!)
-                      : (isPt ? 'Qualquer item' : 'Any item'),
+                      : l10n.filterItemAny,
                 ),
                 trailing: itemsAsync.isLoading
                     ? const SizedBox(
@@ -318,12 +315,10 @@ class const _PokemonFilterSheet() extends ConsumerWidget {
                   selectedAbility: filters.itemSlug,
                   localizedNames: cachedTranslations,
                   labels: AbilityPickerLabels(
-                    title: 'Item',
-                    searchHint: isPt ? 'Buscar item...' : 'Search item...',
+                    title: l10n.filterItemTitle,
+                    searchHint: l10n.filterItemSearchHint,
                     clearLabel: l10n.filterClearButton,
-                    emptyMessage: isPt
-                        ? 'Nenhum item encontrado'
-                        : 'No items found',
+                    emptyMessage: l10n.filterItemEmpty,
                   ),
                   onSelected: notifier.setItemSlug,
                 ),
