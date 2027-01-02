@@ -1,12 +1,19 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pokedex_app/core/constants/pokemon_sprite_urls.dart';
 import 'package:pokedex_app/core/constants/pokemon_types.dart';
 import 'package:pokedex_app/core/database/app_database.dart';
 import 'package:pokedex_app/core/errors/app_exception.dart';
+import 'package:pokedex_app/core/providers/connectivity_provider.dart';
+import 'package:pokedex_app/core/providers/core_providers.dart';
 import 'package:pokedex_app/features/offline_pack/data/offline_pack_service.dart';
 import 'package:pokedex_app/features/offline_pack/domain/offline_pack_state.dart';
+import 'package:pokedex_app/features/offline_pack/presentation/providers/offline_pack_provider.dart';
+import 'package:pokedex_app/features/pokemon/data/datasources/pokedex_catalog_index_datasource.dart';
 import 'package:pokedex_app/features/pokemon/domain/entities/pokedex_catalog_entry.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -56,6 +63,19 @@ PokedexCatalogIndex _sampleCatalog([int count = 5]) {
 Future<SharedPreferences> _initPrefs([Map<String, Object> values = const {}]) {
   SharedPreferences.setMockInitialValues(values);
   return SharedPreferences.getInstance();
+}
+
+Future<void> _waitUntil(
+  bool Function() predicate, {
+  Duration timeout = const Duration(seconds: 5),
+}) async {
+  final deadline = DateTime.now().add(timeout);
+  while (!predicate()) {
+    if (DateTime.now().isAfter(deadline)) {
+      fail('Timed out waiting for condition');
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
 }
 
 void main() {
@@ -303,5 +323,421 @@ void main() {
     expect(status.detailsCached, 0);
     expect(status.includeFullDetails, isTrue);
     expect(status.bannerDismissed, isTrue);
+  });
+
+  group('downloadRequested lifecycle', () {
+    test('persists true during essential download and clears on completion', () async {
+      bool? requestedMidDownload;
+      final service = OfflinePackService(
+        database: db,
+        prefs: prefs,
+        summaryBatchSize: 2,
+        delay: (_) async {},
+        detailFetcher: (_) async {},
+      );
+
+      await service.startOrResume(
+        catalog: _sampleCatalog(4),
+        includeFullDetails: false,
+        onProgress: (state) {
+          if (state.status == OfflinePackStatus.downloading) {
+            requestedMidDownload = service.isDownloadRequested;
+          }
+        },
+        isCancelled: () => false,
+      );
+
+      expect(requestedMidDownload, isTrue);
+      expect(service.isDownloadRequested, isFalse);
+    });
+
+    test('persists true during full-details download and clears on completion', () async {
+      bool? requestedMidDownload;
+      final service = OfflinePackService(
+        database: db,
+        prefs: prefs,
+        concurrency: 1,
+        delay: (_) async {},
+        detailFetcher: (id) async {
+          requestedMidDownload ??= prefs.getBool(
+            OfflinePackService.downloadRequestedKey,
+          );
+          await db.upsertDetail(id: id, detailJson: '{"id":$id}');
+        },
+      );
+
+      await service.startOrResume(
+        catalog: _sampleCatalog(3),
+        includeFullDetails: true,
+        onProgress: (_) {},
+        isCancelled: () => false,
+      );
+
+      expect(requestedMidDownload, isTrue);
+      expect(service.isDownloadRequested, isFalse);
+    });
+
+    test('remains true when cancelled inside startOrResume', () async {
+      var cancelled = false;
+      final service = OfflinePackService(
+        database: db,
+        prefs: prefs,
+        concurrency: 1,
+        delay: (_) async {},
+        detailFetcher: (id) async {
+          await db.upsertDetail(id: id, detailJson: '{"id":$id}');
+          cancelled = true;
+        },
+      );
+
+      await service.startOrResume(
+        catalog: _sampleCatalog(3),
+        includeFullDetails: true,
+        onProgress: (_) {},
+        isCancelled: () => cancelled,
+      );
+
+      expect(service.isDownloadRequested, isTrue);
+    });
+
+    test('clearPack resets downloadRequested to false', () async {
+      await prefs.setBool(OfflinePackService.downloadRequestedKey, true);
+      await prefs.setBool(OfflinePackService.pausedKey, true);
+
+      final service = OfflinePackService(
+        database: db,
+        prefs: prefs,
+        delay: (_) async {},
+        detailFetcher: (_) async {},
+      );
+
+      await service.clearPack();
+
+      expect(service.isDownloadRequested, isFalse);
+      expect(service.isPaused, isFalse);
+    });
+  });
+
+  group('OfflinePackNotifier auto-resume and full-details toggle', () {
+    test('cold restart auto-resumes essential pack when downloadRequested and not paused', () async {
+      final catalog = _sampleCatalog(4);
+      await db.upsertSummaries([
+        (id: 1, name: 'pokemon-1', types: ['grass'], spriteUrl: null),
+      ]);
+      await prefs.setBool(OfflinePackService.downloadRequestedKey, true);
+      await prefs.setBool(OfflinePackService.pausedKey, false);
+      await prefs.setBool(OfflinePackService.includeDetailsKey, false);
+
+      final service = OfflinePackService(
+        database: db,
+        prefs: prefs,
+        summaryBatchSize: 2,
+        delay: (_) async {},
+        detailFetcher: (_) async {},
+      );
+
+      final container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          pokedexCatalogIndexProvider.overrideWith((_) async => catalog),
+          offlinePackServiceProvider.overrideWithValue(service),
+          connectivityStatusProvider.overrideWith((_) => const Stream.empty()),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      // Keep provider alive like MainShellPage does.
+      final sub = container.listen(offlinePackProvider, (_, _) {});
+      addTearDown(sub.close);
+
+      await _waitUntil(
+        () =>
+            container.read(offlinePackProvider).status ==
+            OfflinePackStatus.completed,
+      );
+
+      expect(await db.countCachedEntries(), 4);
+      expect(service.isDownloadRequested, isFalse);
+      expect(container.read(offlinePackProvider).isComplete, isTrue);
+    });
+
+    test('cold restart auto-resumes full-details pack for missing entries only', () async {
+      final catalog = _sampleCatalog(4);
+      final fetchedIds = <int>[];
+      await db.upsertDetail(id: 1, detailJson: '{"id":1}');
+      await db.upsertDetail(id: 2, detailJson: '{"id":2}');
+      await prefs.setBool(OfflinePackService.downloadRequestedKey, true);
+      await prefs.setBool(OfflinePackService.pausedKey, false);
+      await prefs.setBool(OfflinePackService.includeDetailsKey, true);
+
+      final service = OfflinePackService(
+        database: db,
+        prefs: prefs,
+        concurrency: 2,
+        delay: (_) async {},
+        detailFetcher: (id) async {
+          fetchedIds.add(id);
+          await db.upsertDetail(id: id, detailJson: '{"id":$id}');
+        },
+      );
+
+      final container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          pokedexCatalogIndexProvider.overrideWith((_) async => catalog),
+          offlinePackServiceProvider.overrideWithValue(service),
+          connectivityStatusProvider.overrideWith((_) => const Stream.empty()),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final sub = container.listen(offlinePackProvider, (_, _) {});
+      addTearDown(sub.close);
+
+      await _waitUntil(
+        () =>
+            container.read(offlinePackProvider).status ==
+            OfflinePackStatus.completed,
+      );
+
+      expect(fetchedIds, unorderedEquals([3, 4]));
+      expect(await db.countCachedDetails(), 4);
+      expect(service.isDownloadRequested, isFalse);
+    });
+
+    test('explicit pause clears downloadRequested and prevents auto-resume on restart', () async {
+      final catalog = _sampleCatalog(4);
+      final fetchedIds = <int>[];
+
+      final service = OfflinePackService(
+        database: db,
+        prefs: prefs,
+        concurrency: 1,
+        delay: (_) async {},
+        detailFetcher: (id) async {
+          fetchedIds.add(id);
+          await db.upsertDetail(id: id, detailJson: '{"id":$id}');
+        },
+      );
+
+      final firstContainer = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          pokedexCatalogIndexProvider.overrideWith((_) async => catalog),
+          offlinePackServiceProvider.overrideWithValue(service),
+          connectivityStatusProvider.overrideWith((_) => const Stream.empty()),
+        ],
+      );
+
+      final firstSub = firstContainer.listen(offlinePackProvider, (_, _) {});
+      await firstContainer.read(offlinePackProvider.notifier).refresh();
+      await firstContainer.read(offlinePackProvider.notifier).pause();
+
+      expect(service.isPaused, isTrue);
+      expect(service.isDownloadRequested, isFalse);
+
+      firstSub.close();
+      firstContainer.dispose();
+
+      // Simulate cold restart with a brand-new container.
+      final secondContainer = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          pokedexCatalogIndexProvider.overrideWith((_) async => catalog),
+          offlinePackServiceProvider.overrideWithValue(service),
+          connectivityStatusProvider.overrideWith((_) => const Stream.empty()),
+        ],
+      );
+      addTearDown(secondContainer.dispose);
+
+      final secondSub = secondContainer.listen(offlinePackProvider, (_, _) {});
+      addTearDown(secondSub.close);
+
+      await secondContainer.read(offlinePackProvider.notifier).refresh();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      expect(
+        secondContainer.read(offlinePackProvider).status,
+        OfflinePackStatus.paused,
+      );
+      expect(fetchedIds, isEmpty);
+    });
+
+    test('setIncludeFullDetails(true) auto-starts downloading incomplete details', () async {
+      final catalog = _sampleCatalog(3);
+      final fetchedIds = <int>[];
+
+      final service = OfflinePackService(
+        database: db,
+        prefs: prefs,
+        concurrency: 2,
+        delay: (_) async {},
+        detailFetcher: (id) async {
+          fetchedIds.add(id);
+          await db.upsertDetail(id: id, detailJson: '{"id":$id}');
+        },
+      );
+
+      final container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          pokedexCatalogIndexProvider.overrideWith((_) async => catalog),
+          offlinePackServiceProvider.overrideWithValue(service),
+          connectivityStatusProvider.overrideWith((_) => const Stream.empty()),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final sub = container.listen(offlinePackProvider, (_, _) {});
+      addTearDown(sub.close);
+
+      // Complete essential pack first.
+      final notifier = container.read(offlinePackProvider.notifier);
+      await notifier.refresh();
+      await notifier.startDownload();
+      expect(container.read(offlinePackProvider).isComplete, isTrue);
+      expect(await db.countCachedDetails(), 0);
+      expect(service.isDownloadRequested, isFalse);
+
+      // Toggle full details ON -> should immediately download missing details.
+      await notifier.setIncludeFullDetails(value: true);
+
+      await _waitUntil(
+        () =>
+            container.read(offlinePackProvider).status ==
+                OfflinePackStatus.completed &&
+            container.read(offlinePackProvider).includeFullDetails,
+      );
+
+      expect(fetchedIds, unorderedEquals([1, 2, 3]));
+      expect(await db.countCachedDetails(), 3);
+      expect(service.includeFullDetails, isTrue);
+      expect(service.isDownloadRequested, isFalse);
+    });
+
+    test('setIncludeFullDetails(true) before catalog loads persists intent and downloads', () async {
+      final catalogCompleter = Completer<PokedexCatalogIndex>();
+      final fetchedIds = <int>[];
+
+      final service = OfflinePackService(
+        database: db,
+        prefs: prefs,
+        concurrency: 2,
+        delay: (_) async {},
+        detailFetcher: (id) async {
+          fetchedIds.add(id);
+          await db.upsertDetail(id: id, detailJson: '{"id":$id}');
+        },
+      );
+
+      final container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          pokedexCatalogIndexProvider.overrideWith(
+            (_) => catalogCompleter.future,
+          ),
+          offlinePackServiceProvider.overrideWithValue(service),
+          connectivityStatusProvider.overrideWith((_) => const Stream.empty()),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final sub = container.listen(offlinePackProvider, (_, _) {});
+      addTearDown(sub.close);
+
+      await container
+          .read(offlinePackProvider.notifier)
+          .setIncludeFullDetails(value: true);
+
+      expect(service.includeFullDetails, isTrue);
+      expect(service.isDownloadRequested, isTrue);
+      expect(service.isPaused, isFalse);
+
+      catalogCompleter.complete(_sampleCatalog(2));
+
+      await _waitUntil(
+        () =>
+            container.read(offlinePackProvider).status ==
+            OfflinePackStatus.completed,
+      );
+
+      expect(fetchedIds, unorderedEquals([1, 2]));
+      expect(await db.countCachedDetails(), 2);
+      expect(service.isDownloadRequested, isFalse);
+    });
+
+    test('connectivity reconnect triggers resume when requested and not paused', () async {
+      final catalog = _sampleCatalog(3);
+      final connectivityController = StreamController<bool>.broadcast();
+      addTearDown(connectivityController.close);
+
+      var failNetwork = true;
+      final fetchedIds = <int>[];
+
+      final service = OfflinePackService(
+        database: db,
+        prefs: prefs,
+        concurrency: 1,
+        maxRetries: 0,
+        delay: (_) async {},
+        detailFetcher: (id) async {
+          if (failNetwork) {
+            throw const NetworkException();
+          }
+          fetchedIds.add(id);
+          await db.upsertDetail(id: id, detailJson: '{"id":$id}');
+        },
+      );
+
+      await prefs.setBool(OfflinePackService.includeDetailsKey, true);
+      await prefs.setBool(OfflinePackService.downloadRequestedKey, true);
+      await prefs.setBool(OfflinePackService.pausedKey, false);
+
+      final container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          pokedexCatalogIndexProvider.overrideWith((_) async => catalog),
+          offlinePackServiceProvider.overrideWithValue(service),
+          connectivityStatusProvider.overrideWith(
+            (_) => connectivityController.stream,
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final sub = container.listen(offlinePackProvider, (_, _) {});
+      addTearDown(sub.close);
+
+      // Start offline -> hits error, keeps downloadRequested true & paused false.
+      connectivityController.add(false);
+      await _waitUntil(
+        () =>
+            container.read(offlinePackProvider).status ==
+            OfflinePackStatus.error,
+      );
+      expect(service.isDownloadRequested, isTrue);
+      expect(service.isPaused, isFalse);
+
+      // Network returns -> automatically resumes and finishes!
+      failNetwork = false;
+      connectivityController.add(true);
+
+      await _waitUntil(
+        () =>
+            container.read(offlinePackProvider).status ==
+            OfflinePackStatus.completed,
+      );
+
+      expect(fetchedIds, unorderedEquals([1, 2, 3]));
+      expect(await db.countCachedDetails(), 3);
+      expect(service.isDownloadRequested, isFalse);
+    });
   });
 }
